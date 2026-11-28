@@ -1,16 +1,23 @@
 <div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/banner/banner-dark.svg">
+    <img src=".github/banner/banner.svg" width="500" alt="UCanAccess">
+  </picture>
+</div>
+
+<p align="center">The modern bridge between Java and Microsoft Access</p>
+
+<div align="center">
   <a href="https://central.sonatype.com/artifact/io.github.spannm/ucanaccess"><img src="https://img.shields.io/maven-central/v/io.github.spannm/ucanaccess?label=Maven%20Central&style=flat-square" alt="Maven Central Version"></a>
-  <img src="https://img.shields.io/maven-central/last-update/io.github.spannm/ucanaccess?label=Updated&style=flat-square&color=blue" alt="Maven Central Last Update">
   <a href="https://github.com/spannm/ucanaccess/stargazers"><img src="https://img.shields.io/github/stars/spannm/ucanaccess?logo=github&label=&logoColor=white&labelColor=555555&color=007ec6&style=flat-square" alt="GitHub Stars"></a>
-  <br>
   <a href="https://github.com/spannm/ucanaccess/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/spannm/ucanaccess/ci.yml?label=Build&style=flat-square" alt="GitHub Actions Workflow Status"></a>
   <a href="https://github.com/spannm/ucanaccess/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/spannm/ucanaccess/codeql.yml?label=CodeQL&style=flat-square" alt="CodeQL Workflow Status"></a>
+  <br>
   <a href="https://javadoc.io/doc/io.github.spannm/ucanaccess"><img src="https://javadoc.io/badge2/io.github.spannm/ucanaccess/javadoc.svg?style=flat-square" alt="Javadoc"></a>
   <a href="https://apidia.net/mvn/io.github.spannm/ucanaccess"><img src="https://apidia.net/mvn/io.github.spannm/ucanaccess/badge_flat_square.svg" alt="APIdia"></a>
 </div>
 
-<h1 align="center">UCanAccess</h1>
-<h3 align="center">The modern bridge between Java and Microsoft Access</h3>
+<p style="height: 20px;">&nbsp;</p>
 
 **UCanAccess** is a open-source pure-Java JDBC driver that gives you seamless access to Microsoft Access databases (`.mdb`, `.accdb`) without needing any native Windows libraries - R.I.P. `OdbcJdbcBridge`.
 
@@ -18,10 +25,6 @@
   <strong>New to UCanAccess?</strong> Check out the introduction guide on 
   <a href="https://foojay.io/today/ucanaccess-java-ms-access-jdbc-guide/">Foojay.io: UCanAccess – Java MS Access JDBC Guide</a>
 </p>
-
-<div align="center">
-  <img src="docs/images/ucanaccess-logo.svg" alt="UCanAccess Logo" width="360">
-</div>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/list-check-dark.svg"><img src=".github/icons/list-check.svg" height="20" alt=""></picture> Key Features
 
@@ -36,6 +39,12 @@
 * **Access-like Logic**: Includes built-in Access functions (like `IIf`, `Nz`, and financial functions like `PMT` or `PV`).
 
 * **Security Conscious**: Regularly updated to be free of known CVEs.
+
+<p style="height: 20px;">&nbsp;</p>
+
+<div align="center">
+  <img src="docs/images/ucanaccess-logo.svg" alt="UCanAccess Logo" width="360">
+</div>
 
 <p style="height: 20px;">&nbsp;</p>
 
@@ -191,8 +200,6 @@ Got a bug to fix or a feature to add?
 
 *Note: Please ensure your code follows the project's quality standards (Checkstyle, PMD are enforced in the build)*.
 
-<div align="center"> ─────────────── </div>
-
 ### <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/scale-dark.svg"><img src=".github/icons/scale.svg" height="20" alt=""></picture> License
 
 UCanAccess is licensed under the **Apache License, Version 2.0**.
@@ -202,8 +209,9 @@ UCanAccess is licensed under the **Apache License, Version 2.0**.
 <div align="center">
 <table style="border-collapse: collapse;">
   <tr>
-    <td style="padding: 40px; border: 2px solid #3a82c2;">
-      <strong>Enjoying UCanAccess? Please leave a star to support the project!</strong><br>
+    <td align="center" style="padding: 40px; border: 2px solid #3a82c2;">
+      <picture><img src=".github/icons/star.svg" height="20" alt=""></picture> <picture><img src=".github/icons/star.svg" height="28" alt=""></picture> <picture><img src=".github/icons/star.svg" height="20" alt=""></picture><br><br>
+      <strong>Enjoying UCanAccess? Please <a href="https://github.com/spannm/ucanaccess">leave a star</a> to support the project!</strong><br>
       <small>Your stars help to keep the bridge between Java and Access alive and visible.</small>
     </td>
   </tr>
