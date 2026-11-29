@@ -119,7 +119,7 @@
         <!-- test dependencies -->
         <dep.junit.version>5.14.4</dep.junit.version>
         <dep.assertj.version>3.27.7</dep.assertj.version>
-        <dep.mockito.version>5.24.0</dep.mockito.version>
+        <dep.mockito.version>5.25.0</dep.mockito.version>
         <dep.log4j-to-slf4j.version>2.26.1</dep.log4j-to-slf4j.version>
 
         <dep.plugin.maven-fluido-skin.version>2.1.0</dep.plugin.maven-fluido-skin.version>
@@ -127,9 +127,9 @@
         <!-- additional plugins not defined in parent -->
         <dep.plugin.sortpom.version>4.0.0</dep.plugin.sortpom.version>
         <dep.plugin.cyclonedx.version>2.9.3</dep.plugin.cyclonedx.version>
-        <dep.plugin.versions.version>2.25.2</dep.plugin.versions.version>
+        <dep.plugin.versions.version>2.25.3</dep.plugin.versions.version>
         <dep.plugin.figlet.version>1.2.0</dep.plugin.figlet.version>
-        <dep.plugin.error-prone.version>2.52.0</dep.plugin.error-prone.version>
+        <dep.plugin.error-prone.version>2.53.0</dep.plugin.error-prone.version>
 
         <basepom.deploy.snapshot.url>https://central.sonatype.com/repository/maven-snapshots/</basepom.deploy.snapshot.url>
         <basepom.central-publishing.repo-id>sonatype-central</basepom.central-publishing.repo-id>
