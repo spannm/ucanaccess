@@ -159,6 +159,19 @@
         <basepom.site.skip-coverage>true</basepom.site.skip-coverage>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+
+            <!-- align the version pulled in by log4j-to-slf4j with the slf4j providers -->
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>${dep.slf4j.version}</version>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
 
         <dependency>
