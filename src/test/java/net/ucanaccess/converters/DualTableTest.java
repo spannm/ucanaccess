@@ -17,8 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Runs a SELECT without FROM on a database with a table named Dual, which must not be confused with the one row table
- * DUAL of HSQLDB.
+ * Queries a database with a table named Dual, which must not be confused with the one row table DUAL of HSQLDB.
  */
 @SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class DualTableTest {
@@ -45,6 +44,23 @@ class DualTableTest {
                 .withImmediatelyReleaseResources()
                 .build()) {
             assertThat(query(conn, "SELECT 42")).containsExactly("42");
+        }
+    }
+
+    @Test
+    void executeQuery_tableNamedDual_returnsRowsOfTable() throws Exception {
+        File dbFile = new File(tempDir, "dual.accdb");
+        createDatabase(dbFile);
+
+        try (UcanaccessConnection conn = new UcanaccessConnectionBuilder()
+                .withDbPath(dbFile)
+                .withoutUserPass()
+                .withImmediatelyReleaseResources()
+                .build()) {
+            assertThat(query(conn, "SELECT x FROM Dual ORDER BY x")).containsExactly("u1", "u2");
+            assertThat(query(conn, "SELECT d.x FROM [Dual] AS d WHERE d.x = 'u2'")).containsExactly("u2");
+            assertThat(query(conn, "SELECT 'dual' & x FROM dual WHERE x = 'u1'")).containsExactly("dualu1");
+            assertThat(query(conn, "SELECT COUNT(*) FROM Dual")).containsExactly("2");
         }
     }
 

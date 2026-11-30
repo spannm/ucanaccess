@@ -54,6 +54,8 @@ public final class SQLConverter {
         private static final Pattern       WITH_OWNERACCESS_OPTION    = Pattern.compile("(\\W)WITH\\s+OWNERACCESS\\s+OPTION(\\W)", Pattern.CASE_INSENSITIVE);
         private static final Pattern       DIGIT_STARTING_IDENTIFIERS = Pattern.compile("(\\W)(\\d+[_A-Z][_A-Z0-9]*)(\\W)", Pattern.CASE_INSENSITIVE);
         private static final Pattern       UNDERSCORE_IDENTIFIERS     = Pattern.compile("(\\W)(_[_A-Z0-9]++)(\\W)", Pattern.CASE_INSENSITIVE);
+        // the word DUAL, which names the table Dual of the database once it was renamed
+        private static final Pattern       DUAL                       = Pattern.compile("\\bDUAL\\b", Pattern.CASE_INSENSITIVE);
         private static final List<Pattern> DEFAULT_CATCH              = List.of(
             Pattern.compile("(\\s*DEFAULT\\s+)('[^']*+(?:''[^']*+)*+')([\\s\\)\\,])", Pattern.CASE_INSENSITIVE),
             Pattern.compile("(\\s*DEFAULT\\s+)(\"[^\"]*+(?:\"\"[^\"]*+)*+\")([\\s\\)\\,])", Pattern.CASE_INSENSITIVE),
@@ -145,6 +147,9 @@ public final class SQLConverter {
     private static final Map<String, String> IDENTIFIERS_CONTAINING_KEYWORD = new HashMap<>();
     private static final Set<String>         APOSTROPHISED_NAMES            = new HashSet<>();
     private static final Set<String>         WORKAROUND_FUNCTIONS           = new HashSet<>();
+
+    /** Name of an Access table Dual in HSQLDB, whose own table DUAL always wins in Oracle syntax mode. */
+    private static final String              DUAL_TABLE_NAME                = "DUAL_13031971";
 
     private static boolean                   dualUsedAsTableName            = false;
 
@@ -1012,6 +1017,9 @@ public final class SQLConverter {
 
     private static String convertResidualSql(String sql) {
         sql = convertSQLTokens(sql);
+        if (dualUsedAsTableName) {
+            sql = Patterns.DUAL.matcher(sql).replaceAll(DUAL_TABLE_NAME);
+        }
         if ("!".equals(sql)) {
             return ".";
         }
@@ -1144,7 +1152,7 @@ public final class SQLConverter {
             escaped = "Z" + escaped;
         }
         if (dualUsedAsTableName && "DUAL".equalsIgnoreCase(escaped)) {
-            escaped = "DUAL_13031971";
+            escaped = DUAL_TABLE_NAME;
         }
 
         return escaped.toUpperCase(Locale.US);
