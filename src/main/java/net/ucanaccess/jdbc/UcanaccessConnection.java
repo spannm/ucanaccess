@@ -129,7 +129,7 @@ public class UcanaccessConnection implements Connection {
 
     public synchronized boolean add(ICommand c4io) {
         if (c4io.getType().equals(CommandType.UPDATE) || c4io.getType().equals(CommandType.DELETE)) {
-            ICommand last = !commands.isEmpty() ? commands.getLast() : null;
+            ICommand last = commands.isEmpty() ? null : commands.getLast();
             ICursorCommand c4ioc = (ICursorCommand) c4io;
             if (last != null && !BATCH_ID.equals(last.getExecId()) && last.getExecId().equals(c4io.getExecId())
                     && last.getTableName().equals(c4io.getTableName())) {

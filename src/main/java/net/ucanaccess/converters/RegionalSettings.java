@@ -22,7 +22,7 @@ public final class RegionalSettings {
     RegionalSettings(Locale locale) {
         dateBundle = ResourceBundle.getBundle("net.ucanaccess.util.format.dateFormat", locale);
         this.locale = locale;
-        String[] dfsp = new String[] {getGeneralPattern(), getLongDatePattern(), getMediumDatePattern(), getShortDatePattern()};
+        String[] dfsp = {getGeneralPattern(), getLongDatePattern(), getMediumDatePattern(), getShortDatePattern()};
         for (String pattern : dfsp) {
             if (pattern.contains(".") && !pattern.contains("h.") && !pattern.contains("H.")) {
                 pointDateSeparator = true;

@@ -1951,7 +1951,7 @@ public final class Functions {
         Matcher radix = VAL_RADIX.matcher(val);
         if (radix.lookingAt()) {
             boolean hex = radix.group(1) != null;
-            String digits = hex ? radix.group(1) : radix.group(2);
+            String digits = radix.group(hex ? 1 : 2);
             if (digits.isEmpty()) {
                 return 0.0d;
             }
@@ -2894,12 +2894,18 @@ public final class Functions {
         return (int) Math.rint(d - APPROX);
     }
 
+    /**
+     * Pads a number with leading spaces to the given width.
+     */
     private static String padLeft(int value, int n) {
         return padLeft(String.valueOf(value), n);
     }
 
+    /**
+     * Pads a text with leading spaces to the given width.
+     */
     private static String padLeft(String value, int n) {
-        return String.format("%1$" + n + "s", value);
+        return " ".repeat(Math.max(0, n - value.length())) + value;
     }
 
 }

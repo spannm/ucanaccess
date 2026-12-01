@@ -95,7 +95,7 @@ public final class DBReference {
     private boolean                                 preventReloading;
     private boolean                                 concatNulls;
     private boolean                                 mirrorRecreated;
-    private Charset                                 charset;
+    private final Charset                           charset;
     /**
      * Whether the {@link io.github.spannm.jackcess.util.LinkResolver} registered below may automatically resolve
      * linked tables that point to a network/UNC path. {@code false} by default; see
@@ -140,9 +140,7 @@ public final class DBReference {
                 }
                 // for a network path with an explicit remapping, use the remapped (trusted) path directly without
                 // probing the raw network path first
-                File linkeeFile = remapped != null && isNetworkPath(linkeeFileName)
-                    ? new File(remapped)
-                    : new File(linkeeFileName);
+                File linkeeFile = new File(remapped != null && isNetworkPath(linkeeFileName) ? remapped : linkeeFileName);
                 if (!linkeeFile.exists() && remapped != null) {
                     linkeeFile = new File(remapped);
                 }

@@ -290,7 +290,7 @@ public class Metadata {
             while (rs.next()) {
                 result.add(rs.getString(COLUMN_NAME));
             }
-            return !SYSTEM_SUBQUERY.equals(tableName) ? result : null;
+            return SYSTEM_SUBQUERY.equals(tableName) ? null : result;
         }).orThrow(ex -> (SQLException) ex);
     }
 

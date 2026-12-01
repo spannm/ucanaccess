@@ -172,7 +172,7 @@ public final class Exporter {
             int nullable = meta.isNullable(i);
 
             out.print(toSchemaRow(name, sqlType, nullable));
-            out.printf(i != cols ? ",%n" : "%n");
+            out.printf(i == cols ? "%n" : ",%n");
         }
         out.println(']');
     }

@@ -70,7 +70,7 @@ class ComplexTest extends UcanaccessBaseFileTest {
             ps.setString(3, "to version");
             ps.setObject(4, new SingleValue[] {new SingleValue("ccc16"), new SingleValue("ccc24")});
             LocalDateTime now = LocalDateTime.now();
-            Attachment[] atcs = new Attachment[] {
+            Attachment[] atcs = {
                 new Attachment(null, "ccc.txt", "txt", "ddddd ddd".getBytes(StandardCharsets.UTF_8), now, null),
                 new Attachment(null, "ccczz.txt", "txt", "ddddd zzddd".getBytes(StandardCharsets.UTF_8), now, null)};
             ps.setObject(5, atcs);
@@ -83,7 +83,7 @@ class ComplexTest extends UcanaccessBaseFileTest {
             ps.execute();
         }
 
-        Attachment[] atc = new Attachment[] {new Attachment(null, "cccsss.cvs", "cvs",
+        Attachment[] atc = {new Attachment(null, "cccsss.cvs", "cvs",
             "ddddd ;sssssssssssssssssssddd".getBytes(StandardCharsets.UTF_8), LocalDateTime.now(), null)};
         try (PreparedStatement ps = ucanaccess.prepareStatement("UPDATE t_complex SET [attach-data]=? WHERE id=?")) {
             ps.setObject(1, atc);
@@ -99,7 +99,7 @@ class ComplexTest extends UcanaccessBaseFileTest {
         }
 
         try (PreparedStatement ps = ucanaccess.prepareStatement("UPDATE t_complex SET [multi-value-data]=?")) {
-            SingleValue[] svs = new SingleValue[] {new SingleValue("aaaaaaa14"), new SingleValue("2eeeeeeeeeee")};
+            SingleValue[] svs = {new SingleValue("aaaaaaa14"), new SingleValue("2eeeeeeeeeee")};
             ps.setObject(1, svs);
             ps.execute();
             checkQuery("SELECT * FROM t_complex ORDER BY id");
@@ -125,9 +125,9 @@ class ComplexTest extends UcanaccessBaseFileTest {
             ps.setString(1, "row123");
             ps.setString(2, "ciao");
             ps.setString(3, "to version");
-            SingleValue[] svs = new SingleValue[] {new SingleValue("16"), new SingleValue("24")};
+            SingleValue[] svs = {new SingleValue("16"), new SingleValue("24")};
             ps.setObject(4, svs);
-            Attachment[] atcs = new Attachment[] {
+            Attachment[] atcs = {
                 new Attachment(null, "ccc.txt", "txt", "ddddd ddd".getBytes(StandardCharsets.UTF_8), LocalDateTime.now(), null),
                 new Attachment(null, "ccczz.txt", "txt", "ddddd zzddd".getBytes(StandardCharsets.UTF_8), LocalDateTime.now(), null)};
             ps.setObject(5, atcs);

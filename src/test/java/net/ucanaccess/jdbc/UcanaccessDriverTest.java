@@ -115,6 +115,7 @@ class UcanaccessDriverTest extends UcanaccessBaseTest {
         // Class#getConstructor(), which only ever finds a *public* no-arg constructor.
         @SuppressWarnings("checkstyle:RedundantModifier")
         public ValidTestOpener() {
+            // nothing to initialize
         }
 
         @Override

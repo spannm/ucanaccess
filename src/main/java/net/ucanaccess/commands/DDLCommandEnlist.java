@@ -208,7 +208,7 @@ public class DDLCommandEnlist {
             for (int k = 0; k < colDecls.length; k++) {
                 if (colDecls[k].endsWith(rl)) {
                     String[] colDecls0 = new String[colDecls.length - k];
-                    colDecls0[0] = tknt.substring(1, tknt.substring(1).indexOf(rl) + 1);
+                    colDecls0[0] = tknt.substring(1, tknt.indexOf(rl, 1));
                     System.arraycopy(colDecls, 1 + k, colDecls0, 1, colDecls0.length - 1);
                     colDecls = colDecls0;
                     break;

@@ -158,7 +158,7 @@ public class UpdateCommand extends AbstractCursorCommand {
                         Version v = vs[0];
                         List<io.github.spannm.jackcess.complex.Version> oldV = rowFk.getVersions();
                         String vn = v.getValue();
-                        String vo = !oldV.isEmpty() ? oldV.get(0).getValue() : null;
+                        String vo = oldV.isEmpty() ? null : oldV.get(0).getValue();
                         LocalDateTime upTime = isRollbacking ? LocalDateTime.now(ZoneId.systemDefault()) : v.getModifiedDate();
 
                         if ((vn != null && vo == null) || (vo != null && vn == null)

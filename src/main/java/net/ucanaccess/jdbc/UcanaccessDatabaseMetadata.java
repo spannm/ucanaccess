@@ -222,7 +222,7 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
 
         try {
 
-            Integer[] scopeArr = new Integer[] {bestRowTemporary, bestRowTransaction, bestRowSession};
+            Integer[] scopeArr = {bestRowTemporary, bestRowTransaction, bestRowSession};
 
             String nullableS = nullable ? null : String.valueOf(columnNoNulls);
             String sql = select("SYSTEM_BESTROWIDENTIFIER",

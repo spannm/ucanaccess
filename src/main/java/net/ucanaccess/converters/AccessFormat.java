@@ -93,9 +93,8 @@ final class AccessFormat {
      *
      * @param value number, date or text
      * @return text
-     * @throws UcanaccessSQLException never for valid values
      */
-    private static String general(Object value) throws UcanaccessSQLException {
+    private static String general(Object value) {
         if (value instanceof Double) {
             return generalNumber((Double) value);
         } else if (value instanceof Timestamp) {
@@ -131,9 +130,8 @@ final class AccessFormat {
      * @param value  number, date, text or {@code null}
      * @param format format expression
      * @return formatted text, or {@code null} if the format is not a named one
-     * @throws UcanaccessSQLException never for valid values
      */
-    private static String formatNamed(Object value, String format) throws UcanaccessSQLException {
+    private static String formatNamed(Object value, String format) {
         String name = format.trim().toLowerCase(Locale.ROOT);
         boolean number = isNamedNumber(name);
         if (!number && !isNamedDate(name)) {
@@ -184,7 +182,7 @@ final class AccessFormat {
             case "general number":
                 return generalNumber(d);
             case "currency":
-                return NumberFormat.getCurrencyInstance().format(d).replace(' ', ' ');
+                return NumberFormat.getCurrencyInstance().format(d).replace('\u00A0', ' ');
             case "fixed":
                 return formatNumber(d, List.of("0.00"));
             case "standard":
@@ -601,7 +599,7 @@ final class AccessFormat {
             default:
                 // AM/PM or A/P in the case written in the format
                 String[] parts = token.split("/");
-                return ldt.getHour() < 12 ? parts[0] : parts[1];
+                return parts[ldt.getHour() < 12 ? 0 : 1];
         }
     }
 

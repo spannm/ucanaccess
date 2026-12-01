@@ -216,7 +216,7 @@ public final class SQLConverter {
                 return new int[] {m.start(), m.end()};
             }
         } else {
-            int[] ret = new int[] {-1, -1};
+            int[] ret = {-1, -1};
             Matcher m = Patterns.QUOTE_S.matcher(s);
             while (m.find()) {
                 int start = m.start();
@@ -245,7 +245,7 @@ public final class SQLConverter {
                 return new int[] {m.start(), m.end()};
             }
         } else {
-            int[] ret = new int[] {-1, -1};
+            int[] ret = {-1, -1};
             Matcher mc = Patterns.DOUBLE_QUOTE_S.matcher(s);
             while (mc.find()) {
                 int start = mc.start();
@@ -491,7 +491,7 @@ public final class SQLConverter {
         }
         Set<String> hs = new HashSet<>();
         String sqle = sql;
-        String sqlN = "";
+        StringBuilder sqlN = new StringBuilder();
         for (Matcher m = Patterns.QUOTED_ALIAS.matcher(sqle); m.find(); m = Patterns.QUOTED_ALIAS.matcher(sqle)) {
             String g2 = m.group(2);
             if (g2.indexOf('\'') >= 0 || g2.indexOf('"') >= 0) {
@@ -499,7 +499,7 @@ public final class SQLConverter {
             }
             String value = g2.substring(1, g2.length() - 1);
             nsql.put(preEscapingIdentifier(value), value);
-            sqlN += sqle.substring(0, m.start()) + m.group(1) + g2.replaceAll("['\"]", "") + m.group(3);
+            sqlN.append(sqle, 0, m.start()).append(m.group(1)).append(g2.replaceAll("['\"]", "")).append(m.group(3));
             sqle = sqle.substring(m.end());
         }
         sql = sqlN + sqle;

@@ -23,7 +23,7 @@ class RegexTest extends UcanaccessBaseTest {
         init(accessVersion);
 
         String s = "C".repeat(5000);
-        String[] in = new String[] {"", "\"\"'tCC", s, s + "'", s + "\"", s + "\"''t",
+        String[] in = {"", "\"\"'tCC", s, s + "'", s + "\"", s + "\"''t",
             "\"'\"t" + s, "ss\"1234567890wwwwwwwwww1", "ssss'DDDD", s + "\"\"\"" + s};
 
         try (UcanaccessStatement st = ucanaccess.createStatement()) {

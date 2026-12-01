@@ -34,7 +34,7 @@ public interface IThrowingSupplier<R, T extends Throwable> {
      * @return a throwing supplier
      */
     static <R, T extends Throwable> IThrowingSupplier<R, T> of(Supplier<R> supplier) {
-        return () -> supplier.get();
+        return supplier::get;
     }
 
     /**

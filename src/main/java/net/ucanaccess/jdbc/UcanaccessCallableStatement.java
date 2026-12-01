@@ -12,7 +12,7 @@ import java.util.Map;
 
 public class UcanaccessCallableStatement extends UcanaccessPreparedStatement implements CallableStatement {
 
-    private CallableStatement hidden;
+    private final CallableStatement hidden;
 
     public UcanaccessCallableStatement(NormalizedSQL nsql, CallableStatement hidden, UcanaccessConnection connection)
             throws SQLException {
