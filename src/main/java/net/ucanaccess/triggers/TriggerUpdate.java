@@ -33,7 +33,7 @@ public class TriggerUpdate extends TriggerBase {
                 UpdateCommand c4j = new UpdateCommand(t, rowPattern, newR, execId);
                 conn.add(c4j);
             }
-        }).orThrow(ex -> new TriggerException(ex.getMessage()));
+        }).orThrow(ex -> new TriggerException(ex.getMessage(), ex));
     }
 
     public boolean valuesChanged(Object[] oldR, Object[] newR) {

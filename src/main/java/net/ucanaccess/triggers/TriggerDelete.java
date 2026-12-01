@@ -18,7 +18,7 @@ public class TriggerDelete extends TriggerBase {
             super.convertRowTypes(oldR, t);
             DeleteCommand c4j = new DeleteCommand(t, getRowPattern(oldR, t), execId);
             conn.add(c4j);
-        }).orThrow(ex -> new TriggerException(ex.getMessage()));
+        }).orThrow(ex -> new TriggerException(ex.getMessage(), ex));
     }
 
 }

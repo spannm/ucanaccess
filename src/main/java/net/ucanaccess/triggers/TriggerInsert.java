@@ -19,7 +19,7 @@ public class TriggerInsert extends TriggerBase {
             InsertCommand c4j = t == null ? new InsertCommand(tableName, conn.getDbIO(), newRow, execId)
                     : new InsertCommand(t, newRow, execId);
             conn.add(c4j);
-        }).orThrow(ex -> new TriggerException(ex.getMessage()));
+        }).orThrow(ex -> new TriggerException(ex.getMessage(), ex));
     }
 
 }
