@@ -277,7 +277,8 @@ public class Main {
      */
     private void sayHello(File dbFile) {
         System.out.printf("UCanAccess %s, connected to %s (%s)%n", version(), dbFile.getAbsolutePath(), fileFormat());
-        System.out.println("End statements with ';'. Type 'quit' to exit, 'export --help;' for CSV export.");
+        System.out.println("End statements with ';'. Type 'quit' to exit, 'tables;' to list the tables and queries, "
+            + "'export --help;' for CSV export.");
         prompt();
     }
 
@@ -307,6 +308,29 @@ public class Main {
     static boolean isQuit(String userInput) {
         String cmd = userInput.endsWith(";") ? userInput.substring(0, userInput.length() - 1).trim() : userInput;
         return "quit".equalsIgnoreCase(cmd) || "exit".equalsIgnoreCase(cmd);
+    }
+
+    /**
+     * Returns whether the given command, without its trailing semicolon, lists the tables.
+     */
+    static boolean isTables(String cmd) {
+        return "tables".equalsIgnoreCase(cmd.trim());
+    }
+
+    /**
+     * Prints the tables and queries of the database with their type.
+     *
+     * @param printStream  stream to print to
+     */
+    void listTables(PrintStream printStream) throws SQLException {
+        List<List<String>> rows = new ArrayList<>();
+        try (ResultSet rs = conn.getMetaData().getTables(null, null, "%", null)) {
+            while (rs.next()) {
+                String type = rs.getString("TABLE_TYPE");
+                rows.add(List.of(rs.getString("TABLE_NAME"), "VIEW".equals(type) ? "query" : type.toLowerCase(Locale.ROOT)));
+            }
+        }
+        new TableFormat(List.of("Name", "Type"), rows, TableFormat.Border.forConsole()).output(printStream);
     }
 
     private void printExportHelp() {
@@ -351,6 +375,8 @@ public class Main {
                 try {
                     if (cmd.toLowerCase(Locale.ROOT).matches("export(\\s.*)?")) {
                         executeExport(cmd);
+                    } else if (isTables(cmd)) {
+                        listTables(System.out);
                     } else {
                         executeStatement(cmd);
                     }
@@ -692,13 +718,40 @@ public class Main {
                         obj = Arrays.toString((Object[]) obj);
                     }
 
-                    String s = obj == null ? "" : printable(obj.toString());
-                    rec.add(s);
+                    rec.add(obj == null ? "" : printable(obj.toString()));
+                }
+                widenColumns(rec);
+            }
+        }
 
-                    int width = Math.min(displayWidth(s), MAX_COL_WIDTH);
-                    if (colWidths.get(col - 1) < width) {
-                        colWidths.set(col - 1, width);
-                    }
+        /**
+         * Formats the given text rows, all columns aligned left.
+         *
+         * @param colNames  column names
+         * @param rows      rows with one value per column
+         * @param border    characters to draw the table border with
+         */
+        TableFormat(List<String> colNames, List<List<String>> rows, Border border) {
+            this.border = border;
+            this.colNames = colNames.stream().map(TableFormat::printable).collect(Collectors.toList());
+            colWidths = this.colNames.stream().map(n -> Math.min(displayWidth(n), MAX_COL_WIDTH)).collect(Collectors.toList());
+            colTypes = Collections.nCopies(colNames.size(), Types.VARCHAR);
+            records.add(this.colNames);
+            for (List<String> row : rows) {
+                List<String> rec = row.stream().map(v -> v == null ? "" : printable(v)).collect(Collectors.toList());
+                records.add(rec);
+                widenColumns(rec);
+            }
+        }
+
+        /**
+         * Widens the columns to fit the values of the given record, up to the maximum column width.
+         */
+        private void widenColumns(List<String> rec) {
+            for (int col = 0; col < rec.size(); col++) {
+                int width = Math.min(displayWidth(rec.get(col)), MAX_COL_WIDTH);
+                if (colWidths.get(col) < width) {
+                    colWidths.set(col, width);
                 }
             }
         }

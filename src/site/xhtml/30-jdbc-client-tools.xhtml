@@ -60,6 +60,19 @@ UCanAccess&gt; SELECT * FROM License;
             and <code>|</code>.
         </p>
         <p>
+            The <code>tables</code> command lists the tables and queries of the database (since 5.3.1):
+        </p>
+        <pre>
+UCanAccess&gt; tables;
+  ┌─────────────────────┬───────┐
+  │ Name                │ Type  │
+  ╞═════════════════════╪═══════╡
+  │ License             │ table │
+  │ Orders              │ table │
+  │ queryWithParameters │ query │
+  └─────────────────────┴───────┘
+  (3 rows)</pre>
+        <p>
             You can export the result of the most recent SQL query to a CSV file using the <code>export</code>
             command:
             <code>UCanAccess&gt; export License.csv;</code>
