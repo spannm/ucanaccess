@@ -29,7 +29,7 @@ public class UcanaccessConnection implements Connection {
     private boolean                           feedbackState;
     private final Deque<ICommand>             commands      = new ArrayDeque<>();
     private Connection                        hsqlDBConnection;
-    private final Map<Savepoint, String>      savepointsMap = new HashMap<>();
+    private final Map<Savepoint, Integer>     savepointsMap = new HashMap<>();
     private DBReference                       ref;
     private boolean                           checkModified = false;
     private boolean                           autoCommit    = true;
@@ -658,15 +658,9 @@ public class UcanaccessConnection implements Connection {
         try {
 
             hsqlDBConnection.rollback(((UcanaccessSavepoint) savepoint).getWrapped());
-            String lastId = savepointsMap.get(savepoint);
-            boolean remove = false;
-            Iterator<ICommand> it = commands.iterator();
-            while (it.hasNext()) {
-                ICommand c4io = it.next();
-                if (remove && !c4io.getExecId().equals(lastId)) {
-                    it.remove();
-                }
-                remove = remove || c4io.getExecId().equals(lastId);
+            Integer commandCount = savepointsMap.get(savepoint);
+            while (commandCount != null && commands.size() > commandCount) {
+                commands.removeLast();
             }
             checkModified = true;
         } catch (SQLException ex) {
@@ -724,12 +718,7 @@ public class UcanaccessConnection implements Connection {
     @Override
     public Savepoint setSavepoint() throws SQLException {
         try {
-            Savepoint sp = new UcanaccessSavepoint(hsqlDBConnection.setSavepoint());
-            if (!commands.isEmpty()) {
-                // last to commit
-                savepointsMap.put(sp, commands.getLast().getExecId());
-            }
-            return sp;
+            return registerSavepoint(new UcanaccessSavepoint(hsqlDBConnection.setSavepoint()));
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -738,16 +727,22 @@ public class UcanaccessConnection implements Connection {
     @Override
     public Savepoint setSavepoint(String name) throws SQLException {
         try {
-            Savepoint sp = new UcanaccessSavepoint(hsqlDBConnection.setSavepoint(name));
-
-            if (!commands.isEmpty()) {
-                // last to commit
-                savepointsMap.put(sp, commands.getLast().getExecId());
-            }
-            return sp;
+            return registerSavepoint(new UcanaccessSavepoint(hsqlDBConnection.setSavepoint(name)));
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
+    }
+
+    /**
+     * Remembers how many commands are pending when the savepoint is set, so that a rollback to it can discard the
+     * commands added afterwards, even if there were none before.
+     *
+     * @param savepoint the new savepoint
+     * @return the savepoint
+     */
+    private Savepoint registerSavepoint(Savepoint savepoint) {
+        savepointsMap.put(savepoint, commands.size());
+        return savepoint;
     }
 
     @Override

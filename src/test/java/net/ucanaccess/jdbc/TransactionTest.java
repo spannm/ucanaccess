@@ -1,5 +1,7 @@
 package net.ucanaccess.jdbc;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import net.ucanaccess.test.AccessVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
@@ -8,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import java.sql.SQLException;
 import java.sql.Savepoint;
 
+@SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class TransactionTest extends UcanaccessBaseTest {
 
     @Override
@@ -64,6 +67,26 @@ class TransactionTest extends UcanaccessBaseTest {
             assertEquals(count + 1, getVerifyCount("SELECT COUNT(*) FROM T4"));
             ucanaccess.setAutoCommit(false);
         }
+    }
+
+    /**
+     * A savepoint set before any change must also discard the changes made after it in the Access file.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void rollback_savepointBeforeFirstChange_discardsChangesInAccess(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        ucanaccess.setAutoCommit(false);
+        try (UcanaccessStatement st = ucanaccess.createStatement()) {
+            Savepoint sp = ucanaccess.setSavepoint();
+            st.execute("INSERT INTO T4 (id, descr) VALUES(1, 'rolled back')");
+            st.execute("UPDATE T4 SET descr = 'rolled back too'");
+            ucanaccess.rollback(sp);
+            st.execute("INSERT INTO T4 (id, descr) VALUES(2, 'kept')");
+            ucanaccess.commit();
+        }
+        assertThat(getVerifyCount("SELECT COUNT(*) FROM T4")).isEqualTo(1);
+        assertThat(getVerifyCount("SELECT COUNT(*) FROM T4 WHERE id = 2")).isEqualTo(1);
     }
 
 }
