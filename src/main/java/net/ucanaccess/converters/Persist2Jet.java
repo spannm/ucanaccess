@@ -145,11 +145,14 @@ public class Persist2Jet {
 
                 if (column.getType().equals(DataType.BYTE)) {
                     int vl = (Integer) value;
-                    if (vl < 0 || vl > 256) {
-                        throw new SQLException("Data out of range");
+                    if (vl < 0 || vl > 255) {
+                        throw new SQLException(String.format("Value %d out of range for BYTE column %s (0 to 255)",
+                            vl, column.getName()));
                     }
                 }
             }
+        } catch (SQLException ex) {
+            throw ex;
         } catch (Exception ex) {
             throw new SQLException(ex);
         }
