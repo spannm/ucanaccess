@@ -1,14 +1,18 @@
 package net.ucanaccess.jdbc;
 
 import static net.ucanaccess.type.SqlConstants.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import net.ucanaccess.test.UcanaccessBaseFileTest;
 import net.ucanaccess.util.Sql;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.sql.SQLException;
 import java.util.List;
 
+@SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class AccessLikeTest extends UcanaccessBaseFileTest {
 
     @Test
@@ -66,6 +70,28 @@ class AccessLikeTest extends UcanaccessBaseFileTest {
             checkQuery(Sql.of(SELECT, "DESCR", FROM, "t_like4", WHERE, "descr NOT", LIKE, "\"t#####\"", ORDER_BY, "id"),
                 recs(rec("t1111C"), rec("t1111")));
             st.execute("DROP TABLE t_like4");
+        }
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @CsvSource(delimiter = '|', quoteCharacter = '"', value = {
+        "'O''B*'      | 1",
+        "'*''*'       | 2",
+        "'it''s'      | 1",
+        "'*[[]x]*'    | 1",
+        "'a[?]#'      | 1",
+        "'a?#'        | 2",
+        "'[[]x[*]]'   | 1"
+    })
+    void like_quotesAndEscapedCharacters_matchLikeAccess(String pattern, int expectedCount) throws SQLException {
+        init();
+        try (UcanaccessStatement st = ucanaccess.createStatement()) {
+            st.executeUpdate("CREATE TABLE t_like5 (id COUNTER PRIMARY KEY, descr TEXT(50))");
+            for (String val : List.of("O''Brien", "it''s", "[x]", "[x*]", "a?1", "ab2", "plain")) {
+                st.execute(String.format("INSERT INTO t_like5 (descr) VALUES('%s')", val));
+            }
+            assertThat(getVerifyCount(String.format("SELECT COUNT(*) FROM t_like5 WHERE descr LIKE %s", pattern)))
+                .isEqualTo(expectedCount);
         }
     }
 

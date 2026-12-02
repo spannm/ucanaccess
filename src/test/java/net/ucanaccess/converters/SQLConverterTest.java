@@ -186,13 +186,16 @@ class SQLConverterTest extends AbstractBaseTest {
 
                 // escape sequences
                 "a[#]c | a#c",
-                "a[*]c | a*c",
+                "a[*]c | a\\*c",
                 "a[_]c | a_c",
+                "a[?]c | a\\?c",
+                "a[[]c | a\\[c",
+                "a?c | a.c",
 
                 // combinations of escape and standard wildcards
                 "a[#]b*c | a#b.*c",
                 "a[#]b*c_d | a#b.*c.d",
-                "a#b[*]c | a\\db*c",
+                "a#b[*]c | a\\db\\*c",
                 "a_*b[#]c | a..*b#c",
 
                 // more complex patterns
@@ -222,7 +225,10 @@ class SQLConverterTest extends AbstractBaseTest {
                 "SELECT * FROM t WHERE c LIKE 'a*'                     | SELECT * FROM t WHERE  c  like 'a%'",
                 "SELECT * FROM t WHERE c NOT LIKE 'a?b'                | SELECT * FROM t WHERE  c  NOT  like 'a_b'",
                 "SELECT * FROM t WHERE (c LIKE 'a#')                   | SELECT * FROM t WHERE (REGEXP_MATCHES(c,'a\\d')  )",
-                "SELECT * FROM t WHERE c LIKE '[a-c]*' AND d LIKE 'x'  | SELECT * FROM t WHERE REGEXP_MATCHES(c,'[a-c].*')   AND  d  like 'x'"
+                "SELECT * FROM t WHERE c LIKE '[a-c]*' AND d LIKE 'x'  | SELECT * FROM t WHERE REGEXP_MATCHES(c,'[a-c].*')   AND  d  like 'x'",
+                "SELECT * FROM t WHERE c LIKE 'O''B*'                  | SELECT * FROM t WHERE  c  like 'O''B%'",
+                "SELECT * FROM t WHERE c LIKE '*''*' OR d LIKE 'x*'    | SELECT * FROM t WHERE  c  like '%''%' OR  d  like 'x%'",
+                "SELECT * FROM t WHERE c LIKE '*[[]x]*'                | SELECT * FROM t WHERE  c  like '%[x]%'"
             }
         )
         void convertSQL_likeCondition_convertedToLikeOrRegexp(String sql, String expected) {

@@ -27,9 +27,9 @@ public final class SQLConverter {
         private static final Pattern       DOUBLE_QUOTE_M             = Pattern.compile("\"(([^\"])*)\"");
         // the leading lookarounds skip start positions inside a word or whitespace run, which can never begin the leftmost match
         private static final Pattern       FIND_LIKE                  = Pattern.compile(
-            "(?!(?<=[\\w.])[\\w.])(?!(?<=[\\s(])[\\s(])[\\s\\(]*+([\\w\\.]*)([\\s\\)]*+)((?:NOT\\s*)*)LIKE\\s*+'([^']*+(?:'')*)'", Pattern.CASE_INSENSITIVE);
+            "(?!(?<=[\\w.])[\\w.])(?!(?<=[\\s(])[\\s(])[\\s\\(]*+([\\w\\.]*)([\\s\\)]*+)((?:NOT\\s*)*)LIKE\\s*+'((?:[^']|'')*+)'", Pattern.CASE_INSENSITIVE);
         private static final Pattern       ACCESS_LIKE_CHARINTERVAL   = Pattern.compile("\\[(?:\\!*[a-zA-Z0-9]\\-[a-zA-Z0-9])+\\]");
-        private static final Pattern       ACCESS_LIKE_ESCAPE         = Pattern.compile("\\[[\\*_#]\\]");
+        private static final Pattern       ACCESS_LIKE_ESCAPE         = Pattern.compile("\\[[\\*?_#\\[]\\]");
         private static final Pattern       CHECK_DDL                  = Pattern.compile("^(\\s*(CREATE|ALTER|DROP|ENABLE|DISABLE))\\s+.*", Pattern.CASE_INSENSITIVE);
         private static final Pattern       KIND_OF_SUBQUERY           = Pattern.compile("(\\[)([^\\]]*+)(\\]\\.\\s)", Pattern.CASE_INSENSITIVE);
         private static final Pattern       NO_DATA                    = Pattern.compile(" WITH\\s+NO\\s+DATA", Pattern.CASE_INSENSITIVE);
@@ -1324,7 +1324,7 @@ public final class SQLConverter {
             char p2 = m.group(0).charAt(1);
             String p3 = likeContent.substring(m.end(0));
             return convertToRegexMatches(p1)
-                + p2
+                + ("*?[".indexOf(p2) >= 0 ? "\\" + p2 : String.valueOf(p2))
                 + convertToRegexMatches(p3);
         }
 
@@ -1337,6 +1337,7 @@ public final class SQLConverter {
         // 2. Handle standard wildcards, but only if not escaped
             .replace("#", "\\d")
             .replace("*", ".*")
+            .replace('?', '.')
             .replace('_', '.')
 
         // 3. Handle character classes and negation
