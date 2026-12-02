@@ -1647,9 +1647,9 @@ public final class Functions {
     @FunctionType(functionName = "IsNumeric", argumentTypes = {AccessType.MEMO}, returnType = AccessType.YESNO)
     public static boolean isNumeric(String str) {
         return Try.catching(() -> {
-            Currency cr = Currency.getInstance(Locale.getDefault());
-            if (str.startsWith(cr.getSymbol())) {
-                return isNumeric(str.substring(cr.getSymbol().length()));
+            String currencySymbol = defaultCurrencySymbol();
+            if (currencySymbol != null && str.startsWith(currencySymbol)) {
+                return isNumeric(str.substring(currencySymbol.length()));
             }
             if (str.startsWith("+") || str.startsWith("-")) {
                 return isNumeric(str.substring(1));
@@ -1674,6 +1674,18 @@ public final class Functions {
             new BigDecimal(s);
             return true;
         }).orElse(false);
+    }
+
+    /**
+     * Returns the currency symbol of the default locale, or {@code null} if the locale has no country or no currency.
+     */
+    private static String defaultCurrencySymbol() {
+        try {
+            Currency currency = Currency.getInstance(Locale.getDefault());
+            return currency == null ? null : currency.getSymbol();
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
 
     /**

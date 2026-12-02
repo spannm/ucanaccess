@@ -607,6 +607,22 @@ class FunctionsUnitTest extends AbstractBaseTest {
         assertThat(Functions.isNumeric(value)).isEqualTo(expected);
     }
 
+    // a locale without country has no currency, which must not make every text non-numeric
+    @ParameterizedTest(name = "[{index}] {0} => {1}")
+    @CsvSource(delimiter = '|', value = {
+        "123      | true",
+        "-12.5    | true",
+        "abc      | false"
+    })
+    void isNumeric_localeWithoutCountry_detectsNumber(String value, boolean expected) {
+        Locale.setDefault(Locale.ENGLISH);
+        try {
+            assertThat(Functions.isNumeric(value)).isEqualTo(expected);
+        } finally {
+            Locale.setDefault(Locale.US);
+        }
+    }
+
     @Test
     void left_nullOrLength_returnsPrefix() {
         assertThat(Functions.left(null, 1)).isNull();
