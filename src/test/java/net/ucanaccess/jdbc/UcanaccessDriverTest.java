@@ -10,6 +10,7 @@ import io.github.spannm.jackcess.Database;
 import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.test.UcanaccessBaseTest;
+import net.ucanaccess.type.AccessVersion;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -20,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
 
+@SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class UcanaccessDriverTest extends UcanaccessBaseTest {
 
     @Test
@@ -41,6 +43,21 @@ class UcanaccessDriverTest extends UcanaccessBaseTest {
             .containsEntry("bo", "gus")
             .containsEntry("withoutVal1", null)
             .containsEntry("withoutVal2", null);
+    }
+
+    /**
+     * Two spellings of the same path must share one reference, otherwise each gets a mirror of its own and changes
+     * made through one connection stay invisible to the other.
+     */
+    @Test
+    void connect_samePathSpelledDifferently_sharesReference() throws Exception {
+        setAccessVersion(AccessVersion.V2016);
+        File dbFile = new File(getAccessTempPath());
+        String alias = String.join(File.separator, dbFile.getParent(), ".", dbFile.getName());
+        try (UcanaccessConnection conn = buildConnection().withDbPath(dbFile.getPath()).build();
+            UcanaccessConnection aliasConn = buildConnection().withDbPath(alias).build()) {
+            assertThat(aliasConn.getDbIO()).isSameAs(conn.getDbIO());
+        }
     }
 
     @Test

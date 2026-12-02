@@ -24,11 +24,11 @@ public final class DBReferenceSingleton {
     }
 
     public DBReference getReference(File ref) {
-        return dbRegistry.get(ref.getAbsolutePath());
+        return dbRegistry.get(key(ref));
     }
 
     public boolean loaded(File fl) {
-        return dbRegistry.containsKey(fl.getAbsolutePath());
+        return dbRegistry.containsKey(key(fl));
     }
 
     public DBReference loadReference(File fl, FileFormat ff, IJackcessOpenerInterface jko, String pwd, Charset charset) throws IOException {
@@ -36,13 +36,28 @@ public final class DBReferenceSingleton {
     }
 
     public DBReference put(String path, DBReference dbr) {
-        return dbRegistry.put(path, dbr);
+        return dbRegistry.put(key(new File(path)), dbr);
     }
 
     @SuppressWarnings("LockOnNonEnclosingClassLiteral") // the driver class is the driver-wide lock
     public DBReference remove(String path) {
         synchronized (UcanaccessDriver.class) {
-            return dbRegistry.remove(path);
+            return dbRegistry.remove(key(new File(path)));
+        }
+    }
+
+    /**
+     * Returns the registry key of a database file, so that different spellings of the same path, such as
+     * {@code db.accdb} and {@code ./db.accdb}, share one reference and one mirror.
+     *
+     * @param  file the database file
+     * @return      the canonical path, or the normalized absolute path if the canonical one cannot be determined
+     */
+    static String key(File file) {
+        try {
+            return file.getCanonicalPath();
+        } catch (IOException ex) {
+            return file.getAbsoluteFile().toPath().normalize().toString();
         }
     }
 
