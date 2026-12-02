@@ -187,6 +187,10 @@ public final class UcanaccessDriver implements Driver {
                         throw new IOException(ex);
                     });
                 }
+                if (alreadyLoaded && !useCustomOpener && isOfficeFormat(dbRef.getDbIO())) {
+                    // the password of an encrypted database is checked only when decrypting it on load
+                    dbRef.checkPassword(knownProps.get(password));
+                }
                 String pwd = getJetPassword(dbRef.getDbIO());
                 if (pwd != null && !knownProps.containsKey(jackcessOpener)) {
                     if (!pwd.equals(knownProps.get(password))) {

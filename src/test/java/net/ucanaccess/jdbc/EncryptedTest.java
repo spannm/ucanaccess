@@ -6,7 +6,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.test.UcanaccessBaseFileTest;
+import net.ucanaccess.type.AccessVersion;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.File;
 import java.sql.ResultSet;
@@ -48,4 +52,43 @@ class EncryptedTest extends UcanaccessBaseFileTest {
             .isInstanceOf(UcanaccessSQLException.class)
             .hasMessageContaining("Incorrect password provided");
     }
+
+    /**
+     * The password of an encrypted database is checked when decrypting it, which happens only for the first connection.
+     * Further connections must be checked as well.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @NullSource
+    @ValueSource(strings = {"", "wrong"})
+    void connect_wrongPasswordWhileLoaded_fails(String password) throws Exception {
+        String dbPath = getAccessTempPath();
+        try (UcanaccessConnection conn = buildConnection().withDbPath(dbPath).withPassword("Test123").build()) {
+            UcanaccessConnectionBuilder builder = buildConnection().withDbPath(dbPath);
+            if (password == null) {
+                builder.withoutUserPass();
+            } else {
+                builder.withPassword(password);
+            }
+            assertThatThrownBy(builder::build)
+                .isInstanceOf(UcanaccessSQLException.class)
+                .hasMessageContaining("Incorrect password provided");
+            try (UcanaccessConnection second = buildConnection().withDbPath(dbPath).withPassword("Test123").build()) {
+                assertThat(second.getDbIO()).isSameAs(conn.getDbIO());
+            }
+        }
+    }
+
+    /**
+     * A database of the Access 2007 format without encryption ignores the password, also for further connections.
+     */
+    @Test
+    void connect_unencryptedWithPasswordWhileLoaded_acceptsAnyPassword() throws Exception {
+        String dbPath = createTempFileName(getClass().getSimpleName(), ".accdb").getAbsolutePath();
+        try (UcanaccessConnection conn = buildConnection().withDbPath(dbPath).withNewDatabaseVersion(AccessVersion.V2016)
+                .withPassword("any").build();
+            UcanaccessConnection second = buildConnection().withDbPath(dbPath).withPassword("other").build()) {
+            assertThat(second.getDbIO()).isSameAs(conn.getDbIO());
+        }
+    }
+
 }

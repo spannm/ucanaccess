@@ -35,6 +35,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Timer;
@@ -179,6 +180,20 @@ public final class DBReference {
             ret.setColumnOrder(ColumnOrder.DISPLAY);
         }
         return ret;
+    }
+
+    /**
+     * Checks the password of a further connection to this already loaded database. A password different from the one
+     * the database was loaded with is verified by opening the file with it, which fails for an encrypted database if
+     * the password is wrong.
+     *
+     * @param  password    the password of the new connection, may be {@code null}
+     * @throws IOException if the database cannot be opened with the given password
+     */
+    void checkPassword(String password) throws IOException {
+        if (!Objects.equals(pwd, password)) {
+            open(dbFile, password).close();
+        }
     }
 
     boolean loadedFromKeptMirror(Session session) throws UcanaccessSQLException {
