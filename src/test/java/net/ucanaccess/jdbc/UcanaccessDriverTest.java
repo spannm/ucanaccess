@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.sql.Statement;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -57,6 +58,25 @@ class UcanaccessDriverTest extends UcanaccessBaseTest {
         try (UcanaccessConnection conn = buildConnection().withDbPath(dbFile.getPath()).build();
             UcanaccessConnection aliasConn = buildConnection().withDbPath(alias).build()) {
             assertThat(aliasConn.getDbIO()).isSameAs(conn.getDbIO());
+        }
+    }
+
+    /**
+     * Closing a connection twice must count it as closed only once, otherwise with {@code singleConnection} the
+     * database is shut down under another connection that is still open.
+     */
+    @Test
+    void close_calledTwice_keepsOtherConnectionUsable() throws Exception {
+        setAccessVersion(AccessVersion.V2016);
+        String dbPath = getAccessTempPath();
+        try (UcanaccessConnection other = buildConnection().withDbPath(dbPath).withProp(Property.singleConnection, true).build()) {
+            UcanaccessConnection conn = buildConnection().withDbPath(dbPath).withProp(Property.singleConnection, true).build();
+            conn.close();
+            conn.close();
+            try (Statement st = other.createStatement()) {
+                st.execute("CREATE TABLE t_close (id LONG)");
+                assertThat(st.executeUpdate("INSERT INTO t_close (id) VALUES (1)")).isEqualTo(1);
+            }
         }
     }
 

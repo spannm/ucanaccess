@@ -19,6 +19,7 @@ import java.lang.System.Logger.Level;
 import java.sql.*;
 import java.util.*;
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class UcanaccessConnection implements Connection {
     static final String                       BATCH_ID      = "BATCH_ID";
@@ -40,6 +41,7 @@ public class UcanaccessConnection implements Connection {
     private UcanaccessStatement               currentStatement;
     private Object                            lastGeneratedKey;
     private String                            refId;
+    private final AtomicBoolean               closed        = new AtomicBoolean();
 
     /**
      * Returns the current database connection or {@code null} from the context.
@@ -150,6 +152,9 @@ public class UcanaccessConnection implements Connection {
 
     @Override
     public void close() throws SQLException {
+        if (!closed.compareAndSet(false, true)) {
+            return; // closing a closed connection is a no-op and must not count it as closed twice
+        }
         try {
             hsqlDBConnection.close();
             ref.decrementActiveConnection(session);
