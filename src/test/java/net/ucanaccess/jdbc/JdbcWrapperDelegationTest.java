@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.test.AbstractBaseTest;
 import net.ucanaccess.util.Try;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.invocation.Invocation;
 
@@ -47,6 +48,15 @@ import java.util.stream.Collectors;
  * and translate a {@link SQLException} into a {@link UcanaccessSQLException}.
  */
 class JdbcWrapperDelegationTest extends AbstractBaseTest {
+
+    /**
+     * Statements executed here bind their mocked connection to the thread. Without clearing it, triggers in a later
+     * test on the same thread would find the mock instead of a real connection.
+     */
+    @AfterEach
+    void clearConnectionContext() {
+        UcanaccessConnection.clearCtx();
+    }
 
     @Test
     void testResultSetDelegates() throws Exception {
