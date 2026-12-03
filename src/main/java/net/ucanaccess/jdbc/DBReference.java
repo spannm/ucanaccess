@@ -264,6 +264,13 @@ public final class DBReference {
         }
     }
 
+    /**
+     * Returns whether a table, query or relationship of a database was changed after the last load.
+     *
+     * @param  db          the database to look into
+     * @return             {@code true} if an object of the database was updated after the last load
+     * @throws IOException if the system table cannot be read
+     */
     private boolean checkInside(Database db) throws IOException {
         Table t = db.getSystemTable("MSysObjects");
 
@@ -274,12 +281,9 @@ public final class DBReference {
             if (dobj == null || tobj == null) {
                 continue;
             }
-            Date dt = (Date) dobj;
 
             short type = (Short) tobj;
-            if (lastModified < dt.getTime() && (type == 1 || type == 5 || type == 8)
-
-            ) {
+            if (lastModified < toEpochMillis(dobj) && (type == 1 || type == 5 || type == 8)) {
                 return true;
             }
 
@@ -287,21 +291,38 @@ public final class DBReference {
         return false;
     }
 
-    private boolean checkInside() throws IOException {
+    /**
+     * Converts a date read by Jackcess, depending on the date type of the database a {@link LocalDateTime} in the
+     * default time zone or a {@link Date}, to milliseconds since the epoch.
+     *
+     * @param  date the date
+     * @return      milliseconds since the epoch
+     */
+    private static long toEpochMillis(Object date) {
+        if (date instanceof LocalDateTime) {
+            return ((LocalDateTime) date).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        }
+        return ((Date) date).getTime();
+    }
 
-        boolean reload = checkInside(dbIO);
-        if (reload) {
+    /**
+     * Returns whether the database or one of its linked databases was changed after the last load. Linked databases
+     * are opened like when loading, with the password, opener and charset of this database.
+     *
+     * @return             {@code true} if the database must be reloaded
+     * @throws IOException if a database cannot be read
+     */
+    private boolean checkInside() throws IOException {
+        if (checkInside(dbIO)) {
             return true;
         }
         for (File fl : links) {
-            Database db = DatabaseBuilder.open(fl);
-            reload = checkInside(db);
-            db.close();
-            if (reload) {
-                return true;
+            try (Database db = open(fl, pwd)) {
+                if (checkInside(db)) {
+                    return true;
+                }
             }
         }
-
         return false;
     }
 

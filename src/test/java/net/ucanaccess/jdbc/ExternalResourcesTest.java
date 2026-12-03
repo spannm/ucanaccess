@@ -6,13 +6,19 @@ import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.test.AccessDefaultVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 
+import java.io.File;
 import java.lang.System.Logger.Level;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+@SuppressWarnings("checkstyle:MethodName")
 class ExternalResourcesTest extends UcanaccessBaseTest {
+
+    private File linked;
+    private File linkee1;
 
     @Override
     protected String getAccessPath() {
@@ -24,17 +30,7 @@ class ExternalResourcesTest extends UcanaccessBaseTest {
     void testLinks(AccessVersion accessVersion) throws SQLException {
         setAccessVersion(accessVersion);
 
-        String dbLinked = getAccessTempPath();
-        String dbLinkee1 = copyResourceToTempFile(getTestDbDir() + "linkee1.mdb").getAbsolutePath();
-        String dbLinkee2 = copyResourceToTempFile(getTestDbDir() + "linkee2.mdb").getAbsolutePath();
-        String origPath = "c:\\db\\";
-
-        UcanaccessConnectionBuilder bldr = buildConnection()
-            .withDbPath(dbLinked)
-            .withoutUserPass()
-            .withImmediatelyReleaseResources()
-            .withProp(Property.reMap, origPath + "linkee1.mdb" + '|' + dbLinkee1
-                              + '&' + origPath + "linkee2.mdb" + '|' + dbLinkee2);
+        UcanaccessConnectionBuilder bldr = buildLinkedConnection();
         getLogger().log(Level.DEBUG, "Database url: {0}", bldr.getUrl());
 
         try (UcanaccessConnection conn = bldr.build();
@@ -52,6 +48,52 @@ class ExternalResourcesTest extends UcanaccessBaseTest {
                 assertThat(rs.getString(2)).isEqualTo("ciao brutto");
                 assertThat(rs.next()).isFalse();
             }
+        }
+    }
+
+    /**
+     * With {@code preventReloading}, a change of the files makes UCanAccess look into the system tables of the
+     * database and its linked databases, which failed with a {@code ClassCastException} on the dates read there.
+     */
+    @Test
+    void preventReloading_filesChanged_queriesStillWork() throws SQLException {
+        UcanaccessConnectionBuilder bldr = buildLinkedConnection().withProp(Property.preventReloading, true);
+        try (UcanaccessConnection conn = bldr.build();
+            UcanaccessStatement st = conn.createStatement()) {
+            assertThat(countRows(st, "table1")).isOne();
+
+            long later = System.currentTimeMillis() + 10000;
+            assertThat(linked.setLastModified(later)).isTrue();
+            assertThat(linkee1.setLastModified(later)).isTrue();
+
+            assertThat(countRows(st, "table1")).isOne();
+            assertThat(countRows(st, "table2")).isOne();
+        }
+    }
+
+    /**
+     * Returns a builder for a connection to {@code linked.mdb}, whose tables are linked to copies of
+     * {@code linkee1.mdb} and {@code linkee2.mdb}.
+     */
+    private UcanaccessConnectionBuilder buildLinkedConnection() {
+        linked = new File(getAccessTempPath());
+        linkee1 = copyResourceToTempFile(getTestDbDir() + "linkee1.mdb");
+        String dbLinkee2 = copyResourceToTempFile(getTestDbDir() + "linkee2.mdb").getAbsolutePath();
+        String origPath = "c:\\db\\";
+
+        return buildConnection()
+            .withDbPath(linked.getAbsolutePath())
+            .withoutUserPass()
+            .withImmediatelyReleaseResources()
+            .withProp(Property.reMap, origPath + "linkee1.mdb" + '|' + linkee1.getAbsolutePath()
+                              + '&' + origPath + "linkee2.mdb" + '|' + dbLinkee2);
+    }
+
+    /** Returns the number of rows of a table. */
+    private static int countRows(UcanaccessStatement st, String table) throws SQLException {
+        try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM " + table)) {
+            rs.next();
+            return rs.getInt(1);
         }
     }
 
