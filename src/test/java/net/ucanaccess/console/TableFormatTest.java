@@ -22,6 +22,8 @@ import java.sql.Types;
 import java.util.Arrays;
 import java.util.List;
 
+import javax.sql.rowset.serial.SerialBlob;
+
 @SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class TableFormatTest extends AbstractBaseTest {
 
@@ -54,6 +56,14 @@ class TableFormatTest extends AbstractBaseTest {
             "  +----+-------+",
             "  (1 row)",
             ""));
+    }
+
+    @Test
+    void output_binaryValues_showsSize() throws SQLException {
+        String table = format(Border.ASCII, -1, false, new Object[] {1, new byte[] {1, 2, 3}},
+            new Object[] {2, new SerialBlob(new byte[1234])});
+
+        assertThat(table).contains("| <binary, 3 bytes>", "| <binary, 1234 bytes>").doesNotContain("[B@");
     }
 
     @Test

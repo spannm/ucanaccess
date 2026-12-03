@@ -3,6 +3,7 @@ package net.ucanaccess.console;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.math.BigDecimal;
+import java.sql.Blob;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -11,6 +12,7 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Date;
 
 /**
@@ -96,6 +98,7 @@ public final class Exporter {
 
     /**
      * Prints the ResultSet {@code rs} in CSV format to the output stream {@code out}.
+     * Binary values are written in Base64, as BigQuery expects them for columns of type {@code bytes}.
      *
      * @param rs The ResultSet to be exported.
      * @param out The output stream to which the CSV data will be written.
@@ -136,7 +139,12 @@ public final class Exporter {
                 String str;
                 if (o == null) {
                     str = "(null)";
-                } else if (o.getClass().isArray()) {
+                } else if (o instanceof byte[]) {
+                    str = Base64.getEncoder().encodeToString((byte[]) o);
+                } else if (o instanceof Blob) {
+                    Blob blob = (Blob) o;
+                    str = Base64.getEncoder().encodeToString(blob.getBytes(1, (int) blob.length()));
+                } else if (o.getClass().isArray() && !o.getClass().getComponentType().isPrimitive()) {
                     str = Arrays.toString((Object[]) o);
                 } else if (o instanceof Date) {
                     str = dateFormat.format((Date) o);
@@ -255,6 +263,11 @@ public final class Exporter {
             return "timestamp";
         case Types.BOOLEAN:
             return "bool";
+        case Types.BINARY:
+        case Types.VARBINARY:
+        case Types.LONGVARBINARY:
+        case Types.BLOB:
+            return "bytes";
         default:
             return "string";
         }

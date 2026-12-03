@@ -714,7 +714,11 @@ public class Main {
                 records.add(rec);
                 for (int col = 1; col <= columnCount; ++col) {
                     Object obj = resultSet.getObject(col);
-                    if (obj != null && obj.getClass().isArray() && !obj.getClass().getComponentType().isPrimitive()) {
+                    if (obj instanceof byte[]) {
+                        obj = binarySummary(((byte[]) obj).length);
+                    } else if (obj instanceof Blob) {
+                        obj = binarySummary(((Blob) obj).length());
+                    } else if (obj != null && obj.getClass().isArray() && !obj.getClass().getComponentType().isPrimitive()) {
                         obj = Arrays.toString((Object[]) obj);
                     }
 
@@ -722,6 +726,13 @@ public class Main {
                 }
                 widenColumns(rec);
             }
+        }
+
+        /**
+         * Returns a short placeholder for a binary value, whose content would not be readable in a table anyway.
+         */
+        static String binarySummary(long length) {
+            return String.format("<binary, %d bytes>", length);
         }
 
         /**
