@@ -678,6 +678,9 @@ public class UcanaccessConnection implements Connection {
         if (!autoCommit) {
             checkLastModified();
         } else {
+            if (!this.autoCommit) {
+                commit(); // switching auto-commit on commits the open transaction, as JDBC demands
+            }
             checkModified = false;
         }
         this.autoCommit = autoCommit;

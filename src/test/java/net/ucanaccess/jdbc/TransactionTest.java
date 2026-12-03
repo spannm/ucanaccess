@@ -89,4 +89,16 @@ class TransactionTest extends UcanaccessBaseTest {
         assertThat(getVerifyCount("SELECT COUNT(*) FROM T4 WHERE id = 2")).isEqualTo(1);
     }
 
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void setAutoCommit_trueWithPendingChanges_commitsThem(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        ucanaccess.setAutoCommit(false);
+        try (UcanaccessStatement st = ucanaccess.createStatement()) {
+            st.execute("INSERT INTO T4 (id, descr) VALUES(1, 'pending')");
+        }
+        ucanaccess.setAutoCommit(true);
+        assertThat(getVerifyCount("SELECT COUNT(*) FROM T4")).isEqualTo(1);
+    }
+
 }
