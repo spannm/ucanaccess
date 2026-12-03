@@ -19,10 +19,14 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.TimeZone;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * Unit tests calling the static methods of {@link Functions} directly, without a database.
@@ -337,6 +341,49 @@ class FunctionsUnitTest extends AbstractBaseTest {
     void cint_cLng_halfRoundsToEven(double value, int expected) {
         assertThat(Functions.cint(value)).isEqualTo((short) expected);
         assertThat(Functions.clng(value)).isEqualTo(expected);
+    }
+
+    @ParameterizedTest(name = "[{index}] {0} => {1}")
+    @CsvSource(delimiter = '|', value = {
+        "'1,234.5' | 1234",
+        "1e3       | 1000",
+        "' 42 '    | 42",
+        "&H10      | 16",
+        "2.5       | 2"
+    })
+    void cLng_string_parsedLikeCInt(String value, int expected) throws UcanaccessSQLException {
+        assertThat(Functions.clng(value)).isEqualTo(expected);
+        assertThat(Functions.cint(value)).isEqualTo((short) expected);
+    }
+
+    @Test
+    void cLng_trailingText_throws() {
+        assertThatThrownBy(() -> Functions.clng("12abc")).isInstanceOf(InvalidFunctionParameterException.class);
+    }
+
+    /**
+     * CLng used to parse with one shared {@code DecimalFormat}, which is not thread-safe, and returned wrong numbers
+     * when called from several threads at once.
+     */
+    @Test
+    void cLng_string_concurrentCalls_correct() throws Exception {
+        Callable<Long> wrongResults = () -> {
+            long wrong = 0;
+            for (int i = 0; i < 20000; i++) {
+                if (Functions.clng(String.valueOf(i)) != i) {
+                    wrong++;
+                }
+            }
+            return wrong;
+        };
+        ExecutorService executor = Executors.newFixedThreadPool(4);
+        try {
+            for (Future<Long> future : executor.invokeAll(Collections.nCopies(4, wrongResults))) {
+                assertThat(future.get()).isZero();
+            }
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
     @ParameterizedTest(name = "[{index}] {0}, {1} => {2}")

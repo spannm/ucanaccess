@@ -401,8 +401,8 @@ public final class Functions {
 
     @FunctionType(functionName = "CLng", argumentTypes = {AccessType.MEMO}, returnType = AccessType.LONG)
     public static Integer clng(String value) throws UcanaccessSQLException {
-        return Try.catching(() -> clng(FormatCache.getNoArgs().parse(value).doubleValue()))
-            .orThrow(UcanaccessSQLException::new);
+        Double number = parseNumber("CLng", value);
+        return number == null ? null : clng(number);
     }
 
     /**
