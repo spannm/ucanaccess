@@ -90,6 +90,14 @@ class UcanaccessDriverTest extends UcanaccessBaseTest {
         assertThat(output).containsOnlyKeys(Property.showSchema);
     }
 
+    @Test
+    void readProperties_valueWithEqualsSign_keepsWholeValue() {
+        Map<Property, String> output = UcanaccessDriver.readProperties(new Properties(),
+            "jdbc:ucanaccess:///tmp/testdb.mdb;password=a=b==", (k, v) -> {});
+
+        assertThat(output).containsEntry(Property.password, "a=b==");
+    }
+
     /**
      * Properties without value in the url used to fail the connection with an exception without message.
      */

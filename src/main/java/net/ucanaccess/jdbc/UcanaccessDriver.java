@@ -365,9 +365,9 @@ public final class UcanaccessDriver implements Driver {
 
         Arrays.stream(url.split(";"))
             .skip(1)
-            .map(s -> s.split("=")).forEach(arr -> {
+            .map(s -> s.split("=", 2)).forEach(arr -> {
                 Property prop = parse(arr[0]);
-                String val = arr.length > 1 ? arr[1].strip() : null;
+                String val = arr.length > 1 && !arr[1].isBlank() ? arr[1].strip() : null;
                 if (prop == null) {
                     unknownConsumer.accept(arr[0], val);
                 } else if (val == null) {
