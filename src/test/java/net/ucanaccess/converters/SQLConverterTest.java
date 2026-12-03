@@ -1,6 +1,7 @@
 package net.ucanaccess.converters;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import net.ucanaccess.test.AbstractBaseTest;
 import org.junit.jupiter.api.DisplayName;
@@ -9,7 +10,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.lang.reflect.Field;
 import java.time.Duration;
+import java.util.Collection;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Unit tests for the {@link net.ucanaccess.converters.SQLConverter} class.
@@ -368,6 +376,49 @@ class SQLConverterTest extends AbstractBaseTest {
     )
     void translateAccessConcatenation_ampersand_likeAccess(String sql, String expected) {
         assertThat(SQLConverter.translateAccessConcatenation(sql)).isEqualTo(expected);
+    }
+
+    /**
+     * The escaping state is static and shared by all connections. Loading or changing one database while another
+     * connection converted a statement used to fail the conversion with a {@code ConcurrentModificationException}.
+     */
+    @Test
+    void convertSQL_namesAddedConcurrently_noException() throws Exception {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            Future<?> writer = executor.submit(() -> {
+                for (int i = 0; i < 300; i++) {
+                    SQLConverter.preEscapingIdentifier("cme'name" + i);
+                    SQLConverter.addWhiteSpacedTableNames("cme table " + i);
+                    Thread.sleep(1); // spread the changes over the conversions running meanwhile
+                }
+                return null;
+            });
+            assertThatCode(() -> {
+                while (!writer.isDone()) {
+                    SQLConverter.convertSQL("SELECT id, [select x] FROM [my table] WHERE id = 1");
+                }
+                writer.get();
+            }).doesNotThrowAnyException();
+        } finally {
+            executor.shutdownNow();
+            executor.awaitTermination(10, TimeUnit.SECONDS);
+            // the names would stay in the static state and slow down every later conversion in this jvm
+            removeTestNames("WHITE_SPACED_TABLE_NAMES", "APOSTROPHISED_NAMES");
+        }
+    }
+
+    /**
+     * Removes the names added by {@link #convertSQL_namesAddedConcurrently_noException()} from static collections of
+     * {@link SQLConverter}.
+     */
+    @SuppressWarnings("unchecked")
+    private static void removeTestNames(String... fieldNames) throws ReflectiveOperationException {
+        for (String fieldName : fieldNames) {
+            Field field = SQLConverter.class.getDeclaredField(fieldName);
+            field.setAccessible(true);
+            ((Collection<String>) field.get(null)).removeIf(name -> name.toLowerCase(Locale.ROOT).startsWith("cme"));
+        }
     }
 
 }

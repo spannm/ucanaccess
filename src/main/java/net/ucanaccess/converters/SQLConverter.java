@@ -9,6 +9,8 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -141,12 +143,14 @@ public final class SQLConverter {
     /** Keywords that follow the FROM clause, so a SELECT without FROM ends before them. */
     private static final List<String>        SELECT_END_KEYWORDS            = List.of("WHERE", "GROUP", "HAVING", "ORDER",
         "UNION", "INTERSECT", "EXCEPT");
-    private static final List<String>        WHITE_SPACED_TABLE_NAMES       = new ArrayList<>();
-    private static final Set<String>         ESCAPED_IDENTIFIERS            = new HashSet<>();
-    private static final Set<String>         ALREADY_ESCAPED_IDENTIFIERS    = new HashSet<>();
-    private static final Map<String, String> IDENTIFIERS_CONTAINING_KEYWORD = new HashMap<>();
-    private static final Set<String>         APOSTROPHISED_NAMES            = new HashSet<>();
-    private static final Set<String>         WORKAROUND_FUNCTIONS           = new HashSet<>();
+    // shared by all connections and filled while loading databases and converting statements, so they must be
+    // thread-safe; the list is read on every conversion and rarely changed, hence copy-on-write
+    private static final List<String>        WHITE_SPACED_TABLE_NAMES       = new CopyOnWriteArrayList<>();
+    private static final Set<String>         ESCAPED_IDENTIFIERS            = ConcurrentHashMap.newKeySet();
+    private static final Set<String>         ALREADY_ESCAPED_IDENTIFIERS    = ConcurrentHashMap.newKeySet();
+    private static final Map<String, String> IDENTIFIERS_CONTAINING_KEYWORD = new ConcurrentHashMap<>();
+    private static final Set<String>         APOSTROPHISED_NAMES            = ConcurrentHashMap.newKeySet();
+    private static final Set<String>         WORKAROUND_FUNCTIONS           = ConcurrentHashMap.newKeySet();
 
     /** Name of an Access table Dual in HSQLDB, whose own table DUAL always wins in Oracle syntax mode. */
     private static final String              DUAL_TABLE_NAME                = "DUAL_13031971";
@@ -514,7 +518,13 @@ public final class SQLConverter {
         return Patterns.DISTINCT_ROW.matcher(sql).replaceAll(" DISTINCT ");
     }
 
-    static void addWhiteSpacedTableNames(String input) {
+    /**
+     * Registers a table name containing blanks, so that it is quoted in statements. Synchronized, because a name
+     * containing an already registered one must be inserted before it.
+     *
+     * @param input table name
+     */
+    static synchronized void addWhiteSpacedTableNames(String input) {
         if (input == null) {
             return;
         }
