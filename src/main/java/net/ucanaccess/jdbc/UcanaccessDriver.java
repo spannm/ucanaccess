@@ -240,7 +240,7 @@ public final class UcanaccessDriver implements Driver {
 
                 Properties newProps = new Properties();
                 knownProps.forEach((key, value) -> newProps.put(key.name(), value));
-                newProps.putAll(unknownProps);
+                unknownProps.forEach((key, value) -> Optional.ofNullable(value).ifPresent(v -> newProps.put(key, v)));
 
                 UcanaccessConnection uc = new UcanaccessConnection(as.getReference(fileDb), newProps, session);
                 uc.addWarnings(sqlw);
@@ -339,7 +339,8 @@ public final class UcanaccessDriver implements Driver {
      * The method differentiates between known and unknown properties by return known properties as typed properties
      * with their value and calling an optional consumer for each property key and value.<br>
      * If a property is found multiple times or found in both, the input properties as well as in the driver url,
-     * the url has precedence over the input properties and the latest occurrence overall will be used.
+     * the url has precedence over the input properties and the latest occurrence overall will be used.<br>
+     * A known property without value in the url is ignored with a warning.
      *
      * @param input input properties
      * @param url driver url
@@ -369,6 +370,8 @@ public final class UcanaccessDriver implements Driver {
                 String val = arr.length > 1 ? arr[1].strip() : null;
                 if (prop == null) {
                     unknownConsumer.accept(arr[0], val);
+                } else if (val == null) {
+                    LOGGER.log(Level.WARNING, "Driver property {0} without value ignored", prop);
                 } else {
                     props.put(prop, val);
                 }

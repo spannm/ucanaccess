@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -77,6 +79,26 @@ class UcanaccessDriverTest extends UcanaccessBaseTest {
                 st.execute("CREATE TABLE t_close (id LONG)");
                 assertThat(st.executeUpdate("INSERT INTO t_close (id) VALUES (1)")).isEqualTo(1);
             }
+        }
+    }
+
+    @Test
+    void readProperties_knownPropertyWithoutValue_isIgnored() {
+        Map<Property, String> output = UcanaccessDriver.readProperties(new Properties(),
+            "jdbc:ucanaccess:///tmp/testdb.mdb;memory;showSchema=true", (k, v) -> {});
+
+        assertThat(output).containsOnlyKeys(Property.showSchema);
+    }
+
+    /**
+     * Properties without value in the url used to fail the connection with an exception without message.
+     */
+    @Test
+    void connect_propertiesWithoutValue_connects() throws Exception {
+        setAccessVersion(AccessVersion.V2016);
+        String url = String.format("%s%s;memory;foo", UcanaccessDriver.URL_PREFIX, getAccessTempPath());
+        try (Connection conn = DriverManager.getConnection(url)) {
+            assertThat(conn.isClosed()).isFalse();
         }
     }
 
