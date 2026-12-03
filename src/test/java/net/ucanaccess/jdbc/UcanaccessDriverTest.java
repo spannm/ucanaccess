@@ -21,8 +21,14 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 @SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class UcanaccessDriverTest extends UcanaccessBaseTest {
@@ -79,6 +85,38 @@ class UcanaccessDriverTest extends UcanaccessBaseTest {
                 st.execute("CREATE TABLE t_close (id LONG)");
                 assertThat(st.executeUpdate("INSERT INTO t_close (id) VALUES (1)")).isEqualTo(1);
             }
+        }
+    }
+
+    /**
+     * With {@code singleConnection}, closing the last connection used to take the memory timer lock and then the driver
+     * lock, while a concurrent connect took them in the opposite order. Both threads then waited for each other forever.
+     */
+    @Test
+    void close_concurrentConnect_doesNotDeadlock() throws Exception {
+        setAccessVersion(AccessVersion.V2016);
+        String dbPath = getAccessTempPath();
+        buildConnection().withDbPath(dbPath).withProp(Property.singleConnection, true).build().close();
+
+        Callable<Void> openAndClose = () -> {
+            for (int i = 0; i < 50; i++) {
+                buildConnection().withDbPath(dbPath).withProp(Property.singleConnection, true).build().close();
+            }
+            return null;
+        };
+        ExecutorService executor = Executors.newFixedThreadPool(2, r -> {
+            Thread t = new Thread(r);
+            t.setDaemon(true); // a deadlocked thread must not keep the test jvm alive
+            return t;
+        });
+        try {
+            List<Future<Void>> futures = executor.invokeAll(List.of(openAndClose, openAndClose), 30, TimeUnit.SECONDS);
+            for (Future<Void> future : futures) {
+                assertThat(future.isCancelled()).as("threads still running after timeout, probably deadlocked").isFalse();
+                future.get();
+            }
+        } finally {
+            executor.shutdownNow();
         }
     }
 

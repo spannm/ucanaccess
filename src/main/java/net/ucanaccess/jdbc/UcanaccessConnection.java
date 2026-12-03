@@ -151,13 +151,17 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
+    @SuppressWarnings("LockOnNonEnclosingClassLiteral") // the driver class is the driver-wide lock
     public void close() throws SQLException {
         if (!closed.compareAndSet(false, true)) {
             return; // closing a closed connection is a no-op and must not count it as closed twice
         }
         try {
             hsqlDBConnection.close();
-            ref.decrementActiveConnection(session);
+            // same lock order as connect (driver, then memory timer), as closing the last connection may shut down the db
+            synchronized (UcanaccessDriver.class) {
+                ref.decrementActiveConnection(session);
+            }
 
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
