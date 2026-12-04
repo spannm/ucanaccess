@@ -392,8 +392,12 @@ public final class SQLConverter {
 
     private static String replaceWorkAroundFunctions(String sql) {
         sql = Patterns.DOLLAR_FUNCTIONS.matcher(sql).replaceAll("$1$2(");
+        String upper = sql.toUpperCase(Locale.ROOT);
         for (String waFun : WORKAROUND_FUNCTIONS) {
-            sql = sql.replaceAll("(\\W)(?i)" + waFun + "\\s*\\(", "$1" + waFun + "WA(");
+            if (mayContain(upper, waFun)) {
+                sql = sql.replaceAll("(\\W)(?i)" + waFun + "\\s*\\(", "$1" + waFun + "WA(");
+                upper = sql.toUpperCase(Locale.ROOT);
+            }
         }
         sql = sql.replaceAll("(\\W)(?i)STDEV\\s*\\(", "$1STDDEV_SAMP(");
         sql = sql.replaceAll("(\\W)(?i)STDEVP\\s*\\(", "$1STDDEV_POP(");
@@ -404,8 +408,12 @@ public final class SQLConverter {
 
     public static String restoreWorkAroundFunctions(String sql) {
         sql = sql.replace(DOUBLE_DIVISION, "/");
+        String upper = sql.toUpperCase(Locale.ROOT);
         for (String waFun : WORKAROUND_FUNCTIONS) {
-            sql = sql.replaceAll("(\\W)(?i)" + waFun + "WA\\s*\\(", "$1" + waFun + "(");
+            if (mayContain(upper, waFun + "WA")) {
+                sql = sql.replaceAll("(\\W)(?i)" + waFun + "WA\\s*\\(", "$1" + waFun + "(");
+                upper = sql.toUpperCase(Locale.ROOT);
+            }
         }
         sql = sql.replaceAll("(\\W)(?i)STDDEV_SAMP\\s*\\(", "$1STDEV(");
         sql = sql.replaceAll("(\\W)(?i)STDDEV_POP\\s*\\(", "$1STDEVP(");
@@ -419,10 +427,26 @@ public final class SQLConverter {
     }
 
     private static String replaceAposNames(String sql) {
+        String upper = sql.toUpperCase(Locale.ROOT);
         for (String an : APOSTROPHISED_NAMES) {
-            sql = sql.replaceAll("(?i)" + Pattern.quote('[' + an + ']'), '[' + basicEscapingIdentifier(an) + ']');
+            if (mayContain(upper, '[' + an + ']')) {
+                sql = sql.replaceAll("(?i)" + Pattern.quote('[' + an + ']'), '[' + basicEscapingIdentifier(an) + ']');
+                upper = sql.toUpperCase(Locale.ROOT);
+            }
         }
         return sql;
+    }
+
+    /**
+     * Returns whether a name may occur in a statement, ignoring case. The names of all loaded databases are checked for
+     * every statement, so this cheap test runs before building a regular expression for a name.
+     *
+     * @param  upperSql the statement in upper case
+     * @param  name     the name
+     * @return          {@code false} if the name does not occur in the statement
+     */
+    private static boolean mayContain(String upperSql, String name) {
+        return upperSql.contains(name.toUpperCase(Locale.ROOT));
     }
 
     /**
@@ -673,16 +697,25 @@ public final class SQLConverter {
         if (WHITE_SPACED_TABLE_NAMES.isEmpty()) {
             return sql;
         }
-        StringBuilder sb = new StringBuilder("(");
-        String or = "";
-        for (String bst : WHITE_SPACED_TABLE_NAMES) {
-            sb.append(or).append("(?i)").append(Pattern.quote(bst));
-            or = "|";
-        }
+        String upper = sql.toUpperCase(Locale.ROOT);
         // workaround o.o. and l.o.
         for (String bst : WHITE_SPACED_TABLE_NAMES) {
             String dw = bst.replace(" ", "  ");
-            sql = sql.replaceAll(Pattern.quote(dw), bst);
+            if (mayContain(upper, dw)) {
+                sql = sql.replaceAll(Pattern.quote(dw), bst);
+                upper = sql.toUpperCase(Locale.ROOT);
+            }
+        }
+        StringBuilder sb = new StringBuilder("(");
+        String or = "";
+        for (String bst : WHITE_SPACED_TABLE_NAMES) {
+            if (mayContain(upper, bst)) {
+                sb.append(or).append("(?i)").append(Pattern.quote(bst));
+                or = "|";
+            }
+        }
+        if (or.isEmpty()) {
+            return sql;
         }
         sb.append(")");
         sql = sql.replaceAll("([^A-Za-z0-9\"])" + sb + "([^A-Za-z0-9\"])", " $1\"$2\"$3");
@@ -1139,8 +1172,12 @@ public final class SQLConverter {
     }
 
     private static String convertXescaped(String sqlc) {
+        String upper = sqlc.toUpperCase(Locale.ROOT);
         for (String xidt : ESCAPED_IDENTIFIERS) {
-            sqlc = sqlc.replaceAll("(\\W)((?i)X)((?i)_)(\\W)".replace("_", xidt), "$1$3$4");
+            if (mayContain(upper, 'X' + xidt)) {
+                sqlc = sqlc.replaceAll("(\\W)((?i)X)((?i)_)(\\W)".replace("_", xidt), "$1$3$4");
+                upper = sqlc.toUpperCase(Locale.ROOT);
+            }
         }
         return sqlc;
     }
@@ -1148,8 +1185,12 @@ public final class SQLConverter {
     private static String convertPartIdentifiers(String sql) {
         String sqlc = convertIdentifiers(sql);
         sqlc = convertXescaped(sqlc);
+        String upper = sqlc.toUpperCase(Locale.ROOT);
         for (Map.Entry<String, String> entry : IDENTIFIERS_CONTAINING_KEYWORD.entrySet()) {
-            sqlc = sqlc.replaceAll("(?i)" + '"' + entry.getKey() + '"', '"' + entry.getValue() + '"');
+            if (mayContain(upper, '"' + entry.getKey() + '"')) {
+                sqlc = sqlc.replaceAll("(?i)" + '"' + entry.getKey() + '"', '"' + entry.getValue() + '"');
+                upper = sqlc.toUpperCase(Locale.ROOT);
+            }
         }
         sqlc = PAT_KEYWORD_ALIAS.matcher(sqlc).replaceAll("$1\"$2\"$3");
         return sqlc;
