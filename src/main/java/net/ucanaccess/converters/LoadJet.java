@@ -1220,6 +1220,15 @@ public class LoadJet {
                 }
 
                 try {
+                    // ask this database: the table of a link belongs to the linked database, where it may be named
+                    // differently
+                    TableMetaData tmd = dbIO.getTableMetaData(tn);
+                    if (tmd != null && TableMetaData.Type.LINKED_ODBC == tmd.getType()) {
+                        warnings.warn("Skipping table ''{0}'' (linked to an ODBC table)", tn);
+                        unresolvedTables.add(tn);
+                        continue;
+                    }
+
                     Table jt = dbIO.getTable(tn);
                     if (jt == null) {
                         warnings.warn("No table ''{0}'' in database ''{1}''", tn, dbIO);
@@ -1227,13 +1236,6 @@ public class LoadJet {
                     }
 
                     UcanaccessTable ut = new UcanaccessTable(jt, tn);
-
-                    if (TableMetaData.Type.LINKED_ODBC == jt.getDatabase().getTableMetaData(tn).getType()) {
-                        warnings.warn("Skipping table ''{0}'' (linked to an ODBC table)", tn);
-                        unresolvedTables.add(tn);
-                        continue;
-                    }
-
                     createTable(ut);
                     loadingOrder.add(ut.getName());
 

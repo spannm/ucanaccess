@@ -2,6 +2,8 @@ package net.ucanaccess.jdbc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.spannm.jackcess.Database;
+import io.github.spannm.jackcess.DatabaseBuilder;
 import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.test.AccessDefaultVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
@@ -85,6 +87,24 @@ class ExternalResourcesTest extends UcanaccessBaseTest {
 
             assertThat(countRows(st, "table1")).isOne();
             assertThat(countRows(st, "table2")).isOne();
+        }
+    }
+
+    /**
+     * A link named differently from its target table, as Access creates it when the name is taken or the link is
+     * renamed, used to be skipped with a {@code NullPointerException} while loading.
+     */
+    @Test
+    void linkedTable_renamedLink_loaded() throws Exception {
+        UcanaccessConnectionBuilder bldr = buildLinkedConnection();
+        try (Database db = DatabaseBuilder.open(linked)) {
+            db.createLinkedTable("renamed", "c:\\db\\linkee1.mdb", "Table1");
+        }
+        try (UcanaccessConnection conn = bldr.build();
+            UcanaccessStatement st = conn.createStatement();
+            ResultSet rs = st.executeQuery("SELECT field1 FROM renamed")) {
+            assertThat(rs.next()).isTrue();
+            assertThat(rs.getString(1)).isEqualTo("ciao bello");
         }
     }
 
