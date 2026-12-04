@@ -20,6 +20,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
+@SuppressWarnings("checkstyle:MethodName")
 class CreateTableTest extends UcanaccessBaseTest {
 
     private void createAsSelect() throws SQLException {
@@ -282,6 +283,25 @@ class CreateTableTest extends UcanaccessBaseTest {
             "INSERT INTO t_1 (id) VALUES (2)");
         checkQuery("SELECT id FROM t01", singleRec(1));
         checkQuery("SELECT id FROM t_1", singleRec(2));
+    }
+
+    /**
+     * Access allows apostrophes in names. A new name with an apostrophe, not yet known from loading the database, was
+     * taken for the start of a text literal and failed with "unexpected token: [".
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource(include = "V2010")
+    void createTableAndAddColumn_apostropheInName_works(AccessVersion accessVersion) throws SQLException, IOException {
+        init(accessVersion);
+
+        executeStatements(
+            "CREATE TABLE apos_tbl (id LONG PRIMARY KEY, [new'col] LONG)",
+            "ALTER TABLE apos_tbl ADD COLUMN [it's] TEXT(10)",
+            "INSERT INTO apos_tbl (id, [new'col], [it's]) VALUES (1, 2, 'x')");
+        checkQuery("SELECT [new'col], [it's] FROM apos_tbl", singleRec(2, "x"));
+        assertThat(ucanaccess.getDbIO().getTable("apos_tbl").getColumns())
+            .extracting(c -> c.getName())
+            .containsExactly("id", "new'col", "it's");
     }
 
 }

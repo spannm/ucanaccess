@@ -378,6 +378,18 @@ class SQLConverterTest extends AbstractBaseTest {
         assertThat(SQLConverter.translateAccessConcatenation(sql)).isEqualTo(expected);
     }
 
+    @ParameterizedTest(name = "[{index}] {0} => {1}")
+    @CsvSource(delimiter = '|', quoteCharacter = '~', value = {
+        "SELECT [o'k] FROM t                   | SELECT [OK] FROM t",
+        "SELECT [say \"hi\"] FROM t             | SELECT [SAY HI] FROM t",
+        "SELECT '[a''b]', \"[c'd]\" FROM t       | SELECT '[a''b]', \"[c'd]\" FROM t",
+        "SELECT [a b] FROM t WHERE x LIKE '[[]x]' | SELECT [a b] FROM t WHERE x LIKE '[[]x]'",
+        "SELECT [unclosed FROM t               | SELECT [unclosed FROM t"
+    })
+    void escapeQuotedIdentifiers_quoteInBrackets_escapedOutsideLiterals(String sql, String expected) {
+        assertThat(SQLConverter.escapeQuotedIdentifiers(sql)).isEqualTo(expected);
+    }
+
     /**
      * The escaping state is static and shared by all connections. Loading or changing one database while another
      * connection converted a statement used to fail the conversion with a {@code ConcurrentModificationException}.

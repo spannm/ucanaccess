@@ -425,6 +425,64 @@ public final class SQLConverter {
         return sql;
     }
 
+    /**
+     * Escapes identifiers in brackets that contain an apostrophe or a double quote, which would otherwise be taken for
+     * the start of a text literal. Names of the loaded database are already replaced by {@link #replaceAposNames}, this
+     * covers new names, as in {@code CREATE TABLE} or {@code ADD COLUMN}. Text literals are left unchanged.
+     *
+     * @param  sql the SQL statement
+     * @return     the statement with such identifiers escaped like the names of a loaded database
+     */
+    static String escapeQuotedIdentifiers(String sql) {
+        if (sql.indexOf('[') < 0) {
+            return sql;
+        }
+        StringBuilder sb = new StringBuilder(sql.length());
+        int i = 0;
+        while (i < sql.length()) {
+            char c = sql.charAt(i);
+            int end;
+            if (c == '\'' || c == '"') {
+                end = endOfTextLiteral(sql, i);
+                sb.append(sql, i, end);
+            } else if (c == '[' && sql.indexOf(']', i) > 0) {
+                end = sql.indexOf(']', i) + 1;
+                String name = sql.substring(i + 1, end - 1);
+                String escaped = name.indexOf('\'') >= 0 || name.indexOf('"') >= 0 ? basicEscapingIdentifier(name) : null;
+                sb.append(escaped == null ? sql.substring(i, end) : '[' + escaped + ']');
+            } else {
+                end = i + 1;
+                sb.append(c);
+            }
+            i = end;
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Returns the index after the text literal starting at the given index, where a doubled quote character stands
+     * for the character itself.
+     *
+     * @param  sql   the SQL statement
+     * @param  start index of the opening quote character
+     * @return       index after the closing quote character, or the length of the statement if it is missing
+     */
+    private static int endOfTextLiteral(String sql, int start) {
+        char quote = sql.charAt(start);
+        int i = start + 1;
+        while (i < sql.length()) {
+            if (sql.charAt(i) == quote) {
+                if (i + 1 < sql.length() && sql.charAt(i + 1) == quote) {
+                    i += 2;
+                    continue;
+                }
+                return i + 1;
+            }
+            i++;
+        }
+        return sql.length();
+    }
+
     public static NormalizedSQL convertSQL(String sql, boolean creatingQuery) {
         return convertSQL(sql, null, creatingQuery);
     }
@@ -439,6 +497,7 @@ public final class SQLConverter {
         // quoted aliases first, so that apostrophised aliases are not mangled by replaceAposNames
         sql = convertQuotedAliases(sql, nsql);
         sql = replaceAposNames(sql);
+        sql = escapeQuotedIdentifiers(sql);
         sql = escape(sql);
         sql = convertLike(sql);
         sql = replaceWhiteSpacedTables(sql);
