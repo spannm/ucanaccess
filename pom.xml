@@ -14,7 +14,7 @@
     <packaging>jar</packaging>
 
     <name>UCanAccess</name>
-    <description>Actively maintained, pure Java JDBC driver for Microsoft Access databases (.mdb, .accdb) requiring no native libraries. Continues the original net.sf.ucanaccess project, built on current Jackcess and HSQLDB versions with Java 11/17/21 support. Used by Java applications and JDBC client programs (e.g. OpenOffice, LibreOffice, SQuirreL SQL) to read and write Microsoft Access databases.</description>
+    <description>Pure Java JDBC driver for Microsoft Access databases (.mdb, .accdb). Reads and writes Access files without ODBC or native libraries, on Java 11 and later, based on Jackcess and HSQLDB. Continuation of the original net.sf.ucanaccess project. Used by applications and database tools such as DBeaver, DbVisualizer, LibreOffice and SQuirreL SQL.</description>
     <url>${githubBaseUrl}${project.artifactId}</url>
     <inceptionYear>2012</inceptionYear>
 
