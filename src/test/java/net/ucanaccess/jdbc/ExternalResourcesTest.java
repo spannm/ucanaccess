@@ -72,6 +72,23 @@ class ExternalResourcesTest extends UcanaccessBaseTest {
     }
 
     /**
+     * A change of the files by another process makes UCanAccess reload the database. The reloaded database used to
+     * have no link resolver, so all linked tables were gone afterwards.
+     */
+    @Test
+    void linkedTables_filesChanged_availableAfterReload() throws SQLException {
+        try (UcanaccessConnection conn = buildLinkedConnection().build();
+            UcanaccessStatement st = conn.createStatement()) {
+            assertThat(countRows(st, "table1")).isOne();
+
+            assertThat(linkee1.setLastModified(System.currentTimeMillis() + 10000)).isTrue();
+
+            assertThat(countRows(st, "table1")).isOne();
+            assertThat(countRows(st, "table2")).isOne();
+        }
+    }
+
+    /**
      * Returns a builder for a connection to {@code linked.mdb}, whose tables are linked to copies of
      * {@code linkee1.mdb} and {@code linkee2.mdb}.
      */

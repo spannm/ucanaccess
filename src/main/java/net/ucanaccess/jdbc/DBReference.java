@@ -123,40 +123,51 @@ public final class DBReference {
             } catch (Exception ignored) {
                 // file format cannot be determined, treat database as writable with unknown format
             }
-            dbIO.setLinkResolver((linkerDb, linkeeFileName) -> {
-                if (linkeeFileName == null) {
-                    throw new IOException("Cannot resolve db link");
-                }
-                Map<String, String> emr = externalResourcesMapping;
-                String remapped = emr == null ? null : emr.get(linkeeFileName.toLowerCase(Locale.ROOT));
-                // an explicit remapping via the "reMap" connection property is trusted application configuration
-                // and therefore bypasses the network-path guard below; the raw (untrusted) path stored in the
-                // database file itself is not probed or opened in that case
-                if (remapped == null && !allowRemoteLinks && isNetworkPath(linkeeFileName)) {
-                    throw new AccessDeniedException(linkeeFileName, null,
-                        "Linked database points to a network/UNC path; automatic resolution of such paths is "
-                            + "disabled by default because the linked path is taken verbatim from the (possibly "
-                            + "untrusted) Access database file. Set the '" + Metadata.Property.allowRemoteLinks
-                            + "' connection property to true only if linked network paths are trusted.");
-                }
-                // for a network path with an explicit remapping, use the remapped (trusted) path directly without
-                // probing the raw network path first
-                File linkeeFile = new File(remapped != null && isNetworkPath(linkeeFileName) ? remapped : linkeeFileName);
-                if (!linkeeFile.exists() && remapped != null) {
-                    linkeeFile = new File(remapped);
-                }
-                if (!linkeeFile.exists()) {
-                    logger.log(Level.WARNING, "External file {0} does not exist", linkeeFile.getAbsolutePath());
-                } else {
-                    links.add(linkeeFile);
-                }
-                Database ldb = open(linkeeFile, pwd);
-                ldb.setDateTimeType(DateTimeType.LOCAL_DATE_TIME);
-                return ldb;
-            });
-            dbIO.setDateTimeType(DateTimeType.LOCAL_DATE_TIME);
-            dbIO.setEnforceForeignKeys(false);
+            configure(dbIO);
         }
+    }
+
+    /**
+     * Configures a freshly opened database the way UCanAccess reads it: linked tables are resolved by this reference,
+     * dates are read as {@link LocalDateTime} and foreign keys are left to HSQLDB. Used for the first load and for
+     * every reload.
+     *
+     * @param db the opened database
+     */
+    private void configure(Database db) {
+        db.setLinkResolver((linkerDb, linkeeFileName) -> {
+            if (linkeeFileName == null) {
+                throw new IOException("Cannot resolve db link");
+            }
+            Map<String, String> emr = externalResourcesMapping;
+            String remapped = emr == null ? null : emr.get(linkeeFileName.toLowerCase(Locale.ROOT));
+            // an explicit remapping via the "reMap" connection property is trusted application configuration
+            // and therefore bypasses the network-path guard below; the raw (untrusted) path stored in the
+            // database file itself is not probed or opened in that case
+            if (remapped == null && !allowRemoteLinks && isNetworkPath(linkeeFileName)) {
+                throw new AccessDeniedException(linkeeFileName, null,
+                    "Linked database points to a network/UNC path; automatic resolution of such paths is "
+                        + "disabled by default because the linked path is taken verbatim from the (possibly "
+                        + "untrusted) Access database file. Set the '" + Metadata.Property.allowRemoteLinks
+                        + "' connection property to true only if linked network paths are trusted.");
+            }
+            // for a network path with an explicit remapping, use the remapped (trusted) path directly without
+            // probing the raw network path first
+            File linkeeFile = new File(remapped != null && isNetworkPath(linkeeFileName) ? remapped : linkeeFileName);
+            if (!linkeeFile.exists() && remapped != null) {
+                linkeeFile = new File(remapped);
+            }
+            if (!linkeeFile.exists()) {
+                logger.log(Level.WARNING, "External file {0} does not exist", linkeeFile.getAbsolutePath());
+            } else {
+                links.add(linkeeFile);
+            }
+            Database ldb = open(linkeeFile, pwd);
+            ldb.setDateTimeType(DateTimeType.LOCAL_DATE_TIME);
+            return ldb;
+        });
+        db.setDateTimeType(DateTimeType.LOCAL_DATE_TIME);
+        db.setEnforceForeignKeys(false);
     }
 
     /**
@@ -251,6 +262,7 @@ public final class DBReference {
             dbIO.close();
             pinnedAutoNumberTables.clear();
             dbIO = open(dbFile, pwd);
+            configure(dbIO);
             id = createId();
             firstConnection = true;
             LoadJet lj = new LoadJet(getHSQLDBConnection(session), dbIO);
