@@ -81,13 +81,20 @@ public class Persist2Jet {
         return dbFileObjMap.get(nname);
     }
 
+    /**
+     * Returns the column names of a table as known to HSQLDB.
+     *
+     * @param  ntn          the table name
+     * @return              the column names
+     * @throws SQLException if the metadata cannot be read
+     */
     private List<String> getColumnNamesCreate(String ntn) throws SQLException {
         UcanaccessConnection conn = UcanaccessConnection.requireCtxConnection();
         List<String> ar = new ArrayList<>();
-        ResultSet rs = conn.getMetaData().getColumns(null, PUBLIC, ntn, null);
-        while (rs.next()) {
-            String cbase = rs.getString(COLUMN_NAME);
-            ar.add(cbase);
+        try (ResultSet rs = conn.getMetaData().getColumns(null, PUBLIC, ntn, null)) {
+            while (rs.next()) {
+                ar.add(rs.getString(COLUMN_NAME));
+            }
         }
         return ar;
     }
