@@ -78,6 +78,23 @@ public abstract class AbstractExecute {
         }
     }
 
+    /**
+     * Returns the escaped name of an existing table named in a DDL statement.
+     *
+     * @param  tableName              the table name as written in the statement, optionally in brackets
+     * @return                        the escaped table name
+     * @throws TableNotFoundException if there is no such table
+     * @throws SQLException           if the metadata cannot be read
+     */
+    private String getEscapedTableName(String tableName) throws SQLException {
+        String name = tableName.startsWith("[") && tableName.endsWith("]") ? tableName.substring(1, tableName.length() - 1) : tableName;
+        String escaped = new Metadata(statement.getConnection().getHSQLDBConnection()).getEscapedTableName(name);
+        if (escaped == null) {
+            throw new TableNotFoundException(name);
+        }
+        return escaped;
+    }
+
     @SuppressWarnings("java:S2077") // table name stems from the DDL statement executed by the caller
     private int count(String tableName) throws SQLException {
         UcanaccessConnection conn = statement.getConnection();
@@ -147,16 +164,7 @@ public abstract class AbstractExecute {
                     if (constraintName.startsWith("[") && constraintName.endsWith("]")) {
                         constraintName = constraintName.substring(1, constraintName.length() - 1);
                     }
-                    String tableName = ddlType.getDBObjectName(sql);
-                    if (tableName.startsWith("[") && tableName.endsWith("]")) {
-                        tableName = tableName.substring(1, tableName.length() - 1);
-                    }
-                    UcanaccessConnection conn = statement.getConnection();
-                    Metadata mtd = new Metadata(conn.getHSQLDBConnection());
-                    tableName = mtd.getEscapedTableName(tableName);
-                    if (tableName == null) {
-                        throw new TableNotFoundException(tableName);
-                    }
+                    String tableName = getEscapedTableName(ddlType.getDBObjectName(sql));
                     Pattern pat = Pattern.compile("\\s++ADD\\s++CONSTRAINT\\s+.*?\\s++FOREIGN\\s++KEY\\s++", Pattern.CASE_INSENSITIVE);
                     ddlExpr = pat.matcher(sql0).replaceFirst(" ADD CONSTRAINT \"" + tableName + "_" + constraintName.toUpperCase(Locale.US) + "\" FOREIGN KEY ");
                 }
@@ -168,16 +176,7 @@ public abstract class AbstractExecute {
                     if (constraintName.startsWith("[") && constraintName.endsWith("]")) {
                         constraintName = constraintName.substring(1, constraintName.length() - 1);
                     }
-                    String tableName = ddlType.getDBObjectName(sql);
-                    if (tableName.startsWith("[") && tableName.endsWith("]")) {
-                        tableName = tableName.substring(1, tableName.length() - 1);
-                    }
-                    UcanaccessConnection conn = statement.getConnection();
-                    Metadata mtd = new Metadata(conn.getHSQLDBConnection());
-                    tableName = mtd.getEscapedTableName(tableName);
-                    if (tableName == null) {
-                        throw new TableNotFoundException(tableName);
-                    }
+                    String tableName = getEscapedTableName(ddlType.getDBObjectName(sql));
                     Pattern pat = Pattern.compile("\\s+DROP\\s+CONSTRAINT\\s+.*", Pattern.CASE_INSENSITIVE);
                     ddlExpr = pat.matcher(sql0).replaceFirst(" DROP CONSTRAINT \"" + tableName + "_" + constraintName.toUpperCase(Locale.US) + "\"");
                 }

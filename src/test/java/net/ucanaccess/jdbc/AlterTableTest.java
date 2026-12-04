@@ -20,6 +20,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Map;
 
+@SuppressWarnings("checkstyle:MethodName")
 class AlterTableTest extends UcanaccessBaseFileTest {
 
     @Override
@@ -298,6 +299,20 @@ class AlterTableTest extends UcanaccessBaseFileTest {
                 .forEach((ddl, expectedMessage) -> assertThatThrownBy(() -> st.execute(ddl))
                     .isInstanceOf(UcanaccessSQLException.class)
                     .hasMessageEndingWith(expectedMessage));
+        }
+    }
+
+    /**
+     * The table lookup overwrote the name with its {@code null} result, so the message read "Table null not found".
+     */
+    @Test
+    void addForeignKey_unknownTable_namesTable() throws SQLException {
+        init();
+
+        try (UcanaccessStatement st = ucanaccess.createStatement()) {
+            assertThatThrownBy(() -> st.execute("ALTER TABLE [no such] ADD CONSTRAINT fk1 FOREIGN KEY (a) REFERENCES AAAn (baaaa)"))
+                .isInstanceOf(UcanaccessSQLException.class)
+                .hasMessageEndingWith("Table no such not found");
         }
     }
 
