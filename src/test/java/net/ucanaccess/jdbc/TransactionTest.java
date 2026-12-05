@@ -101,4 +101,25 @@ class TransactionTest extends UcanaccessBaseTest {
         assertThat(getVerifyCount("SELECT COUNT(*) FROM T4")).isEqualTo(1);
     }
 
+    /**
+     * A connection closed during an open transaction must not stay bound to the thread, otherwise later statements
+     * on the same thread see a stale context.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void close_openTransaction_clearsContext(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        ucanaccess.setAutoCommit(false);
+        try (UcanaccessStatement st = ucanaccess.createStatement()) {
+            st.execute("INSERT INTO T4 (id, descr) VALUES(1, 'never committed')");
+        }
+        assertThat(UcanaccessConnection.getCtxConnection()).isSameAs(ucanaccess);
+
+        createUcanaccessConnection().close();
+        assertThat(UcanaccessConnection.getCtxConnection()).isSameAs(ucanaccess);
+
+        ucanaccess.close();
+        assertThat(UcanaccessConnection.hasContext()).isFalse();
+    }
+
 }

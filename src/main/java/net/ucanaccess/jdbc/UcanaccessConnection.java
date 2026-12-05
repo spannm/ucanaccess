@@ -151,7 +151,8 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    @SuppressWarnings("LockOnNonEnclosingClassLiteral") // the driver class is the driver-wide lock
+    // the driver class is the driver-wide lock, identity tells whether this connection is bound to the thread
+    @SuppressWarnings({"LockOnNonEnclosingClassLiteral", "ReferenceEquality", "PMD.CompareObjectsWithEquals"})
     public void close() throws SQLException {
         if (!closed.compareAndSet(false, true)) {
             return; // closing a closed connection is a no-op and must not count it as closed twice
@@ -165,6 +166,11 @@ public class UcanaccessConnection implements Connection {
 
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
+        } finally {
+            // an open transaction keeps the connection bound to the thread until commit or rollback
+            if (getCtxConnection() == this) {
+                clearCtx();
+            }
         }
     }
 
@@ -789,7 +795,8 @@ public class UcanaccessConnection implements Connection {
         return super.toString() + "[" + ref.getDbFile() + "]";
     }
 
-    @SuppressWarnings("LockOnNonEnclosingClassLiteral") // the driver class is the driver-wide lock
+    // the driver class is the driver-wide lock, identity tells whether this connection is bound to the thread
+    @SuppressWarnings({"LockOnNonEnclosingClassLiteral", "ReferenceEquality", "PMD.CompareObjectsWithEquals"})
     void checkLastModified() throws UcanaccessSQLException {
         try {
 
@@ -830,7 +837,8 @@ public class UcanaccessConnection implements Connection {
         return "";
     }
 
-    @SuppressWarnings("LockOnNonEnclosingClassLiteral") // the driver class is the driver-wide lock
+    // the driver class is the driver-wide lock, identity tells whether this connection is bound to the thread
+    @SuppressWarnings({"LockOnNonEnclosingClassLiteral", "ReferenceEquality", "PMD.CompareObjectsWithEquals"})
     public void unloadDB() throws UcanaccessSQLException {
         try {
             synchronized (UcanaccessDriver.class) {
