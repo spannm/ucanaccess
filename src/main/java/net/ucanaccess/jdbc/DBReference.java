@@ -542,7 +542,9 @@ public final class DBReference {
                 }));
             }
             String mro = mirrorReadOnly ? ";readonly=true" : "";
-            return "jdbc:hsqldb:" + (inMemory ? "mem:" + id : tempHsql.getAbsolutePath()) + enc + log + mro;
+            // JDBC expects an empty array from executeBatch() on an empty batch, HSQLDB throws by default
+            String batch = ";allow_empty_batch=true";
+            return "jdbc:hsqldb:" + (inMemory ? "mem:" + id : tempHsql.getAbsolutePath()) + enc + log + mro + batch;
         } catch (IOException ex) {
             throw new UcanaccessSQLException(ex);
         }

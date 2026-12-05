@@ -1,6 +1,7 @@
 package net.ucanaccess.jdbc;
 
 import static net.ucanaccess.type.SqlConstants.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import net.ucanaccess.test.AccessVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
@@ -11,7 +12,9 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Statement;
 
+@SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class BatchTest extends UcanaccessBaseTest {
 
     @Override
@@ -95,6 +98,39 @@ class BatchTest extends UcanaccessBaseTest {
         }
         checkQuery("SELECT * FROM t_idx ORDER BY id, name");
         checkQuery("SELECT COUNT(*) FROM t_idx", singleRec(duplicates ? 20 : 17));
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void executeBatch_emptyStatement_returnsEmptyArray(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        try (Statement st = ucanaccess.createStatement()) {
+            assertThat(st.executeBatch()).isEmpty();
+            st.addBatch("UPDATE t_batch SET age=34");
+            st.clearBatch();
+            assertThat(st.executeBatch()).isEmpty();
+        }
+    }
+
+    /**
+     * HSQLDB throws on an empty batch of a prepared statement, also when the previous batch was just executed.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void executeBatch_emptyPreparedStatement_returnsEmptyArray(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        try (PreparedStatement ps = ucanaccess.prepareStatement("UPDATE t_batch SET age=? WHERE id=1")) {
+            assertThat(ps.executeBatch()).isEmpty();
+            ps.setInt(1, 34);
+            ps.addBatch();
+            assertThat(ps.executeBatch()).containsExactly(1);
+            assertThat(ps.executeBatch()).isEmpty();
+            ps.setInt(1, 35);
+            ps.addBatch();
+            ps.clearBatch();
+            assertThat(ps.executeBatch()).isEmpty();
+        }
+        checkQuery("SELECT age FROM t_batch", singleRec(34));
     }
 
 }
