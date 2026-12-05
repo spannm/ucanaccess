@@ -637,7 +637,7 @@
                                      JavaTimeDefaultTimeZone: Access date/time values carry no time zone, the local one is intended
                                      EqualsGetClass: the complex types form a class hierarchy whose equals() must compare classes
                                      StringSplitter: suggests Guava's Splitter, which the project does not use -->
-                                <arg>-Xplugin:ErrorProne -Xep:MissingSummary:WARN -Xep:InvalidBlockTag:WARN -Xep:JavaUtilDate:OFF -Xep:JavaTimeDefaultTimeZone:OFF -Xep:EqualsGetClass:OFF -Xep:StringSplitter:OFF</arg>
+                                <arg>-Xplugin:ErrorProne -XepExcludedPaths:.*/generated-test-sources/.* -Xep:MissingSummary:WARN -Xep:InvalidBlockTag:WARN -Xep:JavaUtilDate:OFF -Xep:JavaTimeDefaultTimeZone:OFF -Xep:EqualsGetClass:OFF -Xep:StringSplitter:OFF</arg>
 
                                 <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
                                 <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
@@ -679,6 +679,110 @@
                 <basepom.check.skip-pmd>true</basepom.check.skip-pmd>
                 <cyclonedx.skip>true</cyclonedx.skip>
             </properties>
+        </profile>
+
+        <profile>
+            <id>benchmark</id>
+            <!-- JMH benchmarks in src/jmh/java, run with: mvn -Pbenchmark test-compile exec:exec -Dbench.label=... -->
+            <properties>
+                <dep.jmh.version>1.37</dep.jmh.version>
+                <dep.plugin.exec.version>3.6.3</dep.plugin.exec.version>
+
+                <bench.label>unlabeled</bench.label>
+                <bench.include>net\.ucanaccess\.benchmark\.</bench.include>
+                <bench.smoke>false</bench.smoke>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>org.openjdk.jmh</groupId>
+                    <artifactId>jmh-core</artifactId>
+                    <version>${dep.jmh.version}</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+            <build>
+                <!-- keep the JMH classes and generated sources away from the regular build -->
+                <directory>${project.basedir}/target/benchmark</directory>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>add-jmh-source</id>
+                                <phase>generate-test-sources</phase>
+                                <goals>
+                                    <goal>add-test-source</goal>
+                                </goals>
+                                <configuration>
+                                    <sources>
+                                        <source>src/jmh/java</source>
+                                    </sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>default-testCompile</id>
+                                <configuration>
+                                    <compilerArgs combine.children="append">
+                                        <!-- JMH's processor leaves the JUnit annotations unclaimed -->
+                                        <arg>-Xlint:-processing</arg>
+                                    </compilerArgs>
+                                    <annotationProcessorPaths combine.children="append">
+                                        <path>
+                                            <groupId>org.openjdk.jmh</groupId>
+                                            <artifactId>jmh-generator-annprocess</artifactId>
+                                            <version>${dep.jmh.version}</version>
+                                        </path>
+                                    </annotationProcessorPaths>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-checkstyle-plugin</artifactId>
+                        <configuration>
+                            <excludes>**/jmh_generated/**</excludes>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-pmd-plugin</artifactId>
+                        <configuration>
+                            <excludes combine.children="append">
+                                <exclude>**/jmh_generated/**</exclude>
+                            </excludes>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <!-- exec:exec rather than exec:java, JMH forks need a plain java.class.path -->
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>${dep.plugin.exec.version}</version>
+                        <configuration>
+                            <executable>java</executable>
+                            <classpathScope>test</classpathScope>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                            <arguments>
+                                <argument>-Dbench.label=${bench.label}</argument>
+                                <argument>-Dbench.include=${bench.include}</argument>
+                                <argument>-Dbench.smoke=${bench.smoke}</argument>
+                                <argument>-Dbench.version=${project.version}</argument>
+                                <argument>-Dbench.commit=${git.commit.id}</argument>
+                                <argument>-classpath</argument>
+                                <classpath/>
+                                <argument>net.ucanaccess.benchmark.BenchmarkMain</argument>
+                            </arguments>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
 
         <profile>
