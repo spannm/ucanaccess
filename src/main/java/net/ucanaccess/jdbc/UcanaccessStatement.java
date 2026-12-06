@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.sql.SQLWarning;
 import java.sql.Statement;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class UcanaccessStatement implements Statement {
@@ -349,6 +350,29 @@ public class UcanaccessStatement implements Statement {
     @Override
     public <T> T unwrap(Class<T> iface) throws UcanaccessSQLException {
         return tryCatch(() -> wrapped.unwrap(iface));
+    }
+
+    /**
+     * Encloses an identifier in square brackets. The JDBC default uses double quotes, which Access reads as a string
+     * literal.
+     *
+     * @param identifier  the identifier
+     * @param alwaysQuote whether to enclose a simple identifier as well
+     * @return the identifier as is or enclosed in square brackets
+     * @throws SQLException if the identifier is empty or contains a square bracket
+     */
+    @Override
+    public String enquoteIdentifier(String identifier, boolean alwaysQuote) throws SQLException {
+        Objects.requireNonNull(identifier, "identifier");
+        String name = identifier.length() > 2 && identifier.startsWith("[") && identifier.endsWith("]")
+            ? identifier.substring(1, identifier.length() - 1) : identifier;
+        if (name.isEmpty() || name.indexOf('[') >= 0 || name.indexOf(']') >= 0) {
+            throw new UcanaccessSQLException(String.format("Invalid identifier: %s", identifier));
+        }
+        if (!alwaysQuote && name.equals(identifier) && isSimpleIdentifier(identifier)) {
+            return identifier;
+        }
+        return "[" + name + "]";
     }
 
     protected void reset() throws UcanaccessSQLException {
