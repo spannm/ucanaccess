@@ -610,21 +610,14 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     }
 
     @Override
-    public int getJDBCMajorVersion() throws SQLException {
-        try {
-            return wrapped.getJDBCMajorVersion();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public int getJDBCMajorVersion() {
+        // HSQLDB reports 4.2, UCanAccess implements JDBC 4.3 (Java 11)
+        return 4;
     }
 
     @Override
-    public int getJDBCMinorVersion() throws SQLException {
-        try {
-            return wrapped.getJDBCMinorVersion();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public int getJDBCMinorVersion() {
+        return 3;
     }
 
     @Override

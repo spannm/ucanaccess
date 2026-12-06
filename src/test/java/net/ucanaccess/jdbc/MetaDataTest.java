@@ -64,6 +64,8 @@ class MetaDataTest extends UcanaccessBaseTest {
         assertThat(dmd.getDriverVersion()).isEqualTo(versionInfo.getVersion());
         assertThat(dmd.getDriverMajorVersion()).isEqualTo(versionInfo.getMajorVersion()).isPositive();
         assertThat(dmd.getDriverMinorVersion()).isEqualTo(versionInfo.getMinorVersion());
+        assertThat(dmd.getJDBCMajorVersion()).isEqualTo(4);
+        assertThat(dmd.getJDBCMinorVersion()).isEqualTo(3);
     }
 
     @ParameterizedTest(name = "[{index}] {0}")
