@@ -1,5 +1,6 @@
 package net.ucanaccess.jdbc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.spy;
@@ -17,6 +18,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 
+@SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class ComplexTest extends UcanaccessBaseFileTest {
 
     @Test
@@ -148,6 +150,34 @@ class ComplexTest extends UcanaccessBaseFileTest {
         dumpQueryResult("SELECT * FROM t_complex");
         checkQuery("SELECT * FROM t_complex WHERE id='row12' ORDER BY id");
         assertEquals(countBefore, getVerifyCount("SELECT COUNT(*) FROM t_complex"));
+    }
+
+    /**
+     * Tools display and export values with {@code getString}, which failed for complex type columns.
+     */
+    @Test
+    void getString_complexColumns_returnsValuesAsText() throws SQLException {
+        init();
+        try (PreparedStatement ps = ucanaccess.prepareStatement(
+            "INSERT INTO t_complex(id, [multi-value-data], [attach-data]) VALUES (?,?,?)")) {
+            ps.setString(1, "rowText");
+            ps.setObject(2, SingleValue.multipleValue("red", "blue"));
+            LocalDateTime now = LocalDateTime.now();
+            ps.setObject(3, new Attachment[] {
+                new Attachment(null, "a.txt", "txt", "a".getBytes(StandardCharsets.UTF_8), now, null),
+                new Attachment(null, "b.txt", "txt", "b".getBytes(StandardCharsets.UTF_8), now, null)});
+            ps.execute();
+        }
+        try (PreparedStatement ps = ucanaccess.prepareStatement(
+            "SELECT [multi-value-data], [attach-data] FROM t_complex WHERE id=?")) {
+            ps.setString(1, "rowText");
+            try (ResultSet rs = ps.executeQuery()) {
+                assertThat(rs.next()).isTrue();
+                assertThat(rs.getString(1)).isEqualTo("red, blue");
+                assertThat(rs.getString(2)).isEqualTo("a.txt, b.txt");
+                assertThat(rs.getString("multi-value-data")).isEqualTo("red, blue");
+            }
+        }
     }
 
 }

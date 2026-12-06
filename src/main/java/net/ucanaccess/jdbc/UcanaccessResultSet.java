@@ -1,5 +1,9 @@
 package net.ucanaccess.jdbc;
 
+import net.ucanaccess.complex.Attachment;
+import net.ucanaccess.complex.ComplexBase;
+import net.ucanaccess.complex.SingleValue;
+import net.ucanaccess.complex.Version;
 import net.ucanaccess.converters.SQLConverter;
 import net.ucanaccess.exception.UcanaccessSQLException;
 
@@ -10,6 +14,7 @@ import java.net.URL;
 import java.sql.*;
 import java.sql.Date;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class UcanaccessResultSet implements ResultSet {
     private final ResultSet           wrapped;
@@ -740,6 +745,8 @@ public class UcanaccessResultSet implements ResultSet {
             Object obj = getObject(idx);
             if (obj instanceof Number) {
                 return obj.toString();
+            } else if (obj instanceof ComplexBase[]) {
+                return toDisplayString((ComplexBase[]) obj);
             }
             return wrapped.getString(idx);
         } catch (SQLException ex) {
@@ -753,6 +760,8 @@ public class UcanaccessResultSet implements ResultSet {
             Object obj = getObject(columnLabel);
             if (obj instanceof Number) {
                 return obj.toString();
+            } else if (obj instanceof ComplexBase[]) {
+                return toDisplayString((ComplexBase[]) obj);
             }
             return wrapped.getString(checkEscaped(columnLabel));
         } catch (SQLException ex) {
@@ -877,6 +886,26 @@ public class UcanaccessResultSet implements ResultSet {
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
+    }
+
+    /**
+     * Returns the values of a complex type column the way Access displays them in a datasheet: the values of a
+     * multi-value field, the file names of an attachment field or the texts of a version history, separated by commas.
+     *
+     * @param values the values of a complex type column
+     * @return the values as text
+     */
+    private static String toDisplayString(ComplexBase[] values) {
+        return Arrays.stream(values).map(v -> {
+            if (v instanceof SingleValue) {
+                return String.valueOf(((SingleValue) v).getValue());
+            } else if (v instanceof Attachment) {
+                return ((Attachment) v).getName();
+            } else if (v instanceof Version) {
+                return ((Version) v).getValue();
+            }
+            return v.toString();
+        }).collect(Collectors.joining(", "));
     }
 
     private URL getURL(Object obj) throws SQLException {
