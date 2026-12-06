@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit;
  * simulated, since an Access database is a single-user file. This is not a TPC benchmark, results are not
  * comparable to published TPC-B figures.
  *
- * @since 5.3.1
+ * @since 5.4.0
  */
 @State(Scope.Benchmark)
 @BenchmarkMode(Mode.Throughput)

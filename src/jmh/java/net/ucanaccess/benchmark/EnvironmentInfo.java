@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * The host name is deliberately left out, the run is identified by a user-supplied label instead.
  *
- * @since 5.3.1
+ * @since 5.4.0
  */
 final class EnvironmentInfo {
 

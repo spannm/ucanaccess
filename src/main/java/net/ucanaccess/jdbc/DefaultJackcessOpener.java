@@ -14,7 +14,7 @@ import java.util.Optional;
 /**
  * Opens Access databases with Jackcess. Encrypted databases are opened with
  * <a href="https://github.com/spannm/jackcess-encrypt/">Jackcess Encrypt</a> if it is on the classpath together with
- * Bouncy Castle (since 5.3.1).
+ * Bouncy Castle (since 5.4.0).
  */
 public class DefaultJackcessOpener implements IJackcessOpenerInterface {
 

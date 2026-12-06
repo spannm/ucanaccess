@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
  * Texts that come from the locale, like Yes and No or the names of months, are taken from Java and may differ from the
  * texts Access shows in some languages.
  *
- * @since 5.3.1
+ * @since 5.4.0
  */
 final class AccessFormat {
 

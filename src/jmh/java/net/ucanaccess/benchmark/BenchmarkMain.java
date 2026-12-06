@@ -26,7 +26,7 @@ import java.time.LocalDate;
  *       {@code target/benchmarks/smoke}, to check that the benchmarks still work</li>
  * </ul>
  *
- * @since 5.3.1
+ * @since 5.4.0
  */
 public final class BenchmarkMain {
 

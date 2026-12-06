@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit;
  * Every write that commits also persists the change to the Access file through Jackcess, which is where UCanAccess
  * differs most from a plain HSQLDB.
  *
- * @since 5.3.1
+ * @since 5.4.0
  */
 @State(Scope.Benchmark)
 @BenchmarkMode(Mode.AverageTime)

@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit;
  * Measures opening a connection, which copies the whole Access database into the HSQLDB mirror and is usually the
  * most expensive step when working with UCanAccess.
  *
- * @since 5.3.1
+ * @since 5.4.0
  */
 @State(Scope.Benchmark)
 @BenchmarkMode(Mode.AverageTime)

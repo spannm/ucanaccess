@@ -222,7 +222,7 @@ public class Main {
      * @param resultSet         result set to print
      * @param printStream       stream to print to
      * @param hideEmptyColumns  whether to leave out the columns without a value in any row, they are named below the table
-     * @since 5.3.1
+     * @since 5.4.0
      */
     public void consoleDump(ResultSet resultSet, PrintStream printStream, boolean hideEmptyColumns) throws SQLException {
         new TableFormat(resultSet).hideEmptyColumns(hideEmptyColumns).output(printStream);

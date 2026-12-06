@@ -26,7 +26,7 @@ import java.util.SplittableRandom;
  * Fixtures are created once and cached in {@code target/benchmarks/fixtures}, because filling a database with
  * 100,000 rows takes longer than most benchmarks. Benchmarks that write work on a private copy.
  *
- * @since 5.3.1
+ * @since 5.4.0
  */
 final class DbFixture {
 
