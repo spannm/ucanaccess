@@ -2,9 +2,11 @@ package net.ucanaccess.jdbc;
 
 import static net.ucanaccess.type.SqlConstants.*;
 
+import io.github.spannm.jackcess.Database.FileFormat;
 import net.ucanaccess.converters.SQLConverter;
 import net.ucanaccess.exception.InvalidParameterException;
 import net.ucanaccess.exception.UcanaccessSQLException;
+import net.ucanaccess.util.VersionInfo;
 
 import java.io.IOException;
 import java.sql.*;
@@ -12,6 +14,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     private static final String        SELECT_BASE  = "SELECT * FROM INFORMATION_SCHEMA.";
@@ -414,9 +417,26 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     @Override
     public String getDatabaseProductVersion() {
         try {
-            return connection.getDbIO().getFileFormat().toString();
+            return describe(connection.getDbIO().getFileFormat());
         } catch (IOException ex) {
             return "";
+        }
+    }
+
+    /**
+     * Describes a Jackcess file format the way Access users know it, e.g. {@code Access 2007} for {@code V2007}.
+     *
+     * @param fileFormat the file format of the database
+     * @return a human readable name of the file format
+     */
+    static String describe(FileFormat fileFormat) {
+        switch (fileFormat) {
+            case GENERIC_JET4:
+                return "Jet 4";
+            case MSISAM:
+                return "MSISAM";
+            default:
+                return "Access " + fileFormat.name().substring(1);
         }
     }
 
@@ -431,27 +451,22 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
 
     @Override
     public int getDriverMajorVersion() {
-        return 0;
+        return VersionInfo.find(UcanaccessDriver.class).getMajorVersion();
     }
 
     @Override
     public int getDriverMinorVersion() {
-        return 0;
+        return VersionInfo.find(UcanaccessDriver.class).getMinorVersion();
     }
 
     @Override
     public String getDriverName() {
-        return "Ucanaccess";
+        return "UCanAccess";
     }
 
     @Override
     public String getDriverVersion() {
-        try {
-            String version = getClass().getPackage().getImplementationVersion();
-            return version == null ? "3.x.x" : version;
-        } catch (Exception ex) {
-            return "2.x.x";
-        }
+        return Objects.requireNonNullElse(VersionInfo.find(UcanaccessDriver.class).getVersion(), "");
     }
 
     @Override

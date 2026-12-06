@@ -1,13 +1,21 @@
 package net.ucanaccess.jdbc;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.github.spannm.jackcess.Database.FileFormat;
 import net.ucanaccess.test.AccessDefaultVersionSource;
+import net.ucanaccess.test.AccessVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
+import net.ucanaccess.util.VersionInfo;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
+import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.util.List;
 
+@SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class MetaDataTest extends UcanaccessBaseTest {
 
     @Override
@@ -38,5 +46,37 @@ class MetaDataTest extends UcanaccessBaseTest {
 
             ucanaccess.commit();
         }
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void getDriverName_anyDatabase_returnsProjectName(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        DatabaseMetaData dmd = ucanaccess.getMetaData();
+        VersionInfo versionInfo = VersionInfo.find(UcanaccessDriver.class);
+
+        assertThat(dmd.getDriverName()).isEqualTo("UCanAccess");
+        assertThat(dmd.getDriverVersion()).isEqualTo(versionInfo.getVersion());
+        assertThat(dmd.getDriverMajorVersion()).isEqualTo(versionInfo.getMajorVersion()).isPositive();
+        assertThat(dmd.getDriverMinorVersion()).isEqualTo(versionInfo.getMinorVersion());
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void getDatabaseProductVersion_accessVersion_namesAccessRelease(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        assertThat(ucanaccess.getMetaData().getDatabaseProductVersion())
+            .isEqualTo("Access " + accessVersion.name().substring(1));
+    }
+
+    @ParameterizedTest(name = "[{index}] {0} -> {1}")
+    @CsvSource({
+        "V1997,        Access 1997",
+        "GENERIC_JET4, Jet 4",
+        "V2019,        Access 2019",
+        "MSISAM,       MSISAM"
+    })
+    void describe_fileFormat_returnsReadableName(FileFormat fileFormat, String expected) {
+        assertThat(UcanaccessDatabaseMetadata.describe(fileFormat)).isEqualTo(expected);
     }
 }
