@@ -298,7 +298,7 @@
 <a class="jxr_linenumber" name="L290" href="#L290">290</a>             <strong class="jxr_keyword">while</strong> (rs.next()) {
 <a class="jxr_linenumber" name="L291" href="#L291">291</a>                 result.add(rs.getString(COLUMN_NAME));
 <a class="jxr_linenumber" name="L292" href="#L292">292</a>             }
-<a class="jxr_linenumber" name="L293" href="#L293">293</a>             <strong class="jxr_keyword">return</strong> !SYSTEM_SUBQUERY.equals(tableName) ? result : <strong class="jxr_keyword">null</strong>;
+<a class="jxr_linenumber" name="L293" href="#L293">293</a>             <strong class="jxr_keyword">return</strong> SYSTEM_SUBQUERY.equals(tableName) ? <strong class="jxr_keyword">null</strong> : result;
 <a class="jxr_linenumber" name="L294" href="#L294">294</a>         }).orThrow(ex -&gt; (SQLException) ex);
 <a class="jxr_linenumber" name="L295" href="#L295">295</a>     }
 <a class="jxr_linenumber" name="L296" href="#L296">296</a> 

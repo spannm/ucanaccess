@@ -166,7 +166,7 @@
 <a class="jxr_linenumber" name="L158" href="#L158">158</a>                         <a name="Version" href="../../../net/ucanaccess/complex/Version.html#Version">Version</a> v = vs[0];
 <a class="jxr_linenumber" name="L159" href="#L159">159</a>                         List&lt;io.github.spannm.jackcess.complex.Version&gt; oldV = rowFk.getVersions();
 <a class="jxr_linenumber" name="L160" href="#L160">160</a>                         String vn = v.getValue();
-<a class="jxr_linenumber" name="L161" href="#L161">161</a>                         String vo = !oldV.isEmpty() ? oldV.get(0).getValue() : <strong class="jxr_keyword">null</strong>;
+<a class="jxr_linenumber" name="L161" href="#L161">161</a>                         String vo = oldV.isEmpty() ? <strong class="jxr_keyword">null</strong> : oldV.get(0).getValue();
 <a class="jxr_linenumber" name="L162" href="#L162">162</a>                         LocalDateTime upTime = isRollbacking ? LocalDateTime.now(ZoneId.systemDefault()) : v.getModifiedDate();
 <a class="jxr_linenumber" name="L163" href="#L163">163</a> 
 <a class="jxr_linenumber" name="L164" href="#L164">164</a>                         <strong class="jxr_keyword">if</strong> ((vn != <strong class="jxr_keyword">null</strong> &amp;&amp; vo == <strong class="jxr_keyword">null</strong>) || (vo != <strong class="jxr_keyword">null</strong> &amp;&amp; vn == <strong class="jxr_keyword">null</strong>)

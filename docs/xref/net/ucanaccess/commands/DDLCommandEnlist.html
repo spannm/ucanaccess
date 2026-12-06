@@ -216,7 +216,7 @@
 <a class="jxr_linenumber" name="L208" href="#L208">208</a>             <strong class="jxr_keyword">for</strong> (<strong class="jxr_keyword">int</strong> k = 0; k &lt; colDecls.length; k++) {
 <a class="jxr_linenumber" name="L209" href="#L209">209</a>                 <strong class="jxr_keyword">if</strong> (colDecls[k].endsWith(rl)) {
 <a class="jxr_linenumber" name="L210" href="#L210">210</a>                     String[] colDecls0 = <strong class="jxr_keyword">new</strong> String[colDecls.length - k];
-<a class="jxr_linenumber" name="L211" href="#L211">211</a>                     colDecls0[0] = tknt.substring(1, tknt.substring(1).indexOf(rl) + 1);
+<a class="jxr_linenumber" name="L211" href="#L211">211</a>                     colDecls0[0] = tknt.substring(1, tknt.indexOf(rl, 1));
 <a class="jxr_linenumber" name="L212" href="#L212">212</a>                     System.arraycopy(colDecls, 1 + k, colDecls0, 1, colDecls0.length - 1);
 <a class="jxr_linenumber" name="L213" href="#L213">213</a>                     colDecls = colDecls0;
 <a class="jxr_linenumber" name="L214" href="#L214">214</a>                     <strong class="jxr_keyword">break</strong>;
