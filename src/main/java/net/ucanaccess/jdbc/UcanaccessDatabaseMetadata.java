@@ -1273,57 +1273,34 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     }
 
     @Override
-    public boolean storesLowerCaseIdentifiers() throws SQLException {
-        try {
-            return wrapped.storesLowerCaseIdentifiers();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public boolean storesLowerCaseIdentifiers() {
+        return false;
     }
 
     @Override
-    public boolean storesLowerCaseQuotedIdentifiers() throws SQLException {
-        try {
-            return wrapped.storesLowerCaseQuotedIdentifiers();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public boolean storesLowerCaseQuotedIdentifiers() {
+        return false;
     }
 
     @Override
-    public boolean storesMixedCaseIdentifiers() throws SQLException {
-        try {
-            return wrapped.storesMixedCaseIdentifiers();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public boolean storesMixedCaseIdentifiers() {
+        // Access keeps identifiers as written and compares them case-insensitively, quoted or not
+        return true;
     }
 
     @Override
-    public boolean storesMixedCaseQuotedIdentifiers() throws SQLException {
-        try {
-            return wrapped.storesMixedCaseQuotedIdentifiers();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public boolean storesMixedCaseQuotedIdentifiers() {
+        return true;
     }
 
     @Override
-    public boolean storesUpperCaseIdentifiers() throws SQLException {
-        try {
-            return wrapped.storesUpperCaseIdentifiers();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public boolean storesUpperCaseIdentifiers() {
+        return false;
     }
 
     @Override
-    public boolean storesUpperCaseQuotedIdentifiers() throws SQLException {
-        try {
-            return wrapped.storesUpperCaseQuotedIdentifiers();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public boolean storesUpperCaseQuotedIdentifiers() {
+        return false;
     }
 
     @Override
@@ -1597,21 +1574,13 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     }
 
     @Override
-    public boolean supportsMixedCaseIdentifiers() throws SQLException {
-        try {
-            return wrapped.supportsMixedCaseIdentifiers();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public boolean supportsMixedCaseIdentifiers() {
+        return false;
     }
 
     @Override
-    public boolean supportsMixedCaseQuotedIdentifiers() throws SQLException {
-        try {
-            return wrapped.supportsMixedCaseQuotedIdentifiers();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public boolean supportsMixedCaseQuotedIdentifiers() {
+        return false;
     }
 
     @Override

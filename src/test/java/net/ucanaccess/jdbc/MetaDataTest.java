@@ -97,4 +97,23 @@ class MetaDataTest extends UcanaccessBaseTest {
         }
         assertThat(types).containsExactly("TABLE", "VIEW");
     }
+
+    /**
+     * Tools like DbVisualizer quote every name that does not match the reported case, e.g. {@code "t_funcs"} when
+     * upper case is reported, which Access takes for a string literal.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void storesMixedCaseIdentifiers_anyDatabase_reportsAccessCaseHandling(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        DatabaseMetaData dmd = ucanaccess.getMetaData();
+        assertThat(dmd.storesMixedCaseIdentifiers()).isTrue();
+        assertThat(dmd.storesMixedCaseQuotedIdentifiers()).isTrue();
+        assertThat(dmd.storesUpperCaseIdentifiers()).isFalse();
+        assertThat(dmd.storesUpperCaseQuotedIdentifiers()).isFalse();
+        assertThat(dmd.storesLowerCaseIdentifiers()).isFalse();
+        assertThat(dmd.storesLowerCaseQuotedIdentifiers()).isFalse();
+        assertThat(dmd.supportsMixedCaseIdentifiers()).isFalse();
+        assertThat(dmd.supportsMixedCaseQuotedIdentifiers()).isFalse();
+    }
 }

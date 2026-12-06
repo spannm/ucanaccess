@@ -84,7 +84,11 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
             // describe UCanAccess and the Access database rather than HSQLDB
             "getConnection", "getDatabaseProductName", "getDatabaseProductVersion", "getDriverMajorVersion",
             "getDriverMinorVersion", "getDriverName", "getDriverVersion", "getIdentifierQuoteString", "getSchemaTerm",
-            "getURL", "generatedKeyAlwaysReturned"));
+            "getURL", "generatedKeyAlwaysReturned",
+            // Access keeps identifiers as written and compares them case-insensitively
+            "storesLowerCaseIdentifiers", "storesLowerCaseQuotedIdentifiers", "storesMixedCaseIdentifiers",
+            "storesMixedCaseQuotedIdentifiers", "storesUpperCaseIdentifiers", "storesUpperCaseQuotedIdentifiers",
+            "supportsMixedCaseIdentifiers", "supportsMixedCaseQuotedIdentifiers"));
     }
 
     @Test
