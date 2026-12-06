@@ -154,7 +154,7 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
             // wraps the blob for OLE handling
             "createBlob",
             // not applicable or not supported
-            "getNetworkTimeout", "setNetworkTimeout", "getSchema", "setSchema", "setCatalog",
+            "getNetworkTimeout", "setNetworkTimeout", "getCatalog", "getSchema", "setSchema", "setCatalog",
             "createClob", "createNClob", "createSQLXML"));
     }
 

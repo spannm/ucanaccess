@@ -136,6 +136,20 @@ class MetaDataTest extends UcanaccessBaseTest {
     }
 
     /**
+     * DbVisualizer offered {@code PUBLIC} as database in the SQL Commander although the metadata reports no catalog.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void getCatalog_withAndWithoutShowSchema_matchesMetadata(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        assertThat(ucanaccess.getCatalog()).isNull();
+        ucanaccess.close();
+        try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
+            assertThat(conn.getCatalog()).isEqualTo("PUBLIC");
+        }
+    }
+
+    /**
      * DbVisualizer showed {@code PUBLIC} as index qualifier next to an empty catalog and schema.
      */
     @ParameterizedTest(name = "[{index}] {0}")

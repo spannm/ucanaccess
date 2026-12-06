@@ -375,6 +375,10 @@ public class UcanaccessConnection implements Connection {
 
     @Override
     public String getCatalog() throws SQLException {
+        // the metadata reports no catalog unless showSchema is set, tools would otherwise offer PUBLIC
+        if (!isShowSchema()) {
+            return null;
+        }
         try {
             return hsqlDBConnection.getCatalog();
         } catch (SQLException ex) {
