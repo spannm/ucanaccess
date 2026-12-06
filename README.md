@@ -76,20 +76,20 @@ To use UCanAccess in your project, add the following dependency.
 <dependency>
     <groupId>io.github.spannm</groupId>
     <artifactId>ucanaccess</artifactId>
-    <version>5.3.0</version>
+    <version>5.4.0</version>
 </dependency>
 ```
 
 ### Gradle (Groovy / `build.gradle`)
 
 ```groovy
-implementation 'io.github.spannm:ucanaccess:5.3.0'
+implementation 'io.github.spannm:ucanaccess:5.4.0'
 ```
 
 ### Gradle (Kotlin DSL / `build.gradle.kts`)
 
 ```kotlin
-implementation("io.github.spannm:ucanaccess:5.3.0")
+implementation("io.github.spannm:ucanaccess:5.4.0")
 ```
 
 <p style="height: 20px;">&nbsp;</p>
@@ -103,7 +103,7 @@ Still on the original `net.sf.ucanaccess:ucanaccess` artifact? That project has 
 + <groupId>io.github.spannm</groupId>
   <artifactId>ucanaccess</artifactId>
 - <version>5.0.1</version>
-+ <version>5.3.0</version>
++ <version>5.4.0</version>
 ```
 
 If you pass your own class with the `jackcessOpener` connection property, adapt it as well:
@@ -147,18 +147,18 @@ try (Connection conn = DriverManager.getConnection(url)) {
 
 UCanAccess comes with a small interactive SQL console. It is the quickest way to look into an Access database
 without writing any code. Download the
-[uber jar](https://repo1.maven.org/maven2/io/github/spannm/ucanaccess/5.3.0/ucanaccess-5.3.0-uber.jar), which
+[uber jar](https://repo1.maven.org/maven2/io/github/spannm/ucanaccess/5.4.0/ucanaccess-5.4.0-uber.jar), which
 contains all dependencies, and pass it the database file:
 
 ```shell
-java -jar ucanaccess-5.3.0-uber.jar /path/to/your/database.accdb
+java -jar ucanaccess-5.4.0-uber.jar /path/to/your/database.accdb
 ```
 
 Enter SQL statements at the `UCanAccess>` prompt and end each one with a semicolon. Results are printed as a table,
 `quit` leaves the console. A statement given after the file name is executed once, without an interactive session:
 
 ```shell
-java -jar ucanaccess-5.3.0-uber.jar /path/to/your/database.accdb "SELECT * FROM Customers"
+java -jar ucanaccess-5.4.0-uber.jar /path/to/your/database.accdb "SELECT * FROM Customers"
 ```
 
 The `tables` command lists the tables and queries of the database. The `export` command writes the last result or
