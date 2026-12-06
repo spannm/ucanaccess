@@ -19,7 +19,7 @@
 
 <p style="height: 20px;">&nbsp;</p>
 
-**UCanAccess** is a open-source pure-Java JDBC driver that gives you seamless access to Microsoft Access databases (`.mdb`, `.accdb`) without needing any native Windows libraries - R.I.P. `OdbcJdbcBridge`.
+**UCanAccess** is an open-source pure-Java JDBC driver that gives you seamless access to Microsoft Access databases (`.mdb`, `.accdb`) without needing any native Windows libraries - R.I.P. `OdbcJdbcBridge`.
 
 <p>
   <strong>New to UCanAccess?</strong> Check out the introduction guide on 
@@ -37,6 +37,8 @@
 * **Comprehensive SQL Support**: Supports SELECT, INSERT, UPDATE, DELETE, and even complex DDL operations like `ALTER TABLE`.
 
 * **Access-like Logic**: Includes built-in Access functions (like `IIf`, `Nz`, and financial functions like `PMT` or `PV`).
+
+* **JDBC Tools**: Works with [DBeaver](https://dbeaver.io/), [DbVisualizer](https://www.dbvis.com/), [SQuirreL SQL](http://www.squirrelsql.org/) and other JDBC clients, see [JDBC client tools](https://spannm.github.io/ucanaccess/30-jdbc-client-tools.html).
 
 * **Security Conscious**: Regularly updated to be free of known CVEs.
 
@@ -121,7 +123,7 @@ If another dependency still pulls in `net.sf.ucanaccess:ucanaccess`, exclude it 
 </exclusions>
 ```
 
-You get current Jackcess/HSQLDB versions (with their CVE fixes), tested Java 11/17/21 support on Linux and Windows, and active maintenance — with the same JDBC driver class and connection URL you already use.
+You get current Jackcess/HSQLDB versions (with their CVE fixes), tested Java 11/17/21 support on Linux and Windows, and active maintenance, with the same JDBC driver class and connection URL you already use.
 
 <p style="height: 20px;">&nbsp;</p>
 
@@ -159,7 +161,8 @@ Enter SQL statements at the `UCanAccess>` prompt and end each one with a semicol
 java -jar ucanaccess-5.3.0-uber.jar /path/to/your/database.accdb "SELECT * FROM Customers"
 ```
 
-The `export` command writes the last result or a whole table to a CSV file, e.g. `export -t Customers customers.csv;`.
+The `tables` command lists the tables and queries of the database. The `export` command writes the last result or
+a whole table to a CSV file, e.g. `export -t Customers customers.csv;`.
 See [JDBC client tools](https://spannm.github.io/ucanaccess/30-jdbc-client-tools.html) for all options.
 
 <p style="height: 20px;">&nbsp;</p>
@@ -168,7 +171,7 @@ See [JDBC client tools](https://spannm.github.io/ucanaccess/30-jdbc-client-tools
 
 If the `.accdb`/`.mdb` file you open contains linked tables, UCanAccess automatically opens the linked database files
 so those tables can be read. Local linked paths are resolved as before, but a linked table pointing to a
-**network/UNC path** (e.g. `\\server\share\linked.accdb`) is rejected by default with an `AccessDeniedException` —
+**network/UNC path** (e.g. `\\server\share\linked.accdb`) is rejected by default with an `AccessDeniedException`:
 such a path is taken verbatim from the database file, so a database from an untrusted source could otherwise make
 your JVM reach out to an arbitrary host as soon as the linked table is touched.
 

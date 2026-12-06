@@ -10,7 +10,8 @@
         <h1>About UCanAccess</h1>
 
         <p>This is the home page of UCanAccess, an open-source Java JDBC driver implementation that allows Java
-            developers and JDBC client programs (e.g., <a href="https://dbeaver.io/">DBeaver</a>, NetBeans,
+            developers and JDBC client programs (e.g., <a href="https://dbeaver.io/">DBeaver</a>,
+            <a href="https://www.dbvis.com/">DbVisualizer</a>, NetBeans,
             OpenOffice Base, LibreOffice Base, <a href="http://www.squirrelsql.org/">SQuirreL SQL</a>)
             to read/write Microsoft Access databases.
         </p>
@@ -34,7 +35,7 @@
             <li>Concurrent access from multiple application server threads.</li>
             <li>Connection pooling.</li>
             <li>ANSI 92 SQL, core SQL-2008.</li>
-            <li>Access SQL.</li>
+            <li>Access SQL, including statements without <code>FROM</code>, e.g. <code>SELECT Now()</code>.</li>
             <li>Core built-in functions for Access SQL are supported (e.g., <code>Date()</code>,
                 <code>Now()</code>, <code>IIf()</code>, ...).
             </li>
@@ -71,8 +72,11 @@
                 KEY, fld2 LONG DEFAULT 3 NOT NULL, fld3 TEXT(255) NOT NULL, fld4 DATETIME DEFAULT Now(), fld5 TEXT
                 DEFAULT 'bla')</code>
             </li>
+            <li>JDBC 4.3. The database metadata reports table and column names as written in Access and the Access
+                SQL keywords, which JDBC client tools use to display and query the database.
+            </li>
             <li>Command-line console ("console.bat" and "console.sh"). You can run SQL commands and display their
-                results. CSV export command included.
+                results, list the tables and queries and export to CSV.
             </li>
         </ul>
         <h2>Limitations</h2>
@@ -117,13 +121,13 @@
 &lt;dependency&gt;
     &lt;groupId&gt;io.github.spannm&lt;/groupId&gt;
     &lt;artifactId&gt;ucanaccess&lt;/artifactId&gt;
-    &lt;version&gt;5.3.0&lt;/version&gt;
+    &lt;version&gt;5.4.0&lt;/version&gt;
 &lt;/dependency&gt;</pre>
         <p>
             Maven will add the other dependencies for you. If you are manually managing your classpath,
-            you will need to add the <code>ucanaccess-5.3.0.jar</code> file along with its dependencies to your classpath,
+            you will need to add the <code>ucanaccess-5.4.0.jar</code> file along with its dependencies to your classpath,
             or simply the self-contained
-            <a href="https://repo1.maven.org/maven2/io/github/spannm/ucanaccess/5.3.0/ucanaccess-5.3.0-uber.jar">ucanaccess-5.3.0-uber.jar</a>,
+            <a href="https://repo1.maven.org/maven2/io/github/spannm/ucanaccess/5.4.0/ucanaccess-5.4.0-uber.jar">ucanaccess-5.4.0-uber.jar</a>,
             which already includes Jackcess and HSQLDB.
         </p>
         <p>
@@ -138,7 +142,7 @@
     &lt;version&gt;5.2.0&lt;/version&gt;
 &lt;/dependency&gt;</pre>
         <p>
-            Since 5.3.1 UCanAccess opens encrypted databases on its own as soon as Jackcess Encrypt is on the classpath,
+            Since 5.4.0 UCanAccess opens encrypted databases on its own as soon as Jackcess Encrypt is on the classpath,
             just pass the password in the connection, e.g. <code>jdbc:ucanaccess://C:/data/secret.accdb;password=secret</code>.
             The uber jar already contains Jackcess Encrypt, only <a href="https://www.bouncycastle.org/">Bouncy Castle</a>
             (<code>org.bouncycastle:bcprov-jdk18on</code>) has to be added. The distribution zip ships it in the
