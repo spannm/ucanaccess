@@ -4,6 +4,7 @@ import static net.ucanaccess.type.SqlConstants.*;
 
 import io.github.spannm.jackcess.Database.FileFormat;
 import net.ucanaccess.converters.SQLConverter;
+import net.ucanaccess.converters.TypesMap.AccessType;
 import net.ucanaccess.exception.InvalidParameterException;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.util.VersionInfo;
@@ -15,12 +16,23 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     private static final String        SELECT_BASE  = "SELECT * FROM INFORMATION_SCHEMA.";
     private static final String        NATIVE_ALIAS = " l.";
     private static final String        CUSTOM_ALIAS = " r.";
     private static final String        CAST_EXPR    = "CAST(null AS VARCHAR(50)) AS ";
+
+    /** Access type names that are SQL:2003 keywords anyway or cannot be used in DDL. */
+    private static final Set<String> NO_KEYWORD_TYPES = Set.of("BIGINT", "CHAR", "COMPLEX", "DOUBLE", "INTEGER", "NUMERIC");
+    /** Access SQL keywords understood by UCanAccess that are not SQL:2003 keywords, as required by {@link #getSQLKeywords()}. */
+    private static final String      SQL_KEYWORDS     = Stream.concat(
+        Stream.of("DISTINCTROW", "OWNERACCESS", "PARAMETERS", "PIVOT", "TOP", "TRANSFORM"),
+        Arrays.stream(AccessType.values()).map(Enum::name).filter(n -> !NO_KEYWORD_TYPES.contains(n)))
+        .sorted().collect(Collectors.joining(","));
 
     private final UcanaccessConnection connection;
     private final DatabaseMetaData     wrapped;
@@ -953,12 +965,8 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     }
 
     @Override
-    public String getSQLKeywords() throws SQLException {
-        try {
-            return wrapped.getSQLKeywords();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public String getSQLKeywords() {
+        return SQL_KEYWORDS;
     }
 
     @Override

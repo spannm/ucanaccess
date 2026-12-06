@@ -175,4 +175,17 @@ class MetaDataTest extends UcanaccessBaseTest {
         }
         return labels;
     }
+
+    /**
+     * Tools use the keywords for syntax highlighting. JDBC asks only for those that are not SQL:2003 keywords.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void getSQLKeywords_anyDatabase_returnsAccessKeywords(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        assertThat(ucanaccess.getMetaData().getSQLKeywords().split(","))
+            .contains("TOP", "DISTINCTROW", "TRANSFORM", "PIVOT", "YESNO", "COUNTER", "MEMO", "CURRENCY")
+            .doesNotContain("SELECT", "INTEGER", "COMPLEX")
+            .isSorted();
+    }
 }
