@@ -49,6 +49,17 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         return sb.toString();
     }
 
+    /**
+     * Returns the select list entries {@code TABLE_CAT} and {@code TABLE_SCHEM}, both {@code PUBLIC} with
+     * {@code showSchema}, otherwise {@code null}, each followed by a comma.
+     *
+     * @return the select list entries
+     */
+    private String catalogAndSchema() {
+        String value = connection.isShowSchema() ? "'" + PUBLIC + "'" : "CAST(null AS VARCHAR(50))";
+        return value + " AS TABLE_CAT, " + value + " AS TABLE_SCHEM,";
+    }
+
     private String nAlias(String s) {
         return NATIVE_ALIAS + s;
     }
@@ -294,11 +305,7 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
             if (invokeWrapper(catalog, schema)) {
                 return wrapped.getColumnPrivileges(catalog, schema, table, columnNamePattern);
             }
-            String cat = connection.isShowSchema() ? PUBLIC : null;
-            String schem = connection.isShowSchema() ? PUBLIC : null;
-
-            String s = "SELECT " + cat + " TABLE_CAT, " + schem + " TABLE_SCHEM,";
-            String select = s
+            String select = "SELECT " + catalogAndSchema()
                 + cAlias(TABLE_NAME) + "," + cAlias(COLUMN_NAME) + ","
                 + nAlias("GRANTOR") + "," + nAlias("GRANTEE") + ","
                 + nAlias("PRIVILEGE_TYPE PRIVILEGE") + "," + nAlias("IS_GRANTABLE")
@@ -1004,8 +1011,11 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     public ResultSet getTablePrivileges(String catalog, String schemaPattern, String tableNamePattern) throws SQLException {
         try {
             tableNamePattern = normalizeName(tableNamePattern);
-            String select = select(TABLE_PRIVILEGES, List.of(TABLE_CATALOG, TABLE_SCHEMA, TABLE_NAME),
-                List.of(CAST_EXPR + " TABLE_CAT ", CAST_EXPR + " TABLE_SCHEM", TABLE_NAME))
+            // JDBC prescribes a column order different from INFORMATION_SCHEMA.TABLE_PRIVILEGES
+            String select = "SELECT " + catalogAndSchema()
+                + cAlias(TABLE_NAME) + ","
+                + nAlias("GRANTOR") + "," + nAlias("GRANTEE") + ","
+                + nAlias("PRIVILEGE_TYPE PRIVILEGE") + "," + nAlias("IS_GRANTABLE")
                 + from(TABLE_PRIVILEGES, TABLES)
                 + on(List.of(TABLE_NAME), List.of(ESCAPED_TABLE_NAME))
                 + and(TABLE_CATALOG, "=", PUBLIC, " WHERE ")

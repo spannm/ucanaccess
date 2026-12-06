@@ -3,6 +3,7 @@ package net.ucanaccess.jdbc;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.spannm.jackcess.Database.FileFormat;
+import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.test.AccessDefaultVersionSource;
 import net.ucanaccess.test.AccessVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
@@ -11,8 +12,10 @@ import net.ucanaccess.util.VersionInfo;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -115,5 +118,61 @@ class MetaDataTest extends UcanaccessBaseTest {
         assertThat(dmd.storesLowerCaseQuotedIdentifiers()).isFalse();
         assertThat(dmd.supportsMixedCaseIdentifiers()).isFalse();
         assertThat(dmd.supportsMixedCaseQuotedIdentifiers()).isFalse();
+    }
+
+    /**
+     * Tools read privileges by column position, so the JDBC column order matters, with and without {@code showSchema}.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void getTablePrivileges_withAndWithoutShowSchema_returnsJdbcColumns(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        assertPrivileges(ucanaccess, null);
+        // showSchema applies to the database as opened by its first connection
+        ucanaccess.close();
+        try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
+            assertPrivileges(conn, "PUBLIC");
+        }
+    }
+
+    /**
+     * Checks column order and content of table and column privileges of table {@code t_metadata}.
+     *
+     * @param conn           connection to check
+     * @param expectedSchema expected value of {@code TABLE_SCHEM}
+     */
+    private static void assertPrivileges(Connection conn, String expectedSchema) throws SQLException {
+        DatabaseMetaData dmd = conn.getMetaData();
+        try (ResultSet rs = dmd.getTablePrivileges(null, null, "t_metadata")) {
+            assertThat(labels(rs)).containsExactly("TABLE_CAT", "TABLE_SCHEM", "TABLE_NAME", "GRANTOR", "GRANTEE",
+                "PRIVILEGE", "IS_GRANTABLE");
+            assertThat(rs.next()).isTrue();
+            assertThat(rs.getString(2)).isEqualTo(expectedSchema);
+            assertThat(rs.getString(3)).isEqualTo("t_metadata");
+            assertThat(rs.getString(6)).isNotBlank();
+        }
+        try (ResultSet rs = dmd.getColumnPrivileges(null, null, "t_metadata", "%")) {
+            assertThat(labels(rs)).containsExactly("TABLE_CAT", "TABLE_SCHEM", "TABLE_NAME", "COLUMN_NAME", "GRANTOR",
+                "GRANTEE", "PRIVILEGE", "IS_GRANTABLE");
+            assertThat(rs.next()).isTrue();
+            assertThat(rs.getString(2)).isEqualTo(expectedSchema);
+            assertThat(rs.getString(3)).isEqualTo("t_metadata");
+            assertThat(rs.getString(4)).isIn("baaaa", "A", "C");
+        }
+    }
+
+    /**
+     * Returns the column labels of a result set.
+     *
+     * @param rs result set
+     * @return column labels in order
+     */
+    private static List<String> labels(ResultSet rs) throws SQLException {
+        ResultSetMetaData rsmd = rs.getMetaData();
+        List<String> labels = new ArrayList<>();
+        for (int i = 1; i <= rsmd.getColumnCount(); i++) {
+            labels.add(rsmd.getColumnLabel(i));
+        }
+        return labels;
     }
 }
