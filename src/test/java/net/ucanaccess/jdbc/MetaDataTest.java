@@ -12,7 +12,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 @SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
@@ -78,5 +80,21 @@ class MetaDataTest extends UcanaccessBaseTest {
     })
     void describe_fileFormat_returnsReadableName(FileFormat fileFormat, String expected) {
         assertThat(UcanaccessDatabaseMetadata.describe(fileFormat)).isEqualTo(expected);
+    }
+
+    /**
+     * {@code getTables} only returns tables and views, tools like DbVisualizer show every table type as a tree node.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void getTableTypes_anyDatabase_returnsTableAndView(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        List<String> types = new ArrayList<>();
+        try (ResultSet rs = ucanaccess.getMetaData().getTableTypes()) {
+            while (rs.next()) {
+                types.add(rs.getString("TABLE_TYPE"));
+            }
+        }
+        assertThat(types).containsExactly("TABLE", "VIEW");
     }
 }

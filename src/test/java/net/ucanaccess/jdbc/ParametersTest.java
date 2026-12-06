@@ -1,14 +1,20 @@
 package net.ucanaccess.jdbc;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import net.ucanaccess.test.UcanaccessBaseFileTest;
 import org.junit.jupiter.api.Test;
 
 import java.sql.CallableStatement;
+import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 
+@SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class ParametersTest extends UcanaccessBaseFileTest {
 
     @Test
@@ -88,6 +94,35 @@ class ParametersTest extends UcanaccessBaseFileTest {
             ResultSet rs2 = cs.executeQuery();
             rs2.next();
             assertEquals(expectedText, rs2.getString("Description"));
+        }
+    }
+
+    /**
+     * Saved action queries are HSQLDB procedures in schema {@code PUBLIC}. HSQLDB's own routines, e.g. those in
+     * {@code SYSTEM_LOBS}, must not show up, tools like DbVisualizer list everything returned here.
+     */
+    @Test
+    void getProcedures_noSchema_returnsSavedQueriesOnly() throws SQLException {
+        init();
+        DatabaseMetaData dmd = ucanaccess.getMetaData();
+        List<String> schemas = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        try (ResultSet rs = dmd.getProcedures(null, null, null)) {
+            while (rs.next()) {
+                schemas.add(rs.getString("PROCEDURE_SCHEM"));
+                names.add(rs.getString("PROCEDURE_NAME"));
+            }
+        }
+        assertThat(schemas).containsOnly("PUBLIC");
+        assertThat(names).contains("UPDATEMEMBERSHIPLEVEL", "INSERTNEWMEMBERSHIP").doesNotContain("ALLOC_BLOCKS");
+
+        try (ResultSet rs = dmd.getProcedureColumns(null, null, "ALLOC_BLOCKS", null)) {
+            assertThat(rs.next()).isFalse();
+        }
+        try (ResultSet rs = dmd.getFunctions(null, null, null)) {
+            while (rs.next()) {
+                assertThat(rs.getString("FUNCTION_SCHEM")).isEqualTo("PUBLIC");
+            }
         }
     }
 

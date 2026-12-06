@@ -513,7 +513,8 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         String functionNamePattern, String columnNamePattern) throws SQLException {
         try {
             columnNamePattern = normalizeName(columnNamePattern);
-            return wrapped.getFunctionColumns(catalog, schemaPattern, functionNamePattern, columnNamePattern);
+            return wrapped.getFunctionColumns(routineCatalog(catalog, schemaPattern), routineSchema(catalog, schemaPattern),
+                functionNamePattern, columnNamePattern);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -522,7 +523,8 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     @Override
     public ResultSet getFunctions(String catalog, String schemaPattern, String functionNamePattern) throws SQLException {
         try {
-            return wrapped.getFunctions(catalog, schemaPattern, functionNamePattern);
+            return wrapped.getFunctions(routineCatalog(catalog, schemaPattern), routineSchema(catalog, schemaPattern),
+                functionNamePattern);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -799,6 +801,29 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
             && (catalog != null || schema != null) && (!PUBLIC.equals(catalog) || !PUBLIC.equals(schema));
     }
 
+    /**
+     * Returns the catalog to look up routines in, the given one only if the caller explicitly asks for HSQLDB's schemas.
+     *
+     * @param catalog the catalog passed by the caller
+     * @param schema  the schema pattern passed by the caller
+     * @return the catalog to pass on to HSQLDB
+     */
+    private String routineCatalog(String catalog, String schema) {
+        return invokeWrapper(catalog, schema) ? catalog : null;
+    }
+
+    /**
+     * Returns the schema to look up routines in. Unless the caller explicitly asks for HSQLDB's schemas, this is
+     * {@code PUBLIC}, which hides HSQLDB's internal routines, e.g. those in {@code SYSTEM_LOBS}.
+     *
+     * @param catalog the catalog passed by the caller
+     * @param schema  the schema pattern passed by the caller
+     * @return the schema pattern to pass on to HSQLDB
+     */
+    private String routineSchema(String catalog, String schema) {
+        return invokeWrapper(catalog, schema) ? schema : PUBLIC;
+    }
+
     @Override
     public ResultSet getPrimaryKeys(String catalog, String schema, String table) throws SQLException {
         if (table == null) {
@@ -830,7 +855,8 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
             String columnNamePattern) throws SQLException {
         try {
             columnNamePattern = normalizeName(columnNamePattern);
-            return wrapped.getProcedureColumns(catalog, schemaPattern, procedureNamePattern, columnNamePattern);
+            return wrapped.getProcedureColumns(routineCatalog(catalog, schemaPattern), routineSchema(catalog, schemaPattern),
+                procedureNamePattern, columnNamePattern);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -840,7 +866,8 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     public ResultSet getProcedures(String catalog, String schemaPattern, String procedureNamePattern)
             throws SQLException {
         try {
-            return wrapped.getProcedures(catalog, schemaPattern, procedureNamePattern);
+            return wrapped.getProcedures(routineCatalog(catalog, schemaPattern), routineSchema(catalog, schemaPattern),
+                procedureNamePattern);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -1020,6 +1047,10 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     @Override
     public ResultSet getTableTypes() throws SQLException {
         try {
+            if (!connection.isShowSchema()) {
+                // getTables only knows tables and views of the Access database
+                return executeQuery("SELECT * FROM INFORMATION_SCHEMA.SYSTEM_TABLETYPES WHERE TABLE_TYPE IN ('TABLE', 'VIEW')");
+            }
             return wrapped.getTableTypes();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
