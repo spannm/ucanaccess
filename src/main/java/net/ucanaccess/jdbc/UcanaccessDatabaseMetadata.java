@@ -594,8 +594,9 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
             String cat = connection.isShowSchema() ? PUBLIC : null;
             String schem = connection.isShowSchema() ? PUBLIC : null;
             String nuS = unique ? "AND NON_UNIQUE IS FALSE" : "";
-            String select = select("SYSTEM_INDEXINFO", List.of(TABLE_CAT, TABLE_SCHEM, TABLE_NAME, COLUMN_NAME),
-                Arrays.asList(cat, schem, TABLE_NAME, COLUMN_NAME))
+            // INDEX_QUALIFIER is the catalog of the index, it follows TABLE_CAT
+            String select = select("SYSTEM_INDEXINFO", List.of(TABLE_CAT, TABLE_SCHEM, TABLE_NAME, "INDEX_QUALIFIER", COLUMN_NAME),
+                Arrays.asList(cat, schem, TABLE_NAME, cat, COLUMN_NAME))
                 + from("SYSTEM_INDEXINFO", COLUMNS_VIEW)
                 + on(List.of(TABLE_NAME, COLUMN_NAME), List.of(ESCAPED_TABLE_NAME, ESCAPED_COLUMN_NAME))
                 + and(TABLE_CAT, "=", PUBLIC)

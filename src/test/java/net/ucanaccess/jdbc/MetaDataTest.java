@@ -136,6 +136,36 @@ class MetaDataTest extends UcanaccessBaseTest {
     }
 
     /**
+     * DbVisualizer showed {@code PUBLIC} as index qualifier next to an empty catalog and schema.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void getIndexInfo_withAndWithoutShowSchema_qualifierFollowsCatalog(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        assertIndexQualifier(ucanaccess, null);
+        ucanaccess.close();
+        try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
+            assertIndexQualifier(conn, "PUBLIC");
+        }
+    }
+
+    /**
+     * Checks catalog and index qualifier of the primary key index of table {@code t_metadata}.
+     *
+     * @param conn            connection to check
+     * @param expectedCatalog expected value of {@code TABLE_CAT} and {@code INDEX_QUALIFIER}
+     */
+    private static void assertIndexQualifier(Connection conn, String expectedCatalog) throws SQLException {
+        try (ResultSet rs = conn.getMetaData().getIndexInfo(null, null, "t_metadata", false, false)) {
+            assertThat(rs.next()).isTrue();
+            assertThat(rs.getString("TABLE_CAT")).isEqualTo(expectedCatalog);
+            assertThat(rs.getString("INDEX_QUALIFIER")).isEqualTo(expectedCatalog);
+            assertThat(rs.getString("TABLE_NAME")).isEqualTo("t_metadata");
+            assertThat(rs.getString("COLUMN_NAME")).isEqualTo("baaaa");
+        }
+    }
+
+    /**
      * Checks column order and content of table and column privileges of table {@code t_metadata}.
      *
      * @param conn           connection to check
