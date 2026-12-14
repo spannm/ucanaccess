@@ -10,6 +10,7 @@ import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -94,6 +95,24 @@ class ParametersTest extends UcanaccessBaseFileTest {
             ResultSet rs2 = cs.executeQuery();
             rs2.next();
             assertEquals(expectedText, rs2.getString("Description"));
+        }
+    }
+
+    /**
+     * {@code prepareCall} passed the SQL to HSQLDB without converting it, so Access syntax failed with
+     * "unknown token". DbVisualizer uses it for statements with parameters.
+     */
+    @Test
+    void prepareCall_accessSyntax_isConverted() throws SQLException {
+        init();
+
+        try (CallableStatement cs = ucanaccess.prepareCall(
+            "SELECT TOP 1 Description, #2026-12-14 10:30:00# AS d FROM TimeValues WHERE TimeValue = ? AND Description LIKE '*noon'")) {
+            cs.setObject(1, LocalTime.of(12, 0, 1));
+            ResultSet rs = cs.executeQuery();
+            assertThat(rs.next()).isTrue();
+            assertThat(rs.getString("Description")).isEqualTo("one second past noon");
+            assertThat(rs.getTimestamp("d")).isEqualTo(Timestamp.valueOf("2026-12-14 10:30:00"));
         }
     }
 

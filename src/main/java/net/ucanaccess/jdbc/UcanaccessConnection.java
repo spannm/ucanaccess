@@ -506,7 +506,7 @@ public class UcanaccessConnection implements Connection {
     public CallableStatement prepareCall(String sql) throws SQLException {
         try {
             NormalizedSQL nsql = prepare(sql);
-            return new UcanaccessCallableStatement(nsql, hsqlDBConnection.prepareCall(sql), this);
+            return new UcanaccessCallableStatement(nsql, hsqlDBConnection.prepareCall(preprocess(nsql.getSql())), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -517,7 +517,7 @@ public class UcanaccessConnection implements Connection {
         try {
             NormalizedSQL nsql = prepare(sql);
             return new UcanaccessCallableStatement(nsql,
-                    hsqlDBConnection.prepareCall(sql, resultSetType, resultSetConcurrency), this);
+                    hsqlDBConnection.prepareCall(preprocess(nsql.getSql()), resultSetType, resultSetConcurrency), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -529,7 +529,7 @@ public class UcanaccessConnection implements Connection {
         try {
             NormalizedSQL nsql = prepare(sql);
             return new UcanaccessCallableStatement(nsql,
-                    hsqlDBConnection.prepareCall(sql, resultSetType, resultSetConcurrency, resultSetHoldability), this);
+                    hsqlDBConnection.prepareCall(preprocess(nsql.getSql()), resultSetType, resultSetConcurrency, resultSetHoldability), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
