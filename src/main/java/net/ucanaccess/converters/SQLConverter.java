@@ -27,6 +27,8 @@ public final class SQLConverter {
         private static final Pattern       DOUBLE_QUOTE_S             = Pattern.compile("(\")+");
         private static final Pattern       QUOTE_M                    = Pattern.compile("'(([^'])*)'");
         private static final Pattern       DOUBLE_QUOTE_M             = Pattern.compile("\"(([^\"])*)\"");
+        private static final Pattern       QUOTED_SEGMENT             = Pattern.compile("\"[^\"]*+(?:\"\"[^\"]*+)*+\"|'[^']*+(?:''[^']*+)*+'");
+        private static final Pattern       MASKED_SEGMENT             = Pattern.compile("([\"'])(\\d+)\\1");
         // the leading lookarounds skip start positions inside a word or whitespace run, which can never begin the leftmost match
         private static final Pattern       FIND_LIKE                  = Pattern.compile(
             "(?!(?<=[\\w.])[\\w.])(?!(?<=[\\s(])[\\s(])[\\s\\(]*+([\\w\\.]*)([\\s\\)]*+)((?:NOT\\s*)*)LIKE\\s*+'((?:[^']|'')*+)'", Pattern.CASE_INSENSITIVE);
@@ -1365,6 +1367,10 @@ public final class SQLConverter {
         String pre = sql.substring(0, sql.indexOf('('));
         sql = sql.substring(sql.indexOf('('));
 
+        // keep Access type names inside quoted column names and literals, e.g. [my memo] or 'long text'
+        List<String> quoted = new ArrayList<>();
+        sql = maskQuoted(sql, quoted);
+
         String exprTypesTranslate = "(?i)_(\\W)";
         for (Map.Entry<String, String> entry : types2Convert.entrySet()) {
             sql = sql.replaceAll("([,\\(]\\s*)" + exprTypesTranslate.replace("_", entry.getKey()), "$1___" + entry.getKey() + "___$2")
@@ -1372,9 +1378,41 @@ public final class SQLConverter {
                      .replaceAll("(\\W)" + exprTypesTranslate.replace("_", "___" + entry.getKey() + "___"), "$1" + entry.getKey() + "$2");
         }
         sql = Patterns.DEFAULT_VARCHAR.matcher(sql).replaceAll("$1VARCHAR(255)$2");
+        sql = unmaskQuoted(sql, quoted);
 
         sql = clearDefaultsCreateStatement(pre + sql);
         return sql;
+    }
+
+    /**
+     * Replaces each quoted identifier and string literal in {@code sql} by its quote character around a running
+     * number, so that later replacements cannot touch the quoted text.
+     *
+     * @param sql    the SQL fragment to mask
+     * @param quoted receives the quoted segments in order of appearance
+     * @return the masked SQL fragment
+     */
+    private static String maskQuoted(String sql, List<String> quoted) {
+        Matcher m = Patterns.QUOTED_SEGMENT.matcher(sql);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) {
+            char quote = m.group().charAt(0);
+            m.appendReplacement(sb, Matcher.quoteReplacement(quote + String.valueOf(quoted.size()) + quote));
+            quoted.add(m.group());
+        }
+        m.appendTail(sb);
+        return sb.toString();
+    }
+
+    /**
+     * Restores the segments that {@link #maskQuoted(String, List)} replaced.
+     *
+     * @param sql    the masked SQL fragment
+     * @param quoted the quoted segments in order of appearance
+     * @return the SQL fragment with the original quoted segments
+     */
+    private static String unmaskQuoted(String sql, List<String> quoted) {
+        return Patterns.MASKED_SEGMENT.matcher(sql).replaceAll(mr -> Matcher.quoteReplacement(quoted.get(Integer.parseInt(mr.group(2)))));
     }
 
     public static String getDDLDefault(String ddlf) {

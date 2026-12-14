@@ -15,6 +15,7 @@ import net.ucanaccess.type.AccessVersion;
 import org.junit.jupiter.params.ParameterizedTest;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -302,6 +303,26 @@ class CreateTableTest extends UcanaccessBaseTest {
         assertThat(ucanaccess.getDbIO().getTable("apos_tbl").getColumns())
             .extracting(c -> c.getName())
             .containsExactly("id", "new'col", "it's");
+    }
+
+    /**
+     * Access type names inside bracketed column names were translated like the column types, so {@code [memo-data]}
+     * became {@code LONGVARCHAR-DATA} in HSQLDB and in the Access file, and the column could no longer be found.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource(include = "V2010")
+    void createTable_typeNameInColumnName_keepsName(AccessVersion accessVersion) throws SQLException, IOException {
+        init(accessVersion);
+
+        executeStatements(
+            "CREATE TABLE type_names (id COUNTER PRIMARY KEY, [memo-data] MEMO, [my text] TEXT(20) DEFAULT 'long text', "
+                + "[currency x] CURRENCY, [yesno flag] YESNO)",
+            "INSERT INTO type_names ([memo-data], [currency x], [yesno flag]) VALUES ('m', 1.5, TRUE)");
+        checkQuery("SELECT [memo-data], [my text], [currency x], [yesno flag] FROM type_names",
+            singleRec("m", "long text", new BigDecimal("1.5000"), true));
+        assertThat(ucanaccess.getDbIO().getTable("type_names").getColumns())
+            .extracting(c -> c.getName())
+            .containsExactly("id", "memo-data", "my text", "currency x", "yesno flag");
     }
 
 }
