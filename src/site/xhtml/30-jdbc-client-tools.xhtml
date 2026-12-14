@@ -171,35 +171,39 @@ Use two backslashes (\\) to insert one backslash within quotes (e.g. &quot;c:\\t
 
         <h2>DbVisualizer</h2>
         <p>
-            Since version 26.3.1, DbVisualizer (SQL client and database management tool) downloads UCanAccess from
-            Maven Central (io.github.spannm:ucanaccess) through its built-in driver manager.
+            DbVisualizer (SQL client and database management tool) ships a driver template "Microsoft Access
+            (UCanAccess)" that downloads io.github.spannm:ucanaccess from Maven Central through its built-in driver
+            manager, as tested with DbVisualizer 26.3.1. Create a connection, pick this driver and select the database file. DbVisualizer
+            detects the database type Microsoft Access by itself, table and column names with spaces or other special
+            characters work without further settings.
         </p>
         <p>
-            If your older version comes with a driver template for MS Access, open it in <i>Tools &gt; Driver
-            Manager</i> and replace its predefined artifacts with io.github.spannm:ucanaccess. The connections keep the
-            MS Access database profile of DbVisualizer. Replace the artifacts rather than adding the new jar next to
-            them, as the old jars would otherwise end up on the same classpath.
+            The template comes with a fixed UCanAccess version. To use a newer one, copy the template in
+            <i>Tools &gt; Driver Manager</i> to a driver of your own and choose the version there. From UCanAccess 5.4.0
+            on, encrypted databases need no additional artifact: Jackcess Encrypt and Bouncy Castle are downloaded along
+            with UCanAccess, so the jackcess-encrypt artifact of the template can stay deactivated.
         </p>
         <p>
-            Versions without such a template can use UCanAccess as a user-defined driver. Open <i>Tools &gt; Driver
-            Manager</i>, create a new driver and add the self-contained "ucanaccess-<i>x</i>.<i>y</i>.<i>z</i>-uber.jar",
-            which includes Jackcess and HSQLDB. Download the current
-            <a href="https://repo1.maven.org/maven2/io/github/spannm/ucanaccess/5.4.0/ucanaccess-5.4.0-uber.jar">ucanaccess-5.4.0-uber.jar</a>
-            from Maven Central. Set the driver class to <code>net.ucanaccess.jdbc.UcanaccessDriver</code> and the URL
-            format to <code>jdbc:ucanaccess://&lt;file&gt;</code>.
+            The SQL Commander takes a colon followed by a name for a named parameter and asks for its value. This also
+            applies to the time part of an Access date literal like <code>#2026-12-14 10:30:00#</code>. Write such a
+            value as a string, <code>'2026-12-14 10:30:00'</code> or <code>CDate('2026-12-14 10:30:00')</code>, the
+            SQL Commander does not look for parameters inside quotes. Date literals without a time, such as
+            <code>#2026-12-14#</code>, are not affected.
         </p>
         <p>
-            Then create a connection with this driver and the database URL, for example
-            <code>jdbc:ucanaccess:///home/gord/Documents/Database1.accdb</code>. User and password stay empty unless the
-            database is password protected.
+            If the MS Access template of your DbVisualizer version still refers to net.sf.ucanaccess, open it in
+            <i>Tools &gt; Driver Manager</i> and replace its predefined artifacts with io.github.spannm:ucanaccess,
+            rather than adding the new jar next to them, as the old jars would otherwise end up on the same classpath.
         </p>
         <p>
-            A user-defined driver connects with the database type "Generic", which puts table and column names in double
-            quotes. Access reads double quotes as string delimiters, so the <i>Data</i> and <i>Row Count</i> tabs fail
-            with "unexpected token". Change the delimiters to square brackets in the properties of the connection:
-            <i>Properties &gt; Generic &gt; Delimited Identifiers</i>, Begin Identifier <code>[</code> and End
-            Identifier <code>]</code>. The setting applies to this connection only. Duplicate the connection to reuse
-            it for other databases.
+            Versions without a template can use UCanAccess as a user-defined driver: add the self-contained
+            <a href="https://repo1.maven.org/maven2/io/github/spannm/ucanaccess/5.4.0/ucanaccess-5.4.0-uber.jar">ucanaccess-5.4.0-uber.jar</a>,
+            set the driver class to <code>net.ucanaccess.jdbc.UcanaccessDriver</code> and the URL format to
+            <code>jdbc:ucanaccess://&lt;file&gt;</code>, for example <code>jdbc:ucanaccess:///home/me/data/Sales.accdb</code>.
+            Such a driver connects with the database type "Generic", which puts names in double quotes, a string
+            delimiter in Access. Set <i>Properties &gt; Generic &gt; Delimited Identifiers</i> of the connection to
+            <code>[</code> and <code>]</code>, otherwise the <i>Data</i> and <i>Row Count</i> tabs fail with
+            "unexpected token".
             <br/> <br/>DbVisualizer web site: <a href="https://www.dbvis.com/">https://www.dbvis.com/</a>
         </p>
 
