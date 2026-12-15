@@ -73,6 +73,7 @@ public final class SqlConstants {
     public static final String TABLE_PRIVILEGES      = "TABLE_PRIVILEGES";
     public static final String TABLE_SCHEM           = "TABLE_SCHEM";
     public static final String TABLE_SCHEMA          = "TABLE_SCHEMA";
+    public static final String TABLE_TYPE            = "TABLE_TYPE";
     public static final String TABLES                = "TABLES";
     public static final String TIMESTAMP             = "TIMESTAMP";
     public static final String TRUNCATE              = "TRUNCATE";

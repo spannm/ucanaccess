@@ -2,13 +2,15 @@ package net.ucanaccess.console;
 
 import static net.ucanaccess.type.SqlConstants.FROM;
 import static net.ucanaccess.type.SqlConstants.SELECT;
+import static net.ucanaccess.type.SqlConstants.TABLE_NAME;
+import static net.ucanaccess.type.SqlConstants.TABLE_TYPE;
 
 import io.github.spannm.jackcess.Database;
-import io.github.spannm.jackcess.Database.FileFormat;
 import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.exception.UcanaccessRuntimeException;
 import net.ucanaccess.jdbc.DefaultJackcessOpener;
-import net.ucanaccess.jdbc.UcanaccessConnection;
+import net.ucanaccess.jdbc.UcanaccessDriver;
+import net.ucanaccess.type.ObjectType;
 import net.ucanaccess.util.Sql;
 import net.ucanaccess.util.Try;
 
@@ -78,7 +80,7 @@ public class Main {
                 System.out.println(USAGE);
                 return;
             } else if ("--version".equals(file)) {
-                System.out.printf("UCanAccess %s%n", version());
+                System.out.printf("UCanAccess %s%n", getVersion());
                 return;
             } else if (file.startsWith("-")) {
                 System.err.printf("Unknown option: %s%n%s%n", file, USAGE);
@@ -135,6 +137,7 @@ public class Main {
             size = fl.length();
         }
         Connection conn = null;
+        long loadMillis = 0;
         try {
             String noMem = "";
             if (passwordEntry.isEmpty() && (props.containsKey(Property.jackcessOpener.name()) || hasPassword(fl))) {
@@ -147,23 +150,20 @@ public class Main {
 
             if (!props.containsKey(Property.jackcessOpener.name()) && size > MEMORY_LIMIT) {
                 noMem = ";" + Property.memory + "=false";
-                System.out.printf("Large database, opening it with %s=false%n", Property.memory);
             }
 
-            conn = DriverManager.getConnection("jdbc:ucanaccess://" + fl.getAbsolutePath() + passwordEntry + noMem, props);
-
-            SQLWarning sqlw = conn.getWarnings();
-            while (sqlw != null) {
-                System.out.println(sqlw.getMessage());
-                sqlw = sqlw.getNextWarning();
-            }
+            long start = System.nanoTime();
+            conn = DriverManager.getConnection(UcanaccessDriver.URL_PREFIX + fl.getAbsolutePath() + passwordEntry + noMem, props);
+            loadMillis = (System.nanoTime() - start) / 1_000_000;
         } catch (Exception ex) {
             System.err.printf("Error: %s%n", ex.getMessage());
             System.exit(1);
         }
         Main main = new Main(conn, input);
         if (commands == null) {
-            main.sayHello(fl);
+            main.sayHello(fl, loadMillis);
+        } else {
+            main.printWarnings(System.out);
         }
         main.start(commands);
     }
@@ -171,7 +171,7 @@ public class Main {
     /**
      * Returns the version of UCanAccess from the manifest, which is missing when running from the class files.
      */
-    private static String version() {
+    private static String getVersion() {
         return Optional.ofNullable(Main.class.getPackage().getImplementationVersion()).orElse("(development build)");
     }
 
@@ -273,25 +273,156 @@ public class Main {
     }
 
     /**
-     * Prints the version, the database the console is connected to and how to use it.
+     * Prints the welcome message and the first prompt.
      */
-    private void sayHello(File dbFile) {
-        System.out.printf("UCanAccess %s, connected to %s (%s)%n", version(), dbFile.getAbsolutePath(), fileFormat());
-        System.out.println("End statements with ';'. Type 'quit' to exit, 'tables;' to list the tables and queries, "
-            + "'export --help;' for CSV export.");
+    private void sayHello(File dbFile, long loadMillis) {
+        printWelcome(dbFile, loadMillis, System.out);
         prompt();
     }
 
     /**
-     * Returns the file format of the database, e.g. {@code Access 2007} for {@link FileFormat#V2007}.
+     * Prints the version, the database the console is connected to, what has been loaded from it, the warnings of the
+     * connection and how to use the console.
+     *
+     * @param dbFile      database file the console is connected to
+     * @param loadMillis  time it took to open the database, in milliseconds
+     * @param out         stream to print to
      */
-    private String fileFormat() {
-        if (!(conn instanceof UcanaccessConnection)) {
-            return "unknown format";
+    void printWelcome(File dbFile, long loadMillis, PrintStream out) {
+        StringJoiner details = new StringJoiner(", ", " (", ")")
+            .add(getFileFormat())
+            .add(formatSize(dbFile.length()));
+        if (Try.catching(conn::isReadOnly).orElse(false)) {
+            details.add("read-only");
         }
-        String format = Try.catching(() -> ((UcanaccessConnection) conn).getDbIO().getFileFormat().name())
-            .orElse("unknown format");
-        return format.matches("V\\d{4}") ? "Access " + format.substring(1) : format;
+        String password = getConnectionProperty(Property.password);
+        if (password != null && !password.isEmpty()) {
+            details.add("password protected");
+        }
+        if ("false".equalsIgnoreCase(getConnectionProperty(Property.memory))) {
+            details.add(String.format("%s=false", Property.memory));
+        }
+
+        out.printf("UCanAccess %s%n", getVersion());
+        out.printf("Connected to %s%s%n", dbFile.getAbsolutePath(), details);
+        String contents = Try.catching(this::describeContents).orIgnore();
+        if (contents != null) {
+            out.printf("%s, loaded in %s%n", contents, formatDuration(loadMillis));
+        }
+        printWarnings(out);
+        out.println();
+        out.println("End statements with ';'. Type 'quit' to exit, 'tables;' to list the tables and queries, "
+            + "'export --help;' for CSV export.");
+    }
+
+    /**
+     * Returns the value of the given driver property of the connection, whether set in the URL or the properties, or
+     * {@code null} if it is not set.
+     */
+    private String getConnectionProperty(Property property) {
+        try {
+            return conn.getClientInfo().getProperty(property.name());
+        } catch (SQLException | RuntimeException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Prints the warnings of the connection, e.g. about queries that could not be loaded.
+     *
+     * @param out  stream to print to
+     */
+    private void printWarnings(PrintStream out) {
+        SQLWarning sqlw = Try.catching(conn::getWarnings).orIgnore();
+        while (sqlw != null) {
+            out.printf("Warning: %s%n", sqlw.getMessage());
+            sqlw = sqlw.getNextWarning();
+        }
+    }
+
+    /**
+     * Returns the file format of the database as Access users know it, e.g. {@code Access 2007}.
+     */
+    private String getFileFormat() {
+        String format = Try.catching(() -> conn.getMetaData().getDatabaseProductVersion()).orIgnore();
+        return format == null || format.isBlank() ? "unknown format" : format;
+    }
+
+    /**
+     * Returns whether the given table type of the JDBC metadata denotes an Access query, which is reported as a view.
+     */
+    private static boolean isQuery(String tableType) {
+        return ObjectType.VIEW.name().equalsIgnoreCase(tableType);
+    }
+
+    /**
+     * Returns the number of tables, queries and procedures of the database, e.g. {@code 5 tables, 1 query, 0 procedures}.
+     */
+    private String describeContents() throws SQLException {
+        DatabaseMetaData metaData = conn.getMetaData();
+        int tables = 0;
+        int queries = 0;
+        try (ResultSet rs = metaData.getTables(null, null, "%", null)) {
+            while (rs.next()) {
+                if (isQuery(rs.getString(TABLE_TYPE))) {
+                    queries++;
+                } else {
+                    tables++;
+                }
+            }
+        }
+        int procedures = 0;
+        try (ResultSet rs = metaData.getProcedures(null, null, "%")) {
+            while (rs.next()) {
+                procedures++;
+            }
+        }
+        return String.join(", ", formatCount(tables, "table", "tables"), formatCount(queries, "query", "queries"),
+            formatCount(procedures, "procedure", "procedures"));
+    }
+
+    /**
+     * Returns the count followed by the singular or plural noun, e.g. {@code 1 table} or {@code 3 tables}.
+     *
+     * @param count     number of things
+     * @param singular  noun for exactly one thing
+     * @param plural    noun for any other number of things
+     * @return the count with its noun
+     */
+    static String formatCount(int count, String singular, String plural) {
+        return String.format("%d %s", count, count == 1 ? singular : plural);
+    }
+
+    /**
+     * Returns a file size in a readable unit, e.g. {@code 412 KB} or {@code 1.2 MB}.
+     *
+     * @param bytes  size in bytes
+     * @return the size with its unit
+     */
+    static String formatSize(long bytes) {
+        if (bytes < 1024) {
+            return String.format(Locale.ROOT, "%d bytes", bytes);
+        }
+        String[] units = {"KB", "MB", "GB", "TB"};
+        double value = bytes / 1024d;
+        int unit = 0;
+        while (value >= 1024 && unit < units.length - 1) {
+            value /= 1024;
+            unit++;
+        }
+        return String.format(Locale.ROOT, value < 10 ? "%.1f %s" : "%.0f %s", value, units[unit]);
+    }
+
+    /**
+     * Returns a duration in a readable unit, e.g. {@code 312 ms} or {@code 1.4 s}.
+     *
+     * @param millis  duration in milliseconds
+     * @return the duration with its unit
+     */
+    static String formatDuration(long millis) {
+        return millis < 1000
+            ? String.format(Locale.ROOT, "%d ms", millis)
+            : String.format(Locale.ROOT, "%.1f s", millis / 1000d);
     }
 
     /**
@@ -326,8 +457,8 @@ public class Main {
         List<List<String>> rows = new ArrayList<>();
         try (ResultSet rs = conn.getMetaData().getTables(null, null, "%", null)) {
             while (rs.next()) {
-                String type = rs.getString("TABLE_TYPE");
-                rows.add(List.of(rs.getString("TABLE_NAME"), "VIEW".equals(type) ? "query" : type.toLowerCase(Locale.ROOT)));
+                String type = rs.getString(TABLE_TYPE);
+                rows.add(List.of(rs.getString(TABLE_NAME), isQuery(type) ? "query" : String.valueOf(type).toLowerCase(Locale.ROOT)));
             }
         }
         new TableFormat(List.of("Name", "Type"), rows, TableFormat.Border.forConsole()).output(printStream);
