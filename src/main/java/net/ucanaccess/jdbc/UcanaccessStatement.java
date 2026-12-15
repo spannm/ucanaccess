@@ -304,7 +304,7 @@ public class UcanaccessStatement implements Statement {
 
     @Override
     public boolean isWrapperFor(Class<?> iface) throws UcanaccessSQLException {
-        return tryCatch(() -> wrapped.isWrapperFor(iface));
+        return (iface != null && iface.isInstance(this)) || tryCatch(() -> wrapped.isWrapperFor(iface));
     }
 
     @Override
@@ -349,6 +349,9 @@ public class UcanaccessStatement implements Statement {
 
     @Override
     public <T> T unwrap(Class<T> iface) throws UcanaccessSQLException {
+        if (iface != null && iface.isInstance(this)) {
+            return iface.cast(this);
+        }
         return tryCatch(() -> wrapped.unwrap(iface));
     }
 

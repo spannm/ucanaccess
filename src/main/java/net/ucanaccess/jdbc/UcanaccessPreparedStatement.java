@@ -699,8 +699,23 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
     }
 
     @Override
+    public boolean isWrapperFor(Class<?> iface) throws UcanaccessSQLException {
+        return (iface != null && iface.isInstance(this)) || tryCatch(() -> getWrappedStatement().isWrapperFor(iface));
+    }
+
+    @Override
     public <T> T unwrap(Class<T> iface) throws UcanaccessSQLException {
-        return tryCatch(() -> wrappedPs.unwrap(iface));
+        if (iface != null && iface.isInstance(this)) {
+            return iface.cast(this);
+        }
+        return tryCatch(() -> getWrappedStatement().unwrap(iface));
+    }
+
+    /**
+     * Returns the wrapped HSQLDB statement, the prepared one if there is one.
+     */
+    private Statement getWrappedStatement() {
+        return wrappedPs != null ? wrappedPs : super.wrapped;
     }
 
     @Override

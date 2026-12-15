@@ -140,7 +140,7 @@ public class UcanaccessResultSetMetaData implements ResultSetMetaData {
 
     @Override
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
-        return wrapped.isWrapperFor(iface);
+        return (iface != null && iface.isInstance(this)) || wrapped.isWrapperFor(iface);
     }
 
     @Override
@@ -150,6 +150,9 @@ public class UcanaccessResultSetMetaData implements ResultSetMetaData {
 
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
+        if (iface != null && iface.isInstance(this)) {
+            return iface.cast(this);
+        }
         return wrapped.unwrap(iface);
     }
 

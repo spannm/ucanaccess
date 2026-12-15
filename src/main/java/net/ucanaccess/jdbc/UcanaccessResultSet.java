@@ -1021,7 +1021,7 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
         try {
-            return wrapped.isWrapperFor(iface);
+            return (iface != null && iface.isInstance(this)) || wrapped.isWrapperFor(iface);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -1137,6 +1137,9 @@ public class UcanaccessResultSet implements ResultSet {
 
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
+        if (iface != null && iface.isInstance(this)) {
+            return iface.cast(this);
+        }
         try {
             return wrapped.unwrap(iface);
         } catch (SQLException ex) {

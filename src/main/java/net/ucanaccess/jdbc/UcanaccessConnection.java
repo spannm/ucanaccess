@@ -491,7 +491,7 @@ public class UcanaccessConnection implements Connection {
     @Override
     public boolean isWrapperFor(Class<?> arg0) throws SQLException {
         try {
-            return hsqlDBConnection.isWrapperFor(arg0);
+            return (arg0 != null && arg0.isInstance(this)) || hsqlDBConnection.isWrapperFor(arg0);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -787,6 +787,9 @@ public class UcanaccessConnection implements Connection {
 
     @Override
     public <T> T unwrap(Class<T> arg0) throws SQLException {
+        if (arg0 != null && arg0.isInstance(this)) {
+            return arg0.cast(this);
+        }
         try {
             return hsqlDBConnection.unwrap(arg0);
         } catch (SQLException ex) {

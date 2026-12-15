@@ -252,7 +252,7 @@ public class UcanaccessDataSource implements Serializable, Referenceable, DataSo
 
     @Override
     public boolean isWrapperFor(Class<?> iface) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return iface != null && iface.isInstance(this);
     }
 
     /**
@@ -506,8 +506,11 @@ public class UcanaccessDataSource implements Serializable, Referenceable, DataSo
     }
 
     @Override
-    public <T> T unwrap(Class<T> iface) {
-        throw new UnsupportedOperationException("Not supported yet");
+    public <T> T unwrap(Class<T> iface) throws SQLException {
+        if (iface != null && iface.isInstance(this)) {
+            return iface.cast(this);
+        }
+        throw new SQLException(String.format("%s does not wrap %s", getClass().getName(), iface));
     }
 
 }
