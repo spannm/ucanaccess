@@ -7,8 +7,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class MainTest extends AbstractBaseTest {
@@ -24,6 +28,22 @@ class MainTest extends AbstractBaseTest {
     })
     void isQuit_userInput_detectsQuitAndExit(String userInput, boolean expected) {
         assertThat(Main.isQuit(userInput)).isEqualTo(expected);
+    }
+
+    @Test
+    void printVersion_runtime_printsJavaOsHeapAndCpus() {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (PrintStream ps = new PrintStream(out, true, StandardCharsets.UTF_8)) {
+            Main.printVersion(ps);
+        }
+
+        List<String> lines = out.toString(StandardCharsets.UTF_8).lines().collect(Collectors.toList());
+        assertThat(lines).hasSize(3);
+        assertThat(lines.get(0)).startsWith("UCanAccess ");
+        assertThat(lines.get(1)).startsWith("Java " + System.getProperty("java.version") + " (")
+            .contains(System.getProperty("os.name"));
+        assertThat(lines.get(2)).startsWith("Max heap ")
+            .endsWith(Main.formatCount(Runtime.getRuntime().availableProcessors(), "CPU", "CPUs"));
     }
 
     @Test

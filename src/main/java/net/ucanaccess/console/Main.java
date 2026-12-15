@@ -37,7 +37,7 @@ public class Main {
         "  <password>    password of the database, asked for if needed",
         "  <statement>   SQL statement to execute instead of starting the console",
         "  --help        print this help",
-        "  --version     print the version");
+        "  --version     print the version, Java runtime and system details");
 
     private static final long    MEMORY_LIMIT  = 30_000_000;
 
@@ -80,7 +80,7 @@ public class Main {
                 System.out.println(USAGE);
                 return;
             } else if ("--version".equals(file)) {
-                System.out.printf("UCanAccess %s%n", getVersion());
+                printVersion(System.out);
                 return;
             } else if (file.startsWith("-")) {
                 System.err.printf("Unknown option: %s%n%s%n", file, USAGE);
@@ -166,6 +166,22 @@ public class Main {
             main.printWarnings(System.out);
         }
         main.start(commands);
+    }
+
+    /**
+     * Prints the version of UCanAccess together with the Java runtime, the operating system, the maximum heap and the
+     * number of processors, which helps with bug reports.
+     *
+     * @param out  stream to print to
+     */
+    static void printVersion(PrintStream out) {
+        Runtime runtime = Runtime.getRuntime();
+        long maxHeap = runtime.maxMemory();
+        out.printf("UCanAccess %s%n", getVersion());
+        out.printf("Java %s (%s), %s %s %s%n", System.getProperty("java.version"), System.getProperty("java.vendor"),
+            System.getProperty("os.name"), System.getProperty("os.version"), System.getProperty("os.arch"));
+        out.printf("Max heap %s, %s%n", maxHeap == Long.MAX_VALUE ? "unlimited" : formatSize(maxHeap),
+            formatCount(runtime.availableProcessors(), "CPU", "CPUs"));
     }
 
     /**
