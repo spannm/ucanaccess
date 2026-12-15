@@ -17,7 +17,6 @@ import java.util.jar.Attributes;
 import java.util.jar.Manifest;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -124,18 +123,16 @@ public final class VersionInfo {
     }
 
     /**
-     * Reads the version information from a MANIFEST.MF file in the file system.
+     * Reads the version information from {@code META-INF/MANIFEST.MF} in the current directory.
      *
      * @return The version string, or null if not found.
      */
     String readFromManifest() {
-        String filename = "MANIFEST.MF";
-        Path currDir = Paths.get("").toAbsolutePath();
-        LOGGER.log(Level.DEBUG, "Searching manifest under current directory ''{0}''", currDir);
-        try (Stream<Path> walk = Files.walk(currDir)) {
-            Path manifest = walk.filter(p -> p.getFileName().toString().equals(filename)).findFirst().orElse(null);
-            if (manifest == null) {
-                LOGGER.log(Level.DEBUG, "Could not find ''{0}'' in path ''{1}''", filename, currDir);
+        Path manifest = Paths.get("META-INF", "MANIFEST.MF").toAbsolutePath();
+        LOGGER.log(Level.DEBUG, "Looking for manifest ''{0}''", manifest);
+        try {
+            if (!Files.isRegularFile(manifest)) {
+                LOGGER.log(Level.DEBUG, "Could not find ''{0}''", manifest);
             } else {
                 try (InputStream is = Files.newInputStream(manifest)) {
                     String ver = new Manifest(is).getMainAttributes().getValue(Attributes.Name.IMPLEMENTATION_VERSION);
@@ -150,18 +147,18 @@ public final class VersionInfo {
     }
 
     /**
-     * Reads the version information from a pom.xml file in the file system.
+     * Reads the version information from {@code pom.xml} in the current directory, which is the project directory when
+     * running from the class files in an IDE or a Maven build. Subdirectories are not searched, they may hold other
+     * poms.
      *
      * @return The version string, or null if not found.
      */
     String readFromMavenPom() {
-        String filename = "pom.xml";
-        Path currDir = Paths.get("").toAbsolutePath();
-        LOGGER.log(Level.DEBUG, "Searching maven pom under current directory ''{0}''", currDir);
-        try (Stream<Path> walk = Files.walk(currDir)) {
-            Path pom = walk.filter(p -> p.getFileName().toString().equals(filename)).findFirst().orElse(null);
-            if (pom == null) {
-                LOGGER.log(Level.WARNING, "Failed to find ''{0}'' in path ''{1}''", filename, currDir);
+        Path pom = Paths.get("pom.xml").toAbsolutePath();
+        LOGGER.log(Level.DEBUG, "Looking for maven pom ''{0}''", pom);
+        try {
+            if (!Files.isRegularFile(pom)) {
+                LOGGER.log(Level.WARNING, "Failed to find ''{0}''", pom);
             } else {
                 DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
                 dbf.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
