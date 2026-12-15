@@ -526,7 +526,8 @@
                                     <artifact>*:*</artifact>
                                     <excludes>
                                         <!-- special handling for the META-INF directory -->
-                                        <exclude>META-INF/maven/**</exclude>
+                                        <!-- keep pom.properties, it tells the versions of the bundled libraries -->
+                                        <exclude>META-INF/maven/**/pom.xml</exclude>
                                         <exclude>META-INF/*.SF</exclude>
                                         <exclude>META-INF/*.DSA</exclude>
                                         <exclude>META-INF/*.RSA</exclude>

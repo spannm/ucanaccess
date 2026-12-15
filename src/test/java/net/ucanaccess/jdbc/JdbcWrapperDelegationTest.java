@@ -84,7 +84,8 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
             // not supported
             "getCatalogs", "getRowIdLifetime", "getSchemas",
             // describe UCanAccess and the Access database rather than HSQLDB
-            "getConnection", "getDatabaseProductName", "getDatabaseProductVersion", "getDriverMajorVersion",
+            "getConnection", "getDatabaseMajorVersion", "getDatabaseMinorVersion", "getDatabaseProductName",
+            "getDatabaseProductVersion", "getDriverMajorVersion",
             "getDriverMinorVersion", "getDriverName", "getDriverVersion", "getIdentifierQuoteString", "getSchemaTerm",
             "getURL", "generatedKeyAlwaysReturned", "getJDBCMajorVersion", "getJDBCMinorVersion",
             // Access keeps identifiers as written and compares them case-insensitively

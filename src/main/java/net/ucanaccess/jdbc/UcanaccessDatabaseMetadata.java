@@ -10,13 +10,17 @@ import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.util.VersionInfo;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.sql.*;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Properties;
 import java.util.Set;
+import java.util.StringJoiner;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -408,29 +412,62 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Returns the internal version number of the Access release the database was written with, e.g. {@code 12} for
+     * Access 2007, matching {@link #getDatabaseProductVersion()}.
+     */
     @Override
-    public int getDatabaseMajorVersion() throws SQLException {
+    public int getDatabaseMajorVersion() {
         try {
-            return wrapped.getDatabaseMajorVersion();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
+            return getMajorVersion(connection.getDbIO().getFileFormat());
+        } catch (IOException ex) {
+            return 0;
         }
     }
 
+    /**
+     * Returns {@code 0}, Access versions have no minor version.
+     */
     @Override
-    public int getDatabaseMinorVersion() throws SQLException {
-        try {
-            return wrapped.getDatabaseMinorVersion();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
+    public int getDatabaseMinorVersion() {
+        return 0;
+    }
+
+    /**
+     * Returns the internal version number of the Access release that writes the given file format, e.g. {@code 12}
+     * for {@code V2007}, {@code 4} for Jet 4 and {@code 0} for MSISAM.
+     *
+     * @param fileFormat  the file format of the database
+     * @return the major version number
+     */
+    static int getMajorVersion(FileFormat fileFormat) {
+        switch (fileFormat) {
+            case V1997:
+                return 8;
+            case GENERIC_JET4:
+                return 4;
+            case V2000:
+                return 9;
+            case V2003:
+                return 11;
+            case V2007:
+                return 12;
+            case V2010:
+                return 14;
+            case V2016:
+            case V2019:
+                return 16;
+            default:
+                return 0;
         }
     }
 
+    /**
+     * Returns {@code Microsoft Access}, the database UCanAccess gives access to.
+     */
     @Override
     public String getDatabaseProductName() {
-
-        return "UCanAccess driver for Microsoft Access databases using HSQLDB";
-
+        return "Microsoft Access";
     }
 
     @Override
@@ -483,9 +520,36 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         return "UCanAccess";
     }
 
+    /**
+     * Returns the version of UCanAccess followed by the versions of Jackcess and HSQLDB, e.g.
+     * {@code 5.5.0 (Jackcess 5.3.0, HSQLDB 2.7.4)}.
+     */
     @Override
     public String getDriverVersion() {
-        return Objects.requireNonNullElse(VersionInfo.find(UcanaccessDriver.class).getVersion(), "");
+        StringJoiner components = new StringJoiner(", ", " (", ")").setEmptyValue("");
+        readJackcessVersion().ifPresent(v -> components.add(String.format("Jackcess %s", v)));
+        try {
+            components.add(String.format("HSQLDB %s", wrapped.getDriverVersion()));
+        } catch (SQLException ex) {
+            // leave HSQLDB out
+        }
+        return Objects.requireNonNullElse(VersionInfo.find(UcanaccessDriver.class).getVersion(), "") + components;
+    }
+
+    /**
+     * Reads the version of Jackcess from the {@code pom.properties} Maven puts into the Jackcess jar, which the uber jar
+     * keeps as well.
+     */
+    static Optional<String> readJackcessVersion() {
+        Properties pom = new Properties();
+        try (InputStream in = FileFormat.class.getResourceAsStream("/META-INF/maven/io.github.spannm/jackcess/pom.properties")) {
+            if (in != null) {
+                pom.load(in);
+            }
+        } catch (IOException ex) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(pom.getProperty("version"));
     }
 
     @Override

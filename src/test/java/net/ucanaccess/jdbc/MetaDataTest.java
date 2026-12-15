@@ -9,6 +9,8 @@ import net.ucanaccess.test.AccessVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
 import net.ucanaccess.util.VersionInfo;
+import org.hsqldb.persist.HsqlDatabaseProperties;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -61,7 +63,9 @@ class MetaDataTest extends UcanaccessBaseTest {
         VersionInfo versionInfo = VersionInfo.find(UcanaccessDriver.class);
 
         assertThat(dmd.getDriverName()).isEqualTo("UCanAccess");
-        assertThat(dmd.getDriverVersion()).isEqualTo(versionInfo.getVersion());
+        assertThat(dmd.getDriverVersion())
+            .isEqualTo(String.format("%s (Jackcess %s, HSQLDB %s)", versionInfo.getVersion(),
+                UcanaccessDatabaseMetadata.readJackcessVersion().orElseThrow(), HsqlDatabaseProperties.THIS_VERSION));
         assertThat(dmd.getDriverMajorVersion()).isEqualTo(versionInfo.getMajorVersion()).isPositive();
         assertThat(dmd.getDriverMinorVersion()).isEqualTo(versionInfo.getMinorVersion());
         assertThat(dmd.getJDBCMajorVersion()).isEqualTo(4);
@@ -72,8 +76,35 @@ class MetaDataTest extends UcanaccessBaseTest {
     @AccessVersionSource
     void getDatabaseProductVersion_accessVersion_namesAccessRelease(AccessVersion accessVersion) throws SQLException {
         init(accessVersion);
-        assertThat(ucanaccess.getMetaData().getDatabaseProductVersion())
-            .isEqualTo("Access " + accessVersion.name().substring(1));
+        DatabaseMetaData dmd = ucanaccess.getMetaData();
+
+        assertThat(dmd.getDatabaseProductName()).isEqualTo("Microsoft Access");
+        assertThat(dmd.getDatabaseProductVersion()).isEqualTo("Access " + accessVersion.name().substring(1));
+        assertThat(dmd.getDatabaseMajorVersion())
+            .isEqualTo(UcanaccessDatabaseMetadata.getMajorVersion(accessVersion.getFileFormat()));
+        assertThat(dmd.getDatabaseMinorVersion()).isZero();
+    }
+
+    @ParameterizedTest(name = "[{index}] {0} -> {1}")
+    @CsvSource({
+        "V1997,        8",
+        "GENERIC_JET4, 4",
+        "V2000,        9",
+        "V2003,        11",
+        "V2007,        12",
+        "V2010,        14",
+        "V2016,        16",
+        "V2019,        16",
+        "MSISAM,       0"
+    })
+    void getMajorVersion_fileFormat_returnsAccessVersionNumber(FileFormat fileFormat, int expected) {
+        assertThat(UcanaccessDatabaseMetadata.getMajorVersion(fileFormat)).isEqualTo(expected);
+    }
+
+    @Test
+    void readJackcessVersion_classpath_matchesJackcessManifest() {
+        assertThat(UcanaccessDatabaseMetadata.readJackcessVersion())
+            .contains(FileFormat.class.getPackage().getImplementationVersion());
     }
 
     @ParameterizedTest(name = "[{index}] {0} -> {1}")
