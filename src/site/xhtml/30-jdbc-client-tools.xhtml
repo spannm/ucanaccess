@@ -27,17 +27,38 @@ java -jar ucanaccess-&lt;version&gt;-uber.jar /path/to/your/database.accdb</pre>
             offers both on its own.
         </p>
         <p>
-            Once connected, the console prints the version, the database and its format, followed by a prompt. You can
-            enter SQL queries or commands at this prompt. All queries and commands end with a semicolon (";"),
+            Once connected, the console prints the version and the database with its format and size. Read-only and
+            password protected databases are marked as such, and so is <code>memory=false</code>, which the console
+            uses for files larger than 30 MB. The next line tells how many tables, queries and procedures were loaded
+            and how long that took, followed by any warnings, e.g. about queries that could not be converted (since 5.5.0):
+        </p>
+        <pre>
+UCanAccess 5.5.0
+Connected to /data/orders.accdb (Access 2007, 624 KB)
+5 tables, 5 queries, 9 procedures, loaded in 718 ms
+
+End statements with ';'. Type 'quit' to exit, 'tables;' to list the tables and queries, 'export --help;' for CSV export.
+
+UCanAccess&gt;</pre>
+        <p>
+            You can enter SQL queries or commands at this prompt. All queries and commands end with a semicolon (";"),
             <code>quit</code> or <code>exit</code> leaves the console. Errors are printed to standard error.
         </p>
         <p>
             A statement given after the database is executed once, and the console prints just its result. If the
             database has a password, the second argument is the password instead, otherwise the console asks for it.
-            <code>--help</code> lists the arguments, <code>--version</code> prints the version:
+            <code>--help</code> lists the arguments:
         </p>
         <pre>
 java -jar ucanaccess-&lt;version&gt;-uber.jar /path/to/your/database.accdb "SELECT * FROM License"</pre>
+        <p>
+            <code>--version</code> prints the version together with the Java runtime, the operating system, the maximum
+            heap and the number of CPUs (since 5.5.0). Please include this output when you report a problem:
+        </p>
+        <pre>
+UCanAccess 5.5.0
+Java 21.0.5 (Eclipse Adoptium), Linux 6.8.0 amd64
+Max heap 4.0 GB, 8 CPUs</pre>
         <p>An SQL query looks like this:
             <code>UCanAccess&gt; SELECT * FROM License;</code>
         </p>
