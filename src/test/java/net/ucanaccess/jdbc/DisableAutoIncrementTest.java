@@ -1,5 +1,6 @@
 package net.ucanaccess.jdbc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import net.ucanaccess.exception.UcanaccessSQLException;
@@ -10,6 +11,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 
 import java.sql.SQLException;
 
+@SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class DisableAutoIncrementTest extends UcanaccessBaseTest {
 
     @Override
@@ -47,6 +49,29 @@ class DisableAutoIncrementTest extends UcanaccessBaseTest {
                 "ENABLE AUTOINCREMENT ON CT",
                 "INSERT INTO CT (descr) VALUES ('CIAO')",
                 "DISABLE AUTOINCREMENT ON[C T]");
+        }
+    }
+
+    /**
+     * The update count stayed 0 after ENABLE/DISABLE AUTOINCREMENT, so the usual result loop never ended.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void getUpdateCount_afterDisable_followsResultSequence(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        try (UcanaccessStatement st = ucanaccess.createStatement()) {
+            assertThat(st.execute("SELECT * FROM CT")).isTrue();
+
+            assertThat(st.execute("DISABLE AUTOINCREMENT ON CT")).isFalse();
+            assertThat(st.getResultSet()).isNull();
+            assertThat(st.getUpdateCount()).isZero();
+            assertThat(st.getMoreResults()).isFalse();
+            assertThat(st.getUpdateCount()).isEqualTo(-1);
+
+            st.execute("ENABLE AUTOINCREMENT ON CT");
+            assertThat(st.execute("SELECT * FROM CT")).isTrue();
+            assertThat(st.getUpdateCount()).isEqualTo(-1);
+            assertThat(st.getResultSet()).isNotNull();
         }
     }
 

@@ -24,7 +24,7 @@ public class UcanaccessStatement implements Statement {
     protected Statement                wrapped;
     private Object                     generatedKey;
     private Map<String, String>        aliases;
-    private boolean                    enableDisable;
+    private boolean                    autoIncrementSwitched;
 
     protected Map<String, String> getAliases() {
         return aliases;
@@ -234,11 +234,13 @@ public class UcanaccessStatement implements Statement {
 
     @Override
     public boolean getMoreResults() throws UcanaccessSQLException {
+        autoIncrementSwitched = false;
         return tryCatch(() -> wrapped.getMoreResults());
     }
 
     @Override
     public boolean getMoreResults(int current) throws UcanaccessSQLException {
+        autoIncrementSwitched = false;
         return tryCatch(() -> wrapped.getMoreResults(current));
     }
 
@@ -249,6 +251,10 @@ public class UcanaccessStatement implements Statement {
 
     @Override
     public ResultSet getResultSet() throws UcanaccessSQLException {
+        // ENABLE/DISABLE AUTOINCREMENT does not run on the wrapped statement, which may still hold an older result
+        if (autoIncrementSwitched) {
+            return null;
+        }
         return tryCatch(() -> {
             ResultSet rs = wrapped.getResultSet();
             return wrapped == null || rs == null ? null : new UcanaccessResultSet(rs, this);
@@ -272,10 +278,8 @@ public class UcanaccessStatement implements Statement {
 
     @Override
     public int getUpdateCount() throws UcanaccessSQLException {
-        return tryCatch(() -> {
-            int i = wrapped.getUpdateCount();
-            return i == -1 && enableDisable ? 0 : i;
-        });
+        // ENABLE/DISABLE AUTOINCREMENT counts as DDL without rows, the flag is cleared by the next execution or getMoreResults
+        return autoIncrementSwitched ? 0 : tryCatch(wrapped::getUpdateCount);
     }
 
     @Override
@@ -406,12 +410,13 @@ public class UcanaccessStatement implements Statement {
         generatedKey = key;
     }
 
-    boolean isEnableDisable() {
-        return enableDisable;
-    }
-
-    void setEnableDisable(boolean enableDisable) {
-        this.enableDisable = enableDisable;
+    /**
+     * Records whether the current execution was {@code ENABLE/DISABLE AUTOINCREMENT}, which bypasses the wrapped statement.
+     *
+     * @param autoIncrementSwitched {@code true} while the result of such a statement is current
+     */
+    void setAutoIncrementSwitched(boolean autoIncrementSwitched) {
+        this.autoIncrementSwitched = autoIncrementSwitched;
     }
 
     protected static final <T extends Throwable> void tryCatch(IThrowingRunnable<T> catchable) throws UcanaccessSQLException {

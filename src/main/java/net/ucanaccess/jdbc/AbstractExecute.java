@@ -54,7 +54,16 @@ public abstract class AbstractExecute {
         this.statement = statement;
     }
 
-    private Object enableDisable(DDLType ddlType) throws SQLException, IOException {
+    /**
+     * Runs {@code ENABLE AUTOINCREMENT} or {@code DISABLE AUTOINCREMENT}, which switches the AutoNumber generation of a
+     * table in Jackcess on or off.
+     *
+     * @param  ddlType      the parsed statement, {@code ENABLE_AUTOINCREMENT} or {@code DISABLE_AUTOINCREMENT}
+     * @return              the result of a DDL statement for the calling execute method
+     * @throws SQLException if the table does not exist or its metadata cannot be read
+     * @throws IOException  if Jackcess cannot open the table
+     */
+    private Object switchAutoIncrement(DDLType ddlType) throws SQLException, IOException {
         String tableName = Objects.requireNonNull(ddlType.getDBObjectName(sql));
         if (tableName.startsWith("[") && tableName.endsWith("]")) {
             tableName = tableName.substring(1, tableName.length() - 1);
@@ -147,10 +156,10 @@ public abstract class AbstractExecute {
                     ddlType.getSecondDBObjectName(sql), ddlType.getColumnDefinition(sql))).getSql()
                 : SQLConverter.convertSQL(sql).getSql();
 
-            boolean enDis = ddlType.in(DDLType.ENABLE_AUTOINCREMENT, DDLType.DISABLE_AUTOINCREMENT);
-            statement.setEnableDisable(enDis);
-            if (enDis) {
-                return enableDisable(ddlType);
+            boolean autoIncrementSwitch = ddlType.in(DDLType.ENABLE_AUTOINCREMENT, DDLType.DISABLE_AUTOINCREMENT);
+            statement.setAutoIncrementSwitched(autoIncrementSwitch);
+            if (autoIncrementSwitch) {
+                return switchAutoIncrement(ddlType);
             }
 
             String ddlExpr;
@@ -202,6 +211,7 @@ public abstract class AbstractExecute {
     public Object executeBase() throws SQLException {
         UcanaccessConnection conn = statement.getConnection();
         UcanaccessConnection.setCtxConnection(conn);
+        statement.setAutoIncrementSwitched(false);
 
         if (commandType.equals(CommandType.BATCH)) {
             UcanaccessConnection.setCtxExecId(UcanaccessConnection.BATCH_ID);
