@@ -146,7 +146,8 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    public void clearWarnings() {
+    public void clearWarnings() throws UcanaccessSQLException {
+        checkClosed();
         warnings = null;
     }
 
@@ -176,6 +177,8 @@ public class UcanaccessConnection implements Connection {
 
     @Override
     public void commit() throws SQLException {
+        // pending commands of a closed connection must not reach the Access file
+        checkClosed();
         synchronized (UcanaccessConnection.class) {
 
             try {
@@ -232,7 +235,24 @@ public class UcanaccessConnection implements Connection {
         }
     }
 
+    /**
+     * Throws if this connection has been closed, JDBC requires that for nearly every method of a closed connection.
+     *
+     * @throws UcanaccessSQLException if the connection is closed
+     */
+    private void checkClosed() throws UcanaccessSQLException {
+        if (closed.get()) {
+            throw new UcanaccessSQLException("Connection is closed", "08003");
+        }
+    }
+
+    /**
+     * Checks that the connection is open and reloads the database if the Access file has changed.
+     *
+     * @throws UcanaccessSQLException if the connection is closed or the reload fails
+     */
     private void checkConnection() throws UcanaccessSQLException {
+        checkClosed();
         if (autoCommit || isCheckModified()) {
             checkLastModified();
         }
@@ -369,12 +389,14 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    public boolean getAutoCommit() {
+    public boolean getAutoCommit() throws UcanaccessSQLException {
+        checkClosed();
         return autoCommit;
     }
 
     @Override
     public String getCatalog() throws SQLException {
+        checkClosed();
         // the metadata reports no catalog unless showSchema is set, tools would otherwise offer PUBLIC
         if (!isShowSchema()) {
             return null;
@@ -387,12 +409,14 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    public Properties getClientInfo() {
+    public Properties getClientInfo() throws UcanaccessSQLException {
+        checkClosed();
         return clientInfo;
     }
 
     @Override
-    public String getClientInfo(String name) {
+    public String getClientInfo(String name) throws UcanaccessSQLException {
+        checkClosed();
         return clientInfo.getProperty(name);
     }
 
@@ -445,7 +469,8 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    public SQLWarning getWarnings() {
+    public SQLWarning getWarnings() throws UcanaccessSQLException {
+        checkClosed();
         return warnings;
     }
 
@@ -466,21 +491,22 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    public boolean isClosed() throws SQLException {
-        try {
-            return hsqlDBConnection.isClosed();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public boolean isClosed() {
+        // the HSQLDB connection is also closed when another connection reloads the database, which does not close this one
+        return closed.get();
     }
 
     @Override
     public boolean isReadOnly() throws SQLException {
+        checkClosed();
         return ref.isReadOnly();
     }
 
     @Override
     public boolean isValid(int timeout) throws SQLException {
+        if (closed.get() && timeout >= 0) {
+            return false;
+        }
         try {
             return hsqlDBConnection.isValid(timeout);
         } catch (SQLException ex) {
@@ -498,7 +524,8 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    public String nativeSQL(String sql) {
+    public String nativeSQL(String sql) throws UcanaccessSQLException {
+        checkClosed();
         return SQLConverter.convertSQL(sql).getSql();
     }
 
@@ -660,6 +687,7 @@ public class UcanaccessConnection implements Connection {
 
     @Override
     public void rollback() throws SQLException {
+        checkClosed();
         try {
 
             hsqlDBConnection.rollback();
@@ -689,6 +717,7 @@ public class UcanaccessConnection implements Connection {
 
     @Override
     public void setAutoCommit(boolean autoCommit) throws SQLException {
+        checkClosed();
         if (!autoCommit) {
             checkLastModified();
         } else {
@@ -705,7 +734,8 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    public void setCatalog(String catalog) {
+    public void setCatalog(String catalog) throws UcanaccessSQLException {
+        checkClosed();
         // catalogs are not supported, the JDBC spec asks to silently ignore the call
     }
 
@@ -835,12 +865,14 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    public void setSchema(String schema) {
+    public void setSchema(String schema) throws UcanaccessSQLException {
+        checkClosed();
         // schemas are not supported, the call is ignored
     }
 
     @Override
-    public String getSchema() {
+    public String getSchema() throws UcanaccessSQLException {
+        checkClosed();
         return "";
     }
 
@@ -867,12 +899,14 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    public void setNetworkTimeout(Executor executor, int milliseconds) {
+    public void setNetworkTimeout(Executor executor, int milliseconds) throws UcanaccessSQLException {
+        checkClosed();
         // local database file, network timeouts do not apply
     }
 
     @Override
-    public int getNetworkTimeout() {
+    public int getNetworkTimeout() throws UcanaccessSQLException {
+        checkClosed();
         return 0;
     }
 
