@@ -190,6 +190,21 @@ class CreateTableTest extends UcanaccessBaseTest {
         checkQuery("SELECT counter, [simple] FROM counter", singleRec(1, "x"));
     }
 
+    /**
+     * Old versions put an X in front of column names that are reserved words, so xmemo still means the column memo.
+     * Names in brackets that only start with such a word used to lose their X as well.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource(include = "V2010")
+    void testNamesStartingWithXAndReservedWord(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        executeStatements(
+            "CREATE TABLE t_xmemo ([memo] TEXT(10), [xmemo-1] TEXT(10), [xmemo abc] TEXT(10), [memo abc] TEXT(10), [text] TEXT(10))",
+            "INSERT INTO t_xmemo VALUES ('a', 'b', 'c', 'd', 'e')");
+        checkQuery("SELECT [xmemo-1], [xmemo abc], [memo abc], xmemo, [memo], [text], [xtext] FROM t_xmemo",
+            singleRec("b", "c", "d", "a", "a", "e", "e"));
+    }
+
     @ParameterizedTest(name = "[{index}] {0}")
     @AccessVersionSource(include = "V2010")
     void testCreateWithFK(AccessVersion accessVersion) throws SQLException, IOException {

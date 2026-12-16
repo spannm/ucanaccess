@@ -154,7 +154,6 @@ public final class SQLConverter {
     private static final List<String>        WHITE_SPACED_TABLE_NAMES       = new CopyOnWriteArrayList<>();
     private static final Set<String>         ESCAPED_IDENTIFIERS            = ConcurrentHashMap.newKeySet();
     private static final Set<String>         ALREADY_ESCAPED_IDENTIFIERS    = ConcurrentHashMap.newKeySet();
-    private static final Map<String, String> IDENTIFIERS_CONTAINING_KEYWORD = new ConcurrentHashMap<>();
     private static final Set<String>         APOSTROPHISED_NAMES            = ConcurrentHashMap.newKeySet();
     private static final Set<String>         WORKAROUND_FUNCTIONS           = ConcurrentHashMap.newKeySet();
 
@@ -1236,13 +1235,6 @@ public final class SQLConverter {
                 return convertResidualSql(sql);
             }
             String content = sql.substring(init + 1, end);
-            if (content.contains(" ")) {
-                String tryContent = " " + content + " ";
-                String tryConversion = convertXescaped(tryContent);
-                if (!tryConversion.equalsIgnoreCase(tryContent)) {
-                    IDENTIFIERS_CONTAINING_KEYWORD.put(tryConversion.trim(), content.toUpperCase(Locale.ROOT));
-                }
-            }
             boolean isKeyword = isListedAsKeyword(content);
 
             content = basicEscapingIdentifier(content).toUpperCase(Locale.ROOT);
@@ -1312,7 +1304,33 @@ public final class SQLConverter {
         return word.matches("\\d+[Ee]\\d+") || (word.matches("\\d+[Ee]") && ("-".equals(next) || "+".equals(next)));
     }
 
+    /**
+     * Removes the X that old versions put in front of names that are reserved words, so {@code xmemo} refers to the
+     * column {@code memo}. Names in double quotes are left alone, as {@code [xmemo-1]} is a name of its own.
+     */
     private static String convertXescaped(String sqlc) {
+        if (ESCAPED_IDENTIFIERS.isEmpty() || sqlc.toUpperCase(Locale.ROOT).indexOf('X') < 0) {
+            return sqlc;
+        }
+        StringBuilder sb = new StringBuilder(sqlc.length());
+        boolean[] quoted = quotedPositions(sqlc);
+        int pos = 0;
+        while (pos < sqlc.length()) {
+            int end = pos;
+            while (end < sqlc.length() && quoted[end] == quoted[pos]) {
+                end++;
+            }
+            String part = sqlc.substring(pos, end);
+            sb.append(quoted[pos] ? part : removeEscapingX(part));
+            pos = end;
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Removes the X in front of reserved words in an SQL part without quotes.
+     */
+    private static String removeEscapingX(String sqlc) {
         String upper = sqlc.toUpperCase(Locale.ROOT);
         for (String xidt : ESCAPED_IDENTIFIERS) {
             if (mayContain(upper, 'X' + xidt)) {
@@ -1326,13 +1344,6 @@ public final class SQLConverter {
     private static String convertPartIdentifiers(String sql) {
         String sqlc = convertIdentifiers(sql);
         sqlc = convertXescaped(sqlc);
-        String upper = sqlc.toUpperCase(Locale.ROOT);
-        for (Map.Entry<String, String> entry : IDENTIFIERS_CONTAINING_KEYWORD.entrySet()) {
-            if (mayContain(upper, '"' + entry.getKey() + '"')) {
-                sqlc = sqlc.replaceAll("(?i)" + '"' + entry.getKey() + '"', '"' + entry.getValue() + '"');
-                upper = sqlc.toUpperCase(Locale.ROOT);
-            }
-        }
         sqlc = PAT_KEYWORD_ALIAS.matcher(sqlc).replaceAll("$1\"$2\"$3");
         return sqlc;
     }
