@@ -145,6 +145,10 @@ public final class SQLConverter {
     /** Keywords that follow the FROM clause, so a SELECT without FROM ends before them. */
     private static final List<String>        SELECT_END_KEYWORDS            = List.of("WHERE", "GROUP", "HAVING", "ORDER",
         "UNION", "INTERSECT", "EXCEPT");
+    /** Functions that return a time of day, which Access adds to a date like a number. */
+    private static final List<String>        TIME_FUNCTIONS                 = List.of("TimeSerial", "TimeValue", "Time");
+    /** Access time literals become timestamps on this day, see {@link #convertDateLiterals(String)}. */
+    private static final String              TIME_LITERAL_START             = "Timestamp'" + BIG_BANG + " ";
     // shared by all connections and filled while loading databases and converting statements, so they must be
     // thread-safe; the list is read on every conversion and rarely changed, hence copy-on-write
     private static final List<String>        WHITE_SPACED_TABLE_NAMES       = new CopyOnWriteArrayList<>();
@@ -529,6 +533,7 @@ public final class SQLConverter {
         sql = replaceWhiteSpacedTables(sql);
         sql = translateAccessPowerOperators(sql);
         sql = translateAccessIntegerOperators(sql);
+        sql = translateAccessTimeAddition(sql);
         if (!creatingQuery) {
             Pivot.checkAndRefreshPivot(sql, conn);
             sql = DFunction.convertDFunctions(sql, conn);
@@ -1051,6 +1056,140 @@ public final class SQLConverter {
         }
         return replaceOutsideTextLiterals(sql, part -> replaceRepeatedly(
             replaceRepeatedly(part, Patterns.INTEGER_DIVISION, "AccessIntDiv($1, $2)"), Patterns.MOD_OPERATION, "AccessMod($1, $2)"));
+    }
+
+    /**
+     * Translates the addition of a time to a date. Access stores both as numbers and adds them, so
+     * {@code DateValue('2026-12-14') + TimeSerial(10, 30, 0)} is 2026-12-14 10:30. HSQLDB cannot add two timestamps,
+     * so a time right of + is turned into an interval since 1899-12-30, the day of Access times:
+     * {@code d + TimeSerial(10, 30, 0)} becomes {@code d + (TimeSerial(10, 30, 0) - TIMESTAMP'1899-12-30 00:00:00')}.
+     * This covers the functions TimeSerial, TimeValue and Time and time literals like {@code #10:30#}, but not columns,
+     * as the converter does not know their types.
+     *
+     * @param sql SQL string with converted date literals, text literals in single quotes and identifiers in double
+     *            quotes
+     * @return translated SQL string
+     */
+    static String translateAccessTimeAddition(String sql) {
+        if (sql == null || sql.indexOf('+') < 0) {
+            return sql;
+        }
+        String s = sql;
+        int from = 0;
+        while (from < s.length()) {
+            boolean[] quoted = quotedPositions(s);
+            int plus = s.indexOf('+', from);
+            while (plus >= 0 && quoted[plus]) {
+                plus = s.indexOf('+', plus + 1);
+            }
+            if (plus < 0) {
+                break;
+            }
+            from = plus + 1;
+            int start = plus + 1;
+            while (start < s.length() && Character.isWhitespace(s.charAt(start))) {
+                start++;
+            }
+            int end = timeOperandEnd(s, quoted, start);
+            if (end > start && hasLeftOperand(s, quoted, plus)) {
+                s = s.substring(0, start) + "(" + s.substring(start, end) + " - TIMESTAMP'" + BIG_BANG + " 00:00:00')"
+                    + s.substring(end);
+            }
+        }
+        return s;
+    }
+
+    /**
+     * Finds the end of a time operand, which is a call of a time function, a time literal or a time literal in
+     * parentheses as for PM times.
+     *
+     * @param sql    SQL string
+     * @param quoted quoted positions, see {@link #quotedPositions(String)}
+     * @param start  start of the operand
+     * @return end of the operand, exclusive, or {@code start} if there is no time operand at this position
+     */
+    private static int timeOperandEnd(String sql, boolean[] quoted, int start) {
+        if (start >= sql.length()) {
+            return start;
+        }
+        if (sql.regionMatches(true, start, TIME_LITERAL_START, 0, TIME_LITERAL_START.length())) {
+            int close = sql.indexOf('\'', start + TIME_LITERAL_START.length());
+            return close < 0 ? start : close + 1;
+        }
+        if (sql.charAt(start) == '(') {
+            int inner = start + 1;
+            while (inner < sql.length() && Character.isWhitespace(sql.charAt(inner))) {
+                inner++;
+            }
+            return sql.regionMatches(true, inner, TIME_LITERAL_START, 0, TIME_LITERAL_START.length())
+                ? closingParenthesis(sql, quoted, start) + 1 : start;
+        }
+        for (String fn : TIME_FUNCTIONS) {
+            int open = start + fn.length();
+            if (isKeywordAt(sql, start, fn) && !quoted[start]) {
+                while (open < sql.length() && Character.isWhitespace(sql.charAt(open))) {
+                    open++;
+                }
+                if (open < sql.length() && sql.charAt(open) == '(') {
+                    return closingParenthesis(sql, quoted, open) + 1;
+                }
+            }
+        }
+        return start;
+    }
+
+    /**
+     * Finds the parenthesis that closes the one at the given position.
+     *
+     * @param sql    SQL string
+     * @param quoted quoted positions, see {@link #quotedPositions(String)}
+     * @param open   position of the opening parenthesis
+     * @return position of the closing parenthesis, {@code open - 1} if it is missing
+     */
+    private static int closingParenthesis(String sql, boolean[] quoted, int open) {
+        int depth = 0;
+        for (int i = open; i < sql.length(); i++) {
+            if (quoted[i]) {
+                continue;
+            }
+            char c = sql.charAt(i);
+            if (c == '(') {
+                depth++;
+            } else if (c == ')' && --depth == 0) {
+                return i;
+            }
+        }
+        return open - 1;
+    }
+
+    /**
+     * Tells whether the + at the given position has an operand on its left, so it adds and is not a sign.
+     *
+     * @param sql    SQL string
+     * @param quoted quoted positions, see {@link #quotedPositions(String)}
+     * @param plus   position of the operator
+     * @return {@code true} if a value ends left of the operator
+     */
+    private static boolean hasLeftOperand(String sql, boolean[] quoted, int plus) {
+        int i = plus - 1;
+        while (i >= 0 && Character.isWhitespace(sql.charAt(i))) {
+            i--;
+        }
+        if (i < 0) {
+            return false;
+        }
+        char c = sql.charAt(i);
+        if (quoted[i] || c == ')') {
+            return true;
+        }
+        if (!isIdentifierChar(c)) {
+            return false;
+        }
+        int wordEnd = i + 1;
+        while (i >= 0 && !quoted[i] && isIdentifierChar(sql.charAt(i))) {
+            i--;
+        }
+        return !isConcatBoundary(sql.substring(i + 1, wordEnd));
     }
 
     /**

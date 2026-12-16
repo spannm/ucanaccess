@@ -378,6 +378,30 @@ class SQLConverterTest extends AbstractBaseTest {
         assertThat(SQLConverter.translateAccessConcatenation(sql)).isEqualTo(expected);
     }
 
+    /**
+     * Turns a time right of + into an interval, as HSQLDB cannot add two timestamps. A sign, columns and other
+     * operators are left alone.
+     */
+    @ParameterizedTest(name = "{index}: {0}")
+    @CsvSource(
+        delimiterString = " -> ",
+        quoteCharacter = '`',
+        value = {
+            "SELECT DateValue('2026-12-14') + TimeSerial(10, 30, 0) FROM t      -> SELECT DateValue('2026-12-14') + (TimeSerial(10, 30, 0) - TIMESTAMP'1899-12-30 00:00:00') FROM t",
+            "SELECT d + timevalue ('10:30') FROM t                              -> SELECT d + (timevalue ('10:30') - TIMESTAMP'1899-12-30 00:00:00') FROM t",
+            "SELECT Date() + Time() FROM t                                      -> SELECT Date() + (Time() - TIMESTAMP'1899-12-30 00:00:00') FROM t",
+            "SELECT d + #10:30# FROM t                                          -> SELECT d + (Timestamp'1899-12-30 10:30:00' - TIMESTAMP'1899-12-30 00:00:00') FROM t",
+            "SELECT d + #10:30 PM# FROM t                                       -> SELECT d + ((Timestamp'1899-12-30 10:30:00'+ 12 Hour) - TIMESTAMP'1899-12-30 00:00:00') FROM t",
+            "SELECT d + TimeSerial(1, 0, 0) * 2 FROM t                          -> SELECT d + (TimeSerial(1, 0, 0) - TIMESTAMP'1899-12-30 00:00:00') * 2 FROM t",
+            "SELECT +TimeSerial(1, 0, 0), (+Time()) FROM t                      -> SELECT +TimeSerial(1, 0, 0), (+Time()) FROM t",
+            "SELECT d + t, d - TimeSerial(1, 0, 0), d + TimeSerialX(1) FROM t   -> SELECT d + t, d - TimeSerial(1, 0, 0), d + TimeSerialX(1) FROM t",
+            "SELECT * FROM t WHERE d = d0 + TimeSerial(1, 0, 0) AND 'a+' = [x+] -> SELECT * FROM t WHERE d = d0 + (TimeSerial(1, 0, 0) - TIMESTAMP'1899-12-30 00:00:00') AND 'a+' = \"X+\""
+        }
+    )
+    void convertSQL_timeAddedToDate_timeAsInterval(String sql, String expected) {
+        assertThat(SQLConverter.convertSQL(sql).getSql()).isEqualTo(expected);
+    }
+
     @ParameterizedTest(name = "[{index}] {0} => {1}")
     @CsvSource(delimiter = '|', quoteCharacter = '~', value = {
         "SELECT [o'k] FROM t                   | SELECT [OK] FROM t",

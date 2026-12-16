@@ -289,6 +289,12 @@ ResultSet rs2 = st.executeQuery(&quot;select id, DCount('*','t234','1=1') from t
             SPACE, SQR, STR, STRING, STRCOMP, STRCONV, STRREVERSE, SWITCH, RND, TIME, TIMESERIAL, VAL, WEEKDAY, WEEKDAYNAME
         </p>
         <p>
+            Like in Access, a time can be added to a date, as in <code>DateValue(d) + TimeSerial(10, 30, 0)</code>,
+            <code>Date() + Time()</code> or <code>#2026-12-14# + #10:30#</code>. This works for the functions
+            TimeSerial, TimeValue and Time and for time literals. UCanAccess does not know the type of a column, so to
+            add a time column to a date column, write <code>dateColumn + (timeColumn - #00:00#)</code>.
+        </p>
+        <p>
             Aggregate and Domain Functions:
         </p>
         <p>

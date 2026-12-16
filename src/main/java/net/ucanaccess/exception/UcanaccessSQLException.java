@@ -69,7 +69,9 @@ public class UcanaccessSQLException extends SQLException {
                     + " This exception may happen if you add integers representing units of time directly to datetime values "
                     + "using the arithmetic plus operator but without specifying the unit of date."
                     + System.lineSeparator()
-                    + "In this specific case you have to use, for example, <dateColumn> + 1 DAY.";
+                    + "In this specific case you have to use, for example, <dateColumn> + 1 DAY."
+                    + System.lineSeparator()
+                    + "To add a time column to a date column, use <dateColumn> + (<timeColumn> - #00:00#).";
             }
         }
         return cause.getMessage();

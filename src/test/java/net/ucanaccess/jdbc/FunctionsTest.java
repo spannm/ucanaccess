@@ -760,6 +760,21 @@ class FunctionsTest extends UcanaccessBaseTest {
         checkQuery("SELECT dateValue('6/30/2004') FROM t_funcs", recs(rec(sdf.parse("2004-06-30 00:00:00.0"))));
     }
 
+    /**
+     * Access adds a time to a date like two numbers, HSQLDB cannot add two timestamps.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void testTimeAddedToDate(AccessVersion accessVersion) throws Exception {
+        init(accessVersion);
+        checkQuery("SELECT DateValue('2026-12-14') + TimeSerial(10, 30, 1), #2026-12-14# + #10:30 PM#, date0 + TimeValue('1:00:02') FROM t_funcs",
+            singleRec(Timestamp.valueOf("2026-12-14 10:30:01"), Timestamp.valueOf("2026-12-14 22:30:00"), Timestamp.valueOf("2003-11-22 23:43:00")));
+        checkQuery("SELECT DateValue('2026-12-14') + TimeSerial(25, 0, 0), DateSerial(2026, 12, 14) + TimeSerial(Null, 0, 0) FROM t_funcs",
+            singleRec(Timestamp.valueOf("2026-12-15 01:00:00"), null));
+        // the workaround for time columns, which the converter does not detect
+        checkQuery("SELECT DateSerial(2026, 12, 14) + (TimeSerial(10, 30, 0) - #00:00#) FROM t_funcs", singleRec(Timestamp.valueOf("2026-12-14 10:30:00")));
+    }
+
     @ParameterizedTest(name = "[{index}] {0}")
     @AccessVersionSource
     void testFormatString(AccessVersion accessVersion) throws Exception {
