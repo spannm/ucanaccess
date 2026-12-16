@@ -197,6 +197,12 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
         });
     }
 
+    /** Runs {@link #executeUpdate()}, update counts of an Access database always fit into an {@code int}. */
+    @Override
+    public long executeLargeUpdate() throws UcanaccessSQLException {
+        return executeUpdate();
+    }
+
     @Override
     public int executeUpdate() throws UcanaccessSQLException {
         return tryCatch(() -> {
