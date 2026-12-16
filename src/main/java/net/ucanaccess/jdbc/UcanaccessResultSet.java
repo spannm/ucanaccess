@@ -733,10 +733,13 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public Statement getStatement() throws SQLException {
         try {
-            return wrapped.getStatement();
+            // HSQLDB throws if the result set is closed, as JDBC requires
+            wrapped.getStatement();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
+        // the HSQLDB statement would let callers bypass UCanAccess and the Access database
+        return wrappedStatement;
     }
 
     @Override

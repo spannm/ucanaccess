@@ -20,7 +20,8 @@ public class UcanaccessResultSetMetaData implements ResultSetMetaData {
             UcanaccessResultSet resultSet) throws SQLException {
         this.wrapped = wrapped;
 
-        metadata = new Metadata(resultSet.getStatement().getConnection());
+        // the metadata tables are read from HSQLDB directly
+        metadata = new Metadata(resultSet.getWrapped().getStatement().getConnection());
         this.aliases = aliases;
     }
 
