@@ -705,8 +705,8 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    public void setCatalog(String catalog) throws SQLException {
-        throw new SQLFeatureNotSupportedException("setCatalog");
+    public void setCatalog(String catalog) {
+        // catalogs are not supported, the JDBC spec asks to silently ignore the call
     }
 
     @Override

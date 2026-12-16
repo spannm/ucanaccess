@@ -183,6 +183,24 @@ class MetaDataTest extends UcanaccessBaseTest {
     }
 
     /**
+     * DbVisualizer called {@code setCatalog("PUBLIC")} after {@code getCatalog()} returned {@code null} and failed.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void setCatalog_withAndWithoutShowSchema_isIgnored(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        ucanaccess.setCatalog(null);
+        ucanaccess.setCatalog("PUBLIC");
+        assertThat(ucanaccess.getCatalog()).isNull();
+        ucanaccess.close();
+        try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
+            conn.setCatalog("PUBLIC");
+            conn.setCatalog("OTHER");
+            assertThat(conn.getCatalog()).isEqualTo("PUBLIC");
+        }
+    }
+
+    /**
      * DbVisualizer showed {@code PUBLIC} as index qualifier next to an empty catalog and schema.
      */
     @ParameterizedTest(name = "[{index}] {0}")
