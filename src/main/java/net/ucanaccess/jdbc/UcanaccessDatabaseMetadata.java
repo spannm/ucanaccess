@@ -67,7 +67,7 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         StringBuilder sb = new StringBuilder(" AND ").append(prefix).append(field).append(" IN ").append("(");
         String comma = "";
         for (Object norm : options) {
-            String val = norm instanceof String ? "'" + norm.toString().toUpperCase(Locale.ROOT) + "'" : norm.toString();
+            String val = norm instanceof String ? quote(norm.toString().toUpperCase(Locale.ROOT)) : norm.toString();
             sb.append(comma).append(val);
             comma = ",";
         }
@@ -127,7 +127,7 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         if (right.isEmpty()) {
             return sb.append(left).append(" IS NULL ").toString();
         }
-        String exp = apos ? "'" + right + "'" : right;
+        String exp = apos ? quote(right) : right;
         sb.append(left).append(" ");
         if (LIKE.equals(op)) {
             if (exp.indexOf('_') < 0 && exp.indexOf('%') < 0) {
@@ -140,6 +140,16 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
             sb.append(op).append(' ').append(exp);
         }
         return sb.toString();
+    }
+
+    /**
+     * Returns the value as SQL string literal, with apostrophes doubled.
+     *
+     * @param value value to quote
+     * @return the literal
+     */
+    private static String quote(String value) {
+        return "'" + value.replace("'", "''") + "'";
     }
 
     private String select(String htableName, List<String> exclude, List<String> replace) throws SQLException {
@@ -1243,24 +1253,44 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Maps a table or column name, or a pattern of them, as passed to the metadata methods to the escaped name stored in
+     * {@code UCA_METADATA}.
+     *
+     * @param name name or pattern, may be quoted or {@code null}
+     * @return the escaped name or pattern
+     */
     public static String normalizeName(String name) {
         if (name == null || name.isBlank()) {
             return name;
         }
-        if (name.contains("%")) {
-            return name.toUpperCase(Locale.ROOT);
-        } else {
-            if (name.startsWith("\"") && name.endsWith("\"")) {
-                String stb = name.substring(1, name.length() - 1).toUpperCase(Locale.ROOT);
-                if (SQLConverter.isListedAsKeyword(stb)) {
-                    return stb;
-                }
-            }
-            if (SQLConverter.isListedAsKeyword(name)) {
-                return name;
-            }
-            return SQLConverter.preEscapingIdentifier(name);
+        if (name.contains("%") || name.contains("\\")) {
+            return normalizePattern(name);
         }
+        String unquoted = name.length() > 1 && name.startsWith("\"") && name.endsWith("\"")
+            ? name.substring(1, name.length() - 1) : name;
+        if (SQLConverter.isListedAsKeyword(unquoted)) {
+            return unquoted.toUpperCase(Locale.ROOT);
+        }
+        return SQLConverter.preEscapingIdentifier(name);
+    }
+
+    /**
+     * Applies the name mapping of {@link SQLConverter#preEscapingIdentifier(String)} to a pattern, keeping its wildcards
+     * and escapes, which the mapping would treat as part of the name.
+     *
+     * @param pattern pattern with {@code %}, {@code _} or {@code \} escapes
+     * @return the escaped pattern
+     */
+    private static String normalizePattern(String pattern) {
+        String escaped = pattern.replace("'", "").replace("\"", "").toUpperCase(Locale.US);
+        if (!escaped.isEmpty() && Character.isDigit(escaped.charAt(0))) {
+            return "Z_" + escaped;
+        }
+        if (escaped.startsWith("\\_")) {
+            return "Z" + escaped;
+        }
+        return escaped;
     }
 
     @Override

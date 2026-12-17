@@ -13,6 +13,7 @@ import org.hsqldb.persist.HsqlDatabaseProperties;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
@@ -237,6 +238,72 @@ class MetaDataTest extends UcanaccessBaseTest {
             "COLUMN_NAME", "DATA_TYPE", "COLUMN_SIZE", "DECIMAL_DIGITS", "NUM_PREC_RADIX", "COLUMN_USAGE", "REMARKS",
             "CHAR_OCTET_LENGTH", "IS_NULLABLE");
         assertThat(dbmd.getRowIdLifetime()).isEqualTo(RowIdLifetime.ROWID_UNSUPPORTED);
+    }
+
+    /**
+     * Tools pass names as the user typed them, keyword names failed in any case but upper case, {@code \_} became
+     * {@code __} and apostrophes in patterns broke the query.
+     */
+    @ParameterizedTest(name = "[{index}] {0} -> {1}")
+    @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+        "Order    | Order",
+        "order    | Order",
+        "\"Order\"| Order",
+        "Ord%     | Order",
+        "t\\_one  | t_one",
+        "t\\_o%   | t_one",
+        "O'Brien  | O'Brien",
+        "o'brien  | O'Brien",
+        "O'Br%    | O'Brien",
+        "1st      | 1st",
+        "1s%      | 1st"
+    })
+    void getTablesAndColumns_nameOrPattern_findsTable(String tableNamePattern, String expected) throws SQLException {
+        createNamedTables();
+        DatabaseMetaData dbmd = ucanaccess.getMetaData();
+        assertThat(readColumn(dbmd.getTables(null, null, tableNamePattern, null), "TABLE_NAME")).containsExactly(expected);
+        assertThat(readColumn(dbmd.getColumns(null, null, tableNamePattern, null), "TABLE_NAME")).isNotEmpty()
+            .containsOnly(expected);
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @ValueSource(strings = {"Order", "order", "\"Order\"", "O'Brien", "1st"})
+    void getPrimaryKeys_tableName_findsKey(String table) throws SQLException {
+        createNamedTables();
+        assertThat(readColumn(ucanaccess.getMetaData().getPrimaryKeys(null, null, table), "COLUMN_NAME"))
+            .containsExactly("id");
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @ValueSource(strings = {"Date", "date", "\"Date\"", "Da%"})
+    void getColumns_keywordColumn_findsColumn(String columnNamePattern) throws SQLException {
+        createNamedTables();
+        assertThat(readColumn(ucanaccess.getMetaData().getColumns(null, null, "1st", columnNamePattern), "COLUMN_NAME"))
+            .containsExactly("Date");
+    }
+
+    /**
+     * Table types were inserted into the query without escaping apostrophes.
+     */
+    @Test
+    void getTables_typeWithApostrophe_returnsNothing() throws SQLException {
+        createNamedTables();
+        assertThat(readColumn(ucanaccess.getMetaData().getTables(null, null, "%", new String[] {"TA'BLE"}), "TABLE_NAME"))
+            .isEmpty();
+    }
+
+    /**
+     * Opens the default database and creates tables with a keyword name, an underscore, an apostrophe and a leading
+     * digit.
+     */
+    private void createNamedTables() throws SQLException {
+        init(AccessVersion.getDefaultAccessVersion());
+        executeStatements(
+            "CREATE TABLE [Order] (id LONG PRIMARY KEY, txt TEXT(10))",
+            "CREATE TABLE t_one (id LONG PRIMARY KEY)",
+            "CREATE TABLE txone (id LONG PRIMARY KEY)",
+            "CREATE TABLE [O'Brien] (id LONG PRIMARY KEY)",
+            "CREATE TABLE [1st] (id LONG PRIMARY KEY, [Date] DATETIME)");
     }
 
     /**
