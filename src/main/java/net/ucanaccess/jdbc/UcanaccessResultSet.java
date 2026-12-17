@@ -90,6 +90,7 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public void cancelRowUpdates() throws SQLException {
         try {
+            updIndexes.clear();
             wrapped.cancelRowUpdates();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -1042,6 +1043,7 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public void moveToCurrentRow() throws SQLException {
         try {
+            updIndexes.clear();
             wrapped.moveToCurrentRow();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -1051,6 +1053,7 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public void moveToInsertRow() throws SQLException {
         try {
+            updIndexes.clear();
             wrapped.moveToInsertRow();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -1491,6 +1494,7 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public void updateCharacterStream(String columnLabel, Reader arg1, long arg2) throws SQLException {
         try {
+            addIndex(columnLabel);
             wrapped.updateCharacterStream(checkEscaped(columnLabel), arg1, arg2);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -1500,6 +1504,7 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public void updateClob(int idx, Clob arg1) throws SQLException {
         try {
+            addIndex(idx);
             wrapped.updateClob(idx, arg1);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -1529,6 +1534,7 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public void updateClob(String columnLabel, Clob arg1) throws SQLException {
         try {
+            addIndex(columnLabel);
             wrapped.updateClob(checkEscaped(columnLabel), arg1);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -1538,6 +1544,7 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public void updateClob(String columnLabel, Reader arg1) throws SQLException {
         try {
+            addIndex(columnLabel);
             wrapped.updateClob(checkEscaped(columnLabel), arg1);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -1547,6 +1554,7 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public void updateClob(String columnLabel, Reader arg1, long arg2) throws SQLException {
         try {
+            addIndex(columnLabel);
             wrapped.updateClob(checkEscaped(columnLabel), arg1, arg2);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -1808,6 +1816,7 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public void updateObject(int idx, Object arg1, int arg2) throws SQLException {
         try {
+            addIndex(idx);
             wrapped.updateObject(idx, arg1, arg2);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -1867,6 +1876,7 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public void updateRowId(int idx, RowId arg1) throws SQLException {
         try {
+            addIndex(idx);
             wrapped.updateRowId(idx, arg1);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);

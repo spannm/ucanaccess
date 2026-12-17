@@ -6,10 +6,13 @@ import net.ucanaccess.test.AccessVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.StringReader;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 
 @SuppressWarnings("checkstyle:MethodName")
 class CrudTest extends UcanaccessBaseTest {
@@ -226,6 +229,34 @@ class CrudTest extends UcanaccessBaseTest {
             checkQuery("SELECT * FROM t_crud3 ORDER BY id", singleRec(1, "Growing old without emotions"));
             st.execute("DELETE FROM t_crud3");
         }
+    }
+
+    /**
+     * {@code insertRow()} set every column to null that was not recorded as updated, and some updaters did not record
+     * their column.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @ValueSource(strings = {"updateObject", "updateClob", "updateCharacterStream"})
+    void insertRow_updaterWithoutIndex_keepsValue(String updater) throws SQLException {
+        init(AccessVersion.getDefaultAccessVersion());
+        try (PreparedStatement ps = ucanaccess.prepareStatement("SELECT * FROM t_crud", ResultSet.TYPE_FORWARD_ONLY,
+            ResultSet.CONCUR_UPDATABLE); ResultSet rs = ps.executeQuery()) {
+            rs.moveToInsertRow();
+            rs.updateInt(1, 7);
+            switch (updater) {
+                case "updateObject":
+                    rs.updateObject(2, "kept", Types.VARCHAR);
+                    break;
+                case "updateClob":
+                    rs.updateClob("descr", new StringReader("kept"));
+                    break;
+                default:
+                    rs.updateCharacterStream("descr", new StringReader("kept"), 4L);
+                    break;
+            }
+            rs.insertRow();
+        }
+        checkQuery("SELECT * FROM t_crud", singleRec(7, "kept"));
     }
 
 }
