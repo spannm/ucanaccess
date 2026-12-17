@@ -16,6 +16,11 @@ import java.lang.System.Logger.Level;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+import javax.naming.Reference;
+import javax.naming.StringRefAddr;
+import javax.sql.DataSource;
+
+@SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class DataSourceTest extends UcanaccessBaseTest {
 
     @Test
@@ -75,4 +80,57 @@ class DataSourceTest extends UcanaccessBaseTest {
             getLogger().log(Level.INFO, "(Test database remains on disk)");
         }
     }
+
+    /**
+     * The factory cast the string content of every address to Boolean or Integer and failed on missing addresses.
+     */
+    @Test
+    void getObjectInstance_ownReference_restoresProperties() {
+        UcanaccessDataSource uds = new UcanaccessDataSource();
+        uds.setAccessPath("/tmp/db.accdb");
+        uds.setUser("ann");
+        uds.setPassword("secret");
+        uds.setMemory(false);
+        uds.setInactivityTimeout(5);
+        uds.setLobScale(4);
+        uds.setColumnOrder("DISPLAY");
+
+        Object obj = new UcanaccessDataSourceFactory().getObjectInstance(uds.getReference(), null, null, null);
+
+        assertThat(obj).isInstanceOf(UcanaccessDataSource.class);
+        UcanaccessDataSource restored = (UcanaccessDataSource) obj;
+        assertThat(restored.getAccessPath()).isEqualTo("/tmp/db.accdb");
+        assertThat(restored.getUser()).isEqualTo("ann");
+        assertThat(restored.getMemory()).isFalse();
+        assertThat(restored.getInactivityTimeout()).isEqualTo(5);
+        assertThat(restored.getLobScale()).isEqualTo(4);
+        assertThat(restored.getColumnOrder()).isEqualTo("DISPLAY");
+        assertThat(restored.getShowSchema()).isNull();
+    }
+
+    /**
+     * An application server only passes the configured attributes, plus some of its own.
+     */
+    @Test
+    void getObjectInstance_serverReference_usesConfiguredAttributes() {
+        Reference ref = new Reference(DataSource.class.getName(), UcanaccessDataSourceFactory.class.getName(), null);
+        ref.add(new StringRefAddr("auth", "Container"));
+        ref.add(new StringRefAddr("accessPath", "/tmp/db.accdb"));
+        ref.add(new StringRefAddr("showSchema", "true"));
+
+        Object obj = new UcanaccessDataSourceFactory().getObjectInstance(ref, null, null, null);
+
+        assertThat(obj).isInstanceOf(UcanaccessDataSource.class);
+        assertThat(((UcanaccessDataSource) obj).getShowSchema()).isTrue();
+        assertThat(((UcanaccessDataSource) obj).getMemory()).isNull();
+    }
+
+    @Test
+    void getObjectInstance_foreignObject_returnsNull() {
+        UcanaccessDataSourceFactory factory = new UcanaccessDataSourceFactory();
+        assertThat(factory.getObjectInstance(null, null, null, null)).isNull();
+        assertThat(factory.getObjectInstance("jdbc:ucanaccess://db.accdb", null, null, null)).isNull();
+        assertThat(factory.getObjectInstance(new Reference(String.class.getName()), null, null, null)).isNull();
+    }
+
 }

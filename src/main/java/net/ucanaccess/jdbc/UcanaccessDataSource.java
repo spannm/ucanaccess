@@ -25,6 +25,8 @@ import javax.sql.DataSource;
 @SuppressWarnings({"PMD.UnnecessaryFullyQualifiedName", "serial"})
 public class UcanaccessDataSource implements Serializable, Referenceable, DataSource {
     private static final long           serialVersionUID = -5622403376078548785L;
+    /** Name of the reference address holding the database path, which is not a connection property. */
+    static final String                 ACCESS_PATH      = "accessPath";
 
     private String                      accessPath;
     private int                         loginTimeout     = 0;
@@ -210,7 +212,7 @@ public class UcanaccessDataSource implements Serializable, Referenceable, DataSo
     public Reference getReference() {
         String clazz = UcanaccessDataSourceFactory.class.getName();
         Reference ref = new Reference(getClass().getName(), clazz, null);
-        ref.add(new StringRefAddr("accessPath", getAccessPath()));
+        ref.add(new StringRefAddr(ACCESS_PATH, getAccessPath()));
         ref.add(new StringRefAddr(user.name(), userPass.get(user)));
         ref.add(new StringRefAddr(password.name(), userPass.get(password)));
 
@@ -449,6 +451,25 @@ public class UcanaccessDataSource implements Serializable, Referenceable, DataSo
      */
     public void setPreventReloading(Boolean value) {
         setProp(preventReloading, value);
+    }
+
+    /**
+     * Sets a property from its string form, used by {@link UcanaccessDataSourceFactory} for JNDI references.
+     *
+     * @param key   the property
+     * @param value the value as a string
+     */
+    void setProperty(Metadata.Property key, String value) {
+        if (key == user) {
+            setUser(value);
+        } else if (key == password) {
+            setPassword(value);
+        } else if (key.getType() == Integer.class) {
+            // integer properties validate against integer values
+            setProp(key, Integer.valueOf(value.strip()));
+        } else {
+            setProp(key, value);
+        }
     }
 
     private void setProp(Metadata.Property key, Object value) {
