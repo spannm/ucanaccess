@@ -9,6 +9,7 @@ import io.github.spannm.jackcess.Database;
 import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.exception.UcanaccessRuntimeException;
 import net.ucanaccess.jdbc.DefaultJackcessOpener;
+import net.ucanaccess.jdbc.UcanaccessConnection;
 import net.ucanaccess.jdbc.UcanaccessDriver;
 import net.ucanaccess.type.ObjectType;
 import net.ucanaccess.util.Sql;
@@ -311,8 +312,7 @@ public class Main {
         if (Try.catching(conn::isReadOnly).orElse(false)) {
             details.add("read-only");
         }
-        String password = getConnectionProperty(Property.password);
-        if (password != null && !password.isEmpty()) {
+        if (isPasswordProtected()) {
             details.add("password protected");
         }
         if ("false".equalsIgnoreCase(getConnectionProperty(Property.memory))) {
@@ -329,6 +329,14 @@ public class Main {
         out.println();
         out.println("End statements with ';'. Type 'quit' to exit, 'tables;' to list the tables and queries, "
             + "'export --help;' for CSV export.");
+    }
+
+    /**
+     * Tells whether the open database has a password, the connection does not hand out the one it was opened with.
+     */
+    private boolean isPasswordProtected() {
+        return Try.catching(() -> conn.unwrap(UcanaccessConnection.class).getDbIO().getDatabasePassword() != null)
+            .orElse(false);
     }
 
     /**

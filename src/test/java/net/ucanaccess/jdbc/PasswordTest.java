@@ -1,11 +1,16 @@
 package net.ucanaccess.jdbc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.test.UcanaccessBaseFileTest;
 import org.junit.jupiter.api.Test;
 
+import java.util.Properties;
+
+@SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class PasswordTest extends UcanaccessBaseFileTest {
 
     @Test
@@ -19,6 +24,28 @@ class PasswordTest extends UcanaccessBaseFileTest {
             .withPassword("ucanaccess")
             .build()) {
             assertNotNull(conn);
+        }
+    }
+
+    /**
+     * {@code getClientInfo()} returned the connection properties including the password, and callers could change them.
+     */
+    @Test
+    void getClientInfo_passwordConnection_hidesPasswordAndReturnsCopy() throws Exception {
+        try (UcanaccessConnection conn = new UcanaccessConnectionBuilder()
+            .withDbPath(getAccessTempPath())
+            .withPassword("ucanaccess")
+            .withProp(Property.memory, false)
+            .build()) {
+            Properties clientInfo = conn.getClientInfo();
+            assertThat(clientInfo).doesNotContainKey(Property.password.name())
+                .containsEntry(Property.memory.name(), "false");
+            assertThat(conn.getClientInfo("password")).isNull();
+            assertThat(conn.getClientInfo("PASSWORD")).isNull();
+            assertThat(conn.getClientInfo(Property.memory.name())).isEqualTo("false");
+
+            clientInfo.setProperty(Property.memory.name(), "true");
+            assertThat(conn.getClientInfo(Property.memory.name())).isEqualTo("false");
         }
     }
 

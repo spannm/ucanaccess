@@ -8,6 +8,7 @@ import net.ucanaccess.commands.ICommand.CommandType;
 import net.ucanaccess.commands.ICursorCommand;
 import net.ucanaccess.commands.IFeedbackAction;
 import net.ucanaccess.converters.LoadJet;
+import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.converters.SQLConverter;
 import net.ucanaccess.exception.UcanaccessRuntimeException;
 import net.ucanaccess.exception.UcanaccessSQLException;
@@ -409,16 +410,38 @@ public class UcanaccessConnection implements Connection {
         }
     }
 
+    /**
+     * Returns a copy of the connection properties without the password, changes to it do not affect the connection.
+     */
     @Override
     public Properties getClientInfo() throws UcanaccessSQLException {
         checkClosed();
-        return clientInfo;
+        Properties copy = new Properties();
+        clientInfo.forEach((key, value) -> {
+            if (!isPassword(key)) {
+                copy.put(key, value);
+            }
+        });
+        return copy;
     }
 
+    /**
+     * Returns the value of a connection property, or {@code null} for the password.
+     */
     @Override
     public String getClientInfo(String name) throws UcanaccessSQLException {
         checkClosed();
-        return clientInfo.getProperty(name);
+        return isPassword(name) ? null : clientInfo.getProperty(name);
+    }
+
+    /**
+     * Tells whether the given property name is the password, which is never handed out.
+     *
+     * @param name property name
+     * @return {@code true} for the password
+     */
+    private static boolean isPassword(Object name) {
+        return name != null && Property.password.name().equalsIgnoreCase(name.toString());
     }
 
     public Database getDbIO() {
