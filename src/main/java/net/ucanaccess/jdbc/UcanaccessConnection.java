@@ -22,6 +22,7 @@ import java.sql.*;
 import java.util.*;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
 
 public class UcanaccessConnection implements Connection {
     static final String                       BATCH_ID      = "BATCH_ID";
@@ -880,8 +881,15 @@ public class UcanaccessConnection implements Connection {
         return url;
     }
 
+    /**
+     * Sets the URL reported by {@link DatabaseMetaData#getURL()}, without a password given in it.
+     *
+     * @param url the URL the connection was opened with
+     */
     public void setUrl(String url) {
-        this.url = url;
+        this.url = url == null ? null : Arrays.stream(url.split(";", -1))
+            .filter(part -> !isPassword(part.split("=", 2)[0].strip()))
+            .collect(Collectors.joining(";"));
     }
 
     public boolean isShowSchema() {

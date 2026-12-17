@@ -7,7 +7,11 @@ import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.test.UcanaccessBaseFileTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
 import java.util.Properties;
 
 @SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
@@ -46,6 +50,18 @@ class PasswordTest extends UcanaccessBaseFileTest {
 
             clientInfo.setProperty(Property.memory.name(), "true");
             assertThat(conn.getClientInfo(Property.memory.name())).isEqualTo("false");
+        }
+    }
+
+    /**
+     * {@code getURL()} returned the URL as given, tools showed or logged the password with it.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @ValueSource(strings = {"password", "PASSWORD", " Password "})
+    void getURL_passwordInUrl_omitsPassword(String key) throws Exception {
+        String url = UcanaccessDriver.URL_PREFIX + getAccessTempPath();
+        try (Connection conn = DriverManager.getConnection(url + ";" + key + "=ucanaccess;memory=false")) {
+            assertThat(conn.getMetaData().getURL()).isEqualTo(url + ";memory=false");
         }
     }
 
