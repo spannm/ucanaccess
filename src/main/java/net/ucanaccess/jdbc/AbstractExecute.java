@@ -124,6 +124,13 @@ public abstract class AbstractExecute {
         }
     }
 
+    /**
+     * Runs a DDL statement in HSQLDB and enlists it for the Access database. Errors keep the SQLState and error code
+     * reported by HSQLDB.
+     *
+     * @return the result of {@code execute} or {@code executeUpdate}
+     * @throws SQLException if the statement fails
+     */
     private Object addDdlCommand() throws SQLException {
         Object ret;
         try {
@@ -199,7 +206,7 @@ public abstract class AbstractExecute {
             DDLCommandEnlist ddle = new DDLCommandEnlist();
             ddle.enlistDDLCommand(SQLConverter.restoreWorkAroundFunctions(sql), ddlType);
         } catch (Exception ex) {
-            throw new SQLException(ex);
+            throw UcanaccessSQLException.wrap(ex);
         }
         return ret;
     }

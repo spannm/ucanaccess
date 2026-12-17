@@ -54,11 +54,29 @@ public class UcanaccessSQLException extends SQLException {
         super(reason, sqlState, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, null);
     }
 
+    /**
+     * Wraps a cause, taking over message, SQLState, error code and further exceptions of a {@link SQLException}.
+     *
+     * @param cause the wrapped exception, kept as cause
+     */
+    @SuppressWarnings("this-escape") // setNextException only links the given exception
     public UcanaccessSQLException(Throwable cause) {
         super(explainCause(cause),
             cause instanceof SQLException ? ((SQLException) cause).getSQLState() : UCANACCESS_GENERIC_ERROR_STR,
             cause instanceof SQLException ? ((SQLException) cause).getErrorCode() : IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR,
             cause);
+        copyNextException(cause);
+    }
+
+    /**
+     * Takes over the chain of further exceptions of a wrapped {@link SQLException}, e.g. from a failed batch.
+     *
+     * @param cause the wrapped exception
+     */
+    private void copyNextException(Throwable cause) {
+        if (cause instanceof SQLException && ((SQLException) cause).getNextException() != null) {
+            setNextException(((SQLException) cause).getNextException());
+        }
     }
 
     public static String explainCause(Throwable cause) {
@@ -119,7 +137,8 @@ public class UcanaccessSQLException extends SQLException {
      * Wraps a {@link Throwable} into a {@link UcanaccessSQLException},
      * prepending an optional reason message.
      * <p>
-     * Preserves original SQLState, ErrorCode, and Cause when wrapping {@link SQLException} types.
+     * Preserves original SQLState and ErrorCode when wrapping {@link SQLException} types, and keeps the wrapped
+     * exception as cause, so callers can still check its JDBC subclass.
      * If {@code reason} is null or blank, the message is derived solely from {@code t}.
      * </p>
      *
@@ -138,7 +157,10 @@ public class UcanaccessSQLException extends SQLException {
             return new UcanaccessSQLException(r + ": " + ex.getMessage(), ex.getSQLState(), ex.getErrorCode(), ex.getCause());
         } else if (t instanceof SQLException) {
             SQLException ex = (SQLException) t;
-            return new UcanaccessSQLException(r == null ? ex.getMessage() : r + ": " + ex.getMessage(), ex.getSQLState(), ex.getErrorCode(), ex.getCause());
+            UcanaccessSQLException wrapped = new UcanaccessSQLException(r == null ? ex.getMessage() : r + ": " + ex.getMessage(),
+                ex.getSQLState(), ex.getErrorCode(), ex);
+            wrapped.copyNextException(ex);
+            return wrapped;
         } else {
             return new UcanaccessSQLException(r == null ? t.getMessage() : r + ": " + t.getMessage(), t);
         }

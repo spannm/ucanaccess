@@ -8,6 +8,7 @@ import net.ucanaccess.util.Try;
 import org.hsqldb.jdbc.JDBCPreparedStatement;
 import org.hsqldb.jdbc.JDBCStatement;
 
+import java.sql.BatchUpdateException;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -154,12 +155,32 @@ public class UcanaccessStatement implements Statement {
         return executeImpl(sql, () -> new Execute(this, sql, columnNames).execute());
     }
 
+    /**
+     * Runs the batch. If a statement fails, throws a {@link BatchUpdateException} with the update counts of the
+     * statements run before, as JDBC requires.
+     */
     @Override
-    public int[] executeBatch() throws UcanaccessSQLException {
-        return tryCatch(() -> {
+    public int[] executeBatch() throws SQLException {
+        return Try.catching(() -> {
             connection.setCurrentStatement(this);
             return new ExecuteUpdate(this).executeBatch();
-        }, ex -> UcanaccessSQLException.wrap("Failed to execute batch", ex));
+        }).orThrow(UcanaccessStatement::wrapBatchFailure);
+    }
+
+    /**
+     * Wraps the exception of a failed batch, keeping the update counts of a {@link BatchUpdateException}.
+     *
+     * @param t the exception thrown by the batch
+     * @return a {@link BatchUpdateException} if HSQLDB reported update counts, otherwise a
+     *         {@link UcanaccessSQLException}
+     */
+    private static SQLException wrapBatchFailure(Throwable t) {
+        UcanaccessSQLException ex = UcanaccessSQLException.wrap("Failed to execute batch", t);
+        if (t instanceof BatchUpdateException) {
+            return new BatchUpdateException(ex.getMessage(), ex.getSQLState(), ex.getErrorCode(),
+                ((BatchUpdateException) t).getUpdateCounts(), t);
+        }
+        return ex;
     }
 
     @Override
@@ -189,7 +210,7 @@ public class UcanaccessStatement implements Statement {
 
     /** Runs {@link #executeBatch()}, update counts of an Access database always fit into an {@code int}. */
     @Override
-    public long[] executeLargeBatch() throws UcanaccessSQLException {
+    public long[] executeLargeBatch() throws SQLException {
         return Arrays.stream(executeBatch()).asLongStream().toArray();
     }
 
