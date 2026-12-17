@@ -2,6 +2,7 @@ package net.ucanaccess.jdbc;
 
 import static net.ucanaccess.type.SqlConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import net.ucanaccess.test.AccessVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
@@ -10,6 +11,8 @@ import net.ucanaccess.util.Sql;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.io.IOException;
+import java.sql.BatchUpdateException;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -131,6 +134,63 @@ class BatchTest extends UcanaccessBaseTest {
             assertThat(ps.executeBatch()).isEmpty();
         }
         checkQuery("SELECT age FROM t_batch", singleRec(34));
+    }
+
+    /**
+     * DDL in a batch ran only in HSQLDB and never reached the Access database. The statements of a batch with DDL run
+     * one after another, so the later ones see the new table.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void executeBatch_ddl_reachesAccessDatabase(AccessVersion accessVersion) throws SQLException, IOException {
+        init(accessVersion);
+        try (Statement st = ucanaccess.createStatement()) {
+            st.addBatch("CREATE TABLE [t ddl] (id LONG, [first name] TEXT)");
+            st.addBatch("INSERT INTO [t ddl] VALUES (1, 'Ann' & 'a')");
+            st.addBatch("UPDATE t_batch SET age = 34");
+            assertThat(st.executeBatch()).containsExactly(0, 1, 1);
+        }
+        assertThat(ucanaccess.getDbIO().getTable("t ddl")).isNotNull();
+        checkQuery("SELECT * FROM [t ddl]", singleRec(1, "Anna"));
+        checkQuery("SELECT age FROM t_batch", singleRec(34));
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void executeBatch_ddlFails_throwsWithCountsOfPreviousStatements(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        try (Statement st = ucanaccess.createStatement()) {
+            st.addBatch("UPDATE t_batch SET age = 34");
+            st.addBatch("CREATE TABLE t_batch (id LONG)");
+            st.addBatch("UPDATE t_batch SET age = 35");
+            assertThatThrownBy(st::executeBatch)
+                .isInstanceOfSatisfying(BatchUpdateException.class, ex -> assertThat(ex.getUpdateCounts()).containsExactly(1));
+            assertThat(st.executeBatch()).isEmpty();
+        }
+    }
+
+    /** {@code addBatch} did not replace {@code @@IDENTITY}, which HSQLDB does not know. */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void executeBatch_identity_usesLastGeneratedKey(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        executeStatements("CREATE TABLE t_auto (id COUNTER PRIMARY KEY, name TEXT)", "CREATE TABLE t_ref (ref LONG)");
+        try (Statement st = ucanaccess.createStatement()) {
+            st.executeUpdate("INSERT INTO t_auto (name) VALUES ('a')");
+            st.executeUpdate("INSERT INTO t_auto (name) VALUES ('b')");
+            st.addBatch("INSERT INTO t_ref VALUES (@@IDENTITY)");
+            assertThat(st.executeBatch()).containsExactly(1);
+        }
+        checkQuery("SELECT ref FROM t_ref", singleRec(2));
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void addBatch_preparedStatement_throws(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        try (PreparedStatement ps = ucanaccess.prepareStatement("UPDATE t_batch SET age = ?")) {
+            assertThatThrownBy(() -> ps.addBatch("UPDATE t_batch SET age = 1")).isInstanceOf(SQLException.class);
+        }
     }
 
 }

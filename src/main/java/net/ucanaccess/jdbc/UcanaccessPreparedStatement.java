@@ -166,6 +166,12 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
         tryCatch(() -> wrappedPs.addBatch());
     }
 
+    /** Passes the call to HSQLDB, which rejects it for a prepared statement as JDBC requires. */
+    @Override
+    public void addBatch(String batchSql) throws UcanaccessSQLException {
+        tryCatch(() -> wrappedPs.addBatch(batchSql));
+    }
+
     @Override
     public void clearParameters() throws UcanaccessSQLException {
         tryCatch(() -> {

@@ -102,7 +102,9 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
             // generated keys are tracked by UCanAccess
             "getGeneratedKeys",
             // returns the UCanAccess connection
-            "getConnection"));
+            "getConnection",
+            // the batch is collected and converted when it runs
+            "addBatch"));
     }
 
     @Test
