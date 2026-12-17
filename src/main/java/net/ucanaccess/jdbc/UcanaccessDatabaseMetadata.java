@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -894,9 +895,42 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Tells whether a metadata call goes to HSQLDB directly. This is only the case with {@code showSchema} if the
+     * caller asks for another catalog or schema than {@code PUBLIC}, which holds the Access objects. {@code null},
+     * {@code PUBLIC} and patterns matching it, e.g. {@code %}, use the UCanAccess metadata, which knows the original
+     * names and hides HSQLDB's internal tables.
+     *
+     * @param catalog the catalog passed by the caller
+     * @param schema  the schema or schema pattern passed by the caller
+     * @return {@code true} to pass the call on to HSQLDB
+     */
     private boolean invokeWrapper(String catalog, String schema) {
         return connection.isShowSchema()
-            && (catalog != null || schema != null) && (!PUBLIC.equals(catalog) || !PUBLIC.equals(schema));
+            && !((catalog == null || PUBLIC.equals(catalog)) && (schema == null || matchesPublic(schema)));
+    }
+
+    /**
+     * Tells whether a JDBC pattern with {@code %}, {@code _} and {@code \} escapes matches {@code PUBLIC}.
+     *
+     * @param pattern the schema pattern
+     * @return {@code true} if the pattern matches
+     */
+    private static boolean matchesPublic(String pattern) {
+        StringBuilder regex = new StringBuilder();
+        for (int i = 0; i < pattern.length(); i++) {
+            char c = pattern.charAt(i);
+            if (c == '\\' && i + 1 < pattern.length()) {
+                regex.append(Pattern.quote(String.valueOf(pattern.charAt(++i))));
+            } else if (c == '%') {
+                regex.append(".*");
+            } else if (c == '_') {
+                regex.append('.');
+            } else {
+                regex.append(Pattern.quote(String.valueOf(c)));
+            }
+        }
+        return PUBLIC.matches(regex.toString());
     }
 
     /**

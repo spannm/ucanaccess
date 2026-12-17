@@ -212,6 +212,47 @@ class MetaDataTest extends UcanaccessBaseTest {
     }
 
     /**
+     * With {@code showSchema}, tools like DbVisualizer pass {@code %} or only one of catalog and schema and got HSQLDB's
+     * upper-case names and internal tables instead of the Access tables.
+     */
+    @ParameterizedTest(name = "[{index}] {0}.{1}")
+    @CsvSource(delimiter = '|', nullValues = "null", value = {
+        "null   | null",
+        "null   | %",
+        "null   | PUBLIC",
+        "PUBLIC | null",
+        "PUBLIC | PUB%",
+        "null   | P_BLIC"
+    })
+    void getTables_withShowSchemaAndPublicPattern_returnsAccessTables(String catalog, String schemaPattern)
+            throws SQLException {
+        init(AccessVersion.getDefaultAccessVersion());
+        ucanaccess.close();
+        try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
+            DatabaseMetaData dbmd = conn.getMetaData();
+            assertThat(readColumn(dbmd.getTables(catalog, schemaPattern, "%", null), "TABLE_NAME"))
+                .containsExactly("t_metadata");
+            assertThat(readColumn(dbmd.getColumns(catalog, schemaPattern, "t_metadata", null), "COLUMN_NAME"))
+                .containsExactly("baaaa", "A", "C");
+            assertThat(readColumn(dbmd.getPrimaryKeys(catalog, schemaPattern, "t_metadata"), "COLUMN_NAME"))
+                .containsExactly("baaaa");
+        }
+    }
+
+    /**
+     * An explicitly requested HSQLDB schema still reaches HSQLDB, e.g. to browse {@code INFORMATION_SCHEMA}.
+     */
+    @Test
+    void getTables_withShowSchemaAndOtherSchema_returnsHsqldbTables() throws SQLException {
+        init(AccessVersion.getDefaultAccessVersion());
+        ucanaccess.close();
+        try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
+            assertThat(readColumn(conn.getMetaData().getTables(null, "INFORMATION_SCHEMA", "SYSTEM_TABLES", null),
+                "TABLE_NAME")).containsExactly("SYSTEM_TABLES");
+        }
+    }
+
+    /**
      * With {@code showSchema} the metadata reports the HSQLDB catalog and schemas as before.
      */
     @ParameterizedTest(name = "[{index}] {0}")
