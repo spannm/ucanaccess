@@ -11,6 +11,7 @@ import net.ucanaccess.converters.LoadJet;
 import net.ucanaccess.converters.SQLConverter;
 import net.ucanaccess.exception.UcanaccessRuntimeException;
 import net.ucanaccess.exception.UcanaccessSQLException;
+import net.ucanaccess.util.Try;
 
 import java.io.File;
 import java.io.IOException;
@@ -870,10 +871,18 @@ public class UcanaccessConnection implements Connection {
         // schemas are not supported, the call is ignored
     }
 
+    /**
+     * Returns {@code PUBLIC} with {@code showSchema}, otherwise {@code null}, matching {@link #getCatalog()} and the
+     * schema reported by the metadata.
+     */
     @Override
     public String getSchema() throws UcanaccessSQLException {
         checkClosed();
-        return "";
+        // like getCatalog(), the metadata reports no schema unless showSchema is set
+        if (!isShowSchema()) {
+            return null;
+        }
+        return Try.catching(hsqlDBConnection::getSchema).orThrow(UcanaccessSQLException::new);
     }
 
     // the driver class is the driver-wide lock, identity tells whether this connection is bound to the thread

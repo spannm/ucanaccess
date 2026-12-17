@@ -7,6 +7,7 @@ import net.ucanaccess.converters.SQLConverter;
 import net.ucanaccess.converters.TypesMap.AccessType;
 import net.ucanaccess.exception.InvalidParameterException;
 import net.ucanaccess.exception.UcanaccessSQLException;
+import net.ucanaccess.util.Try;
 import net.ucanaccess.util.VersionInfo;
 
 import java.io.IOException;
@@ -29,6 +30,15 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     private static final String        NATIVE_ALIAS = " l.";
     private static final String        CUSTOM_ALIAS = " r.";
     private static final String        CAST_EXPR    = "CAST(null AS VARCHAR(50)) AS ";
+
+    /** Empty results with the JDBC columns, for metadata UCanAccess reports none of. */
+    private static final String NO_CATALOGS      = "SELECT CATALOG_NAME AS TABLE_CAT"
+        + " FROM INFORMATION_SCHEMA.INFORMATION_SCHEMA_CATALOG_NAME WHERE 1=0";
+    private static final String NO_SCHEMAS       = "SELECT TABLE_SCHEM, TABLE_CATALOG"
+        + " FROM INFORMATION_SCHEMA.SYSTEM_SCHEMAS WHERE 1=0";
+    private static final String NO_PSEUDOCOLUMNS = "SELECT TABLE_CAT, TABLE_SCHEM, TABLE_NAME, COLUMN_NAME, DATA_TYPE,"
+        + " COLUMN_SIZE, DECIMAL_DIGITS, NUM_PREC_RADIX, CAST(NULL AS VARCHAR(128)) AS COLUMN_USAGE, REMARKS,"
+        + " CHAR_OCTET_LENGTH, IS_NULLABLE FROM INFORMATION_SCHEMA.SYSTEM_COLUMNS WHERE 1=0";
 
     /** Access type names that are SQL:2003 keywords anyway or cannot be used in DDL. */
     private static final Set<String> NO_KEYWORD_TYPES = Set.of("BIGINT", "CHAR", "COMPLEX", "DOUBLE", "INTEGER", "NUMERIC");
@@ -271,16 +281,17 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Returns HSQLDB's catalog {@code PUBLIC} with {@code showSchema}, otherwise an empty result, matching
+     * {@link Connection#getCatalog()}.
+     */
     @Override
     public ResultSet getCatalogs() throws SQLException {
+        // like getCatalog(), the metadata reports no catalog unless showSchema is set
         if (connection.isShowSchema()) {
-            try {
-                return wrapped.getCatalogs();
-            } catch (SQLException ex) {
-                throw new UcanaccessSQLException(ex);
-            }
+            return Try.catching(wrapped::getCatalogs).orThrow(UcanaccessSQLException::new);
         }
-        throw new SQLFeatureNotSupportedException("Catalogs");
+        return executeQuery(NO_CATALOGS);
     }
 
     @Override
@@ -959,15 +970,14 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Returns an empty result, Access tables have no pseudo columns.
+     */
     @Override
     public ResultSet getPseudoColumns(String catalog, String schemaPattern, String tableNamePattern,
             String columnNamePattern) throws SQLException {
-        try {
-            return wrapped.getPseudoColumns(catalog, schemaPattern, tableNamePattern,
-                    columnNamePattern);
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+        // Access has no pseudo columns, HSQLDB does not support the method
+        return executeQuery(NO_PSEUDOCOLUMNS);
     }
 
     @Override
@@ -979,33 +989,37 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Returns {@link RowIdLifetime#ROWID_UNSUPPORTED}, Access has no row ids.
+     */
     @Override
-    public RowIdLifetime getRowIdLifetime() throws SQLException {
-        throw new SQLFeatureNotSupportedException("RowIdLifetime");
+    public RowIdLifetime getRowIdLifetime() {
+        return RowIdLifetime.ROWID_UNSUPPORTED;
     }
 
+    /**
+     * Returns HSQLDB's schemas with {@code showSchema}, otherwise an empty result, matching
+     * {@link Connection#getSchema()}.
+     */
     @Override
     public ResultSet getSchemas() throws SQLException {
+        // like getSchema(), the metadata reports no schema unless showSchema is set
         if (connection.isShowSchema()) {
-            try {
-                return wrapped.getSchemas();
-            } catch (SQLException ex) {
-                throw new UcanaccessSQLException(ex);
-            }
+            return Try.catching(() -> wrapped.getSchemas()).orThrow(UcanaccessSQLException::new);
         }
-        throw new SQLFeatureNotSupportedException("Schemas");
+        return executeQuery(NO_SCHEMAS);
     }
 
+    /**
+     * Returns HSQLDB's schemas matching the arguments with {@code showSchema}, otherwise an empty result, matching
+     * {@link Connection#getSchema()}.
+     */
     @Override
     public ResultSet getSchemas(String catalog, String schemaPattern) throws SQLException {
         if (connection.isShowSchema()) {
-            try {
-                return wrapped.getSchemas(catalog, schemaPattern);
-            } catch (SQLException ex) {
-                throw new UcanaccessSQLException(ex);
-            }
+            return Try.catching(() -> wrapped.getSchemas(catalog, schemaPattern)).orThrow(UcanaccessSQLException::new);
         }
-        throw new SQLFeatureNotSupportedException("Schemas");
+        return executeQuery(NO_SCHEMAS);
     }
 
     @Override

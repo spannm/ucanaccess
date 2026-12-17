@@ -81,8 +81,8 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
             "getTableTypes",
             // lists the Access keywords understood by UCanAccess
             "getSQLKeywords",
-            // not supported
-            "getCatalogs", "getRowIdLifetime", "getSchemas",
+            // report no catalogs, schemas, row ids or pseudo columns of their own
+            "getCatalogs", "getPseudoColumns", "getRowIdLifetime", "getSchemas",
             // describe UCanAccess and the Access database rather than HSQLDB
             "getConnection", "getDatabaseMajorVersion", "getDatabaseMinorVersion", "getDatabaseProductName",
             "getDatabaseProductVersion", "getDriverMajorVersion",

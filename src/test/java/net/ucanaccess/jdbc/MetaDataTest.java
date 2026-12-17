@@ -18,6 +18,7 @@ import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
+import java.sql.RowIdLifetime;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -179,6 +180,97 @@ class MetaDataTest extends UcanaccessBaseTest {
         ucanaccess.close();
         try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
             assertThat(conn.getCatalog()).isEqualTo("PUBLIC");
+        }
+    }
+
+    /**
+     * {@code getSchema()} follows {@code getCatalog()}, tools pass both on to metadata calls.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void getSchema_withAndWithoutShowSchema_matchesCatalog(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        assertThat(ucanaccess.getSchema()).isNull();
+        ucanaccess.close();
+        try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
+            assertThat(conn.getSchema()).isEqualTo("PUBLIC");
+        }
+    }
+
+    /**
+     * Tools call these methods to build their object tree and failed on the exceptions thrown before.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void getCatalogsAndSchemas_withoutShowSchema_returnEmptyJdbcColumns(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        DatabaseMetaData dbmd = ucanaccess.getMetaData();
+        assertEmpty(dbmd.getCatalogs(), "TABLE_CAT");
+        assertEmpty(dbmd.getSchemas(), "TABLE_SCHEM", "TABLE_CATALOG");
+        assertEmpty(dbmd.getSchemas(null, "%"), "TABLE_SCHEM", "TABLE_CATALOG");
+    }
+
+    /**
+     * With {@code showSchema} the metadata reports the HSQLDB catalog and schemas as before.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void getCatalogsAndSchemas_withShowSchema_containPublic(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        ucanaccess.close();
+        try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
+            DatabaseMetaData dbmd = conn.getMetaData();
+            assertThat(readColumn(dbmd.getCatalogs(), "TABLE_CAT")).containsExactly("PUBLIC");
+            assertThat(readColumn(dbmd.getSchemas(), "TABLE_SCHEM")).contains("PUBLIC");
+        }
+    }
+
+    /**
+     * HSQLDB does not support pseudo columns, UCanAccess reports none and no row ids.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void getPseudoColumns_anyTable_returnsEmptyJdbcColumns(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        DatabaseMetaData dbmd = ucanaccess.getMetaData();
+        assertEmpty(dbmd.getPseudoColumns(null, null, "t_metadata", "%"), "TABLE_CAT", "TABLE_SCHEM", "TABLE_NAME",
+            "COLUMN_NAME", "DATA_TYPE", "COLUMN_SIZE", "DECIMAL_DIGITS", "NUM_PREC_RADIX", "COLUMN_USAGE", "REMARKS",
+            "CHAR_OCTET_LENGTH", "IS_NULLABLE");
+        assertThat(dbmd.getRowIdLifetime()).isEqualTo(RowIdLifetime.ROWID_UNSUPPORTED);
+    }
+
+    /**
+     * Checks that a metadata result has the given columns in this order and no rows, and closes it.
+     *
+     * @param rs              result to check
+     * @param expectedColumns expected column labels
+     */
+    private static void assertEmpty(ResultSet rs, String... expectedColumns) throws SQLException {
+        try (rs) {
+            ResultSetMetaData rsmd = rs.getMetaData();
+            List<String> labels = new ArrayList<>();
+            for (int i = 1; i <= rsmd.getColumnCount(); i++) {
+                labels.add(rsmd.getColumnLabel(i));
+            }
+            assertThat(labels).containsExactly(expectedColumns);
+            assertThat(rs.next()).isFalse();
+        }
+    }
+
+    /**
+     * Reads all values of one column of a metadata result and closes it.
+     *
+     * @param rs     result to read
+     * @param column column label
+     * @return the values in result order
+     */
+    private static List<String> readColumn(ResultSet rs, String column) throws SQLException {
+        try (rs) {
+            List<String> values = new ArrayList<>();
+            while (rs.next()) {
+                values.add(rs.getString(column));
+            }
+            return values;
         }
     }
 
