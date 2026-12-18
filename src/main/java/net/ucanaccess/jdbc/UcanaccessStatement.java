@@ -30,6 +30,7 @@ public class UcanaccessStatement implements Statement {
     private Map<String, String>        aliases;
     private boolean                    autoIncrementSwitched;
     private final List<String>         batch = new ArrayList<>();
+    private UcanaccessResultSet        resultSet;
 
     protected Map<String, String> getAliases() {
         return aliases;
@@ -88,9 +89,34 @@ public class UcanaccessStatement implements Statement {
         tryCatch(wrapped::clearWarnings);
     }
 
+    /** Closes the current result set as well, JDBC requires that, and HSQLDB keeps it open by default. */
     @Override
     public void close() throws UcanaccessSQLException {
+        closeResultSet();
         tryCatch(wrapped::close);
+    }
+
+    /**
+     * Closes the result set of the previous execution. Called before the statement runs again, when it is closed and
+     * when {@link #getMoreResults()} moves on.
+     */
+    protected void closeResultSet() throws UcanaccessSQLException {
+        if (resultSet != null) {
+            UcanaccessResultSet rs = resultSet;
+            resultSet = null;
+            tryCatch(rs::close);
+        }
+    }
+
+    /**
+     * Wraps a result set of the wrapped statement and keeps it as the current result, so that it can be closed later.
+     *
+     * @param  rs the result set of the wrapped statement, may be {@code null}
+     * @return    the wrapper, or {@code null} if {@code rs} is {@code null}
+     */
+    protected ResultSet wrapResultSet(ResultSet rs) {
+        resultSet = rs == null ? null : new UcanaccessResultSet(rs, this);
+        return resultSet;
     }
 
     @Override
@@ -134,6 +160,7 @@ public class UcanaccessStatement implements Statement {
      */
     private <R> R executeImpl(String sql, IThrowingSupplier<R, SQLException> supplier) throws UcanaccessSQLException {
         return tryCatch(() -> {
+            closeResultSet();
             connection.setCurrentStatement(this);
             checkLastModified();
             return supplier.get();
@@ -173,6 +200,7 @@ public class UcanaccessStatement implements Statement {
             return executeEach(sqls);
         }
         return Try.catching(() -> {
+            closeResultSet();
             connection.setCurrentStatement(this);
             checkLastModified();
             for (String sql : sqls) {
@@ -220,7 +248,7 @@ public class UcanaccessStatement implements Statement {
 
     @Override
     public ResultSet executeQuery(String sql) throws UcanaccessSQLException {
-        return executeImpl(sql, () -> new UcanaccessResultSet(wrapped.executeQuery(convertSql(sql)), this));
+        return executeImpl(sql, () -> wrapResultSet(wrapped.executeQuery(convertSql(sql))));
     }
 
     @Override
@@ -319,15 +347,21 @@ public class UcanaccessStatement implements Statement {
         return tryCatch(wrapped::getMaxRows);
     }
 
+    /** Closes the current result set and moves to the next result, Access SQL has only one. */
     @Override
     public boolean getMoreResults() throws UcanaccessSQLException {
-        autoIncrementSwitched = false;
-        return tryCatch(() -> wrapped.getMoreResults());
+        return getMoreResults(CLOSE_CURRENT_RESULT);
     }
 
+    /** Moves to the next result and closes the current result set unless {@code current} is {@code KEEP_CURRENT_RESULT}. */
     @Override
     public boolean getMoreResults(int current) throws UcanaccessSQLException {
         autoIncrementSwitched = false;
+        if (current == KEEP_CURRENT_RESULT) {
+            resultSet = null;
+        } else {
+            closeResultSet();
+        }
         return tryCatch(() -> wrapped.getMoreResults(current));
     }
 
@@ -342,10 +376,11 @@ public class UcanaccessStatement implements Statement {
         if (autoIncrementSwitched) {
             return null;
         }
-        return tryCatch(() -> {
-            ResultSet rs = wrapped.getResultSet();
-            return wrapped == null || rs == null ? null : new UcanaccessResultSet(rs, this);
-        });
+        // HSQLDB hands out its result set only once, later calls return the one kept here
+        if (resultSet != null) {
+            return resultSet;
+        }
+        return tryCatch(() -> wrapResultSet(wrapped.getResultSet()));
     }
 
     @Override

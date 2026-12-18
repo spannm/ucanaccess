@@ -183,6 +183,7 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
     @Override
     public boolean execute() throws UcanaccessSQLException {
         return tryCatch(() -> {
+            closeResultSet();
             if (wrappedPs == null) {
                 return super.wrapped.execute(sql);
             }
@@ -196,10 +197,11 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
     @Override
     public ResultSet executeQuery() throws UcanaccessSQLException {
         return tryCatch(() -> {
+            closeResultSet();
             preprocess();
             getConnection().setCurrentStatement(this);
             checkLastModified();
-            return new UcanaccessResultSet(wrappedPs.executeQuery(), this);
+            return wrapResultSet(wrappedPs.executeQuery());
         });
     }
 
@@ -212,6 +214,7 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
     @Override
     public int executeUpdate() throws UcanaccessSQLException {
         return tryCatch(() -> {
+            closeResultSet();
             if (wrappedPs == null) {
                 return super.wrapped.executeUpdate(sql);
             }
