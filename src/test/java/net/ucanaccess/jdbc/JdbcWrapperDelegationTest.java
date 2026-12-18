@@ -97,8 +97,8 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
     @Test
     void testStatementDelegates() throws Exception {
         assertDelegation(Statement.class, d -> new UcanaccessStatement(d, mock(UcanaccessConnection.class)), Set.of(
-            // checks the type of the wrapped statement itself
-            "closeOnCompletion",
+            // HSQLDB ignores closeOnCompletion, UCanAccess keeps the setting itself
+            "closeOnCompletion", "isCloseOnCompletion",
             // generated keys are tracked by UCanAccess
             "getGeneratedKeys",
             // returns the UCanAccess connection
@@ -111,8 +111,8 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
     void testPreparedStatementDelegates() throws Exception {
         assertDelegation(PreparedStatement.class,
             d -> new UcanaccessPreparedStatement(new NormalizedSQL(), d, mock(UcanaccessConnection.class)), Set.of(
-            // checks the type of the wrapped statement itself
-            "closeOnCompletion",
+            // HSQLDB ignores closeOnCompletion, UCanAccess keeps the setting itself
+            "closeOnCompletion", "isCloseOnCompletion",
             // generated keys are tracked by UCanAccess
             "getGeneratedKeys",
             // returns the UCanAccess connection
@@ -127,8 +127,8 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
     void testCallableStatementDelegates() throws Exception {
         assertDelegation(CallableStatement.class,
             d -> new UcanaccessCallableStatement(new NormalizedSQL(), d, mock(UcanaccessConnection.class)), Set.of(
-            // checks the type of the wrapped statement itself
-            "closeOnCompletion",
+            // HSQLDB ignores closeOnCompletion, UCanAccess keeps the setting itself
+            "closeOnCompletion", "isCloseOnCompletion",
             // generated keys are tracked by UCanAccess
             "getGeneratedKeys",
             // returns the UCanAccess connection

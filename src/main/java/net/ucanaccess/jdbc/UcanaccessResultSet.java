@@ -106,12 +106,16 @@ public class UcanaccessResultSet implements ResultSet {
         }
     }
 
+    /** Closes the result set and tells the statement, which may close on completion. */
     @Override
     public void close() throws SQLException {
         try {
             wrapped.close();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
+        }
+        if (wrappedStatement != null) {
+            wrappedStatement.resultSetClosed(this);
         }
     }
 

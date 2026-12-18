@@ -5,8 +5,6 @@ import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.util.IThrowingRunnable;
 import net.ucanaccess.util.IThrowingSupplier;
 import net.ucanaccess.util.Try;
-import org.hsqldb.jdbc.JDBCPreparedStatement;
-import org.hsqldb.jdbc.JDBCStatement;
 
 import java.sql.BatchUpdateException;
 import java.sql.Connection;
@@ -31,6 +29,7 @@ public class UcanaccessStatement implements Statement {
     private boolean                    autoIncrementSwitched;
     private final List<String>         batch = new ArrayList<>();
     private UcanaccessResultSet        resultSet;
+    private boolean                    closeOnCompletion;
 
     protected Map<String, String> getAliases() {
         return aliases;
@@ -67,9 +66,7 @@ public class UcanaccessStatement implements Statement {
      */
     @Override
     public void addBatch(String sql) throws UcanaccessSQLException {
-        if (isClosed()) {
-            throw new UcanaccessSQLException("Statement is closed");
-        }
+        checkOpen();
         batch.add(sql);
     }
 
@@ -119,20 +116,42 @@ public class UcanaccessStatement implements Statement {
         return resultSet;
     }
 
+    /**
+     * Closes the statement once the application closes its result set. HSQLDB ignores this setting, and it would be lost
+     * when the wrapped statement is replaced after a reload.
+     */
     @Override
     public void closeOnCompletion() throws UcanaccessSQLException {
-        tryCatch(() -> {
-            if (wrapped instanceof JDBCStatement) {
-                ((JDBCStatement) wrapped).closeOnCompletion();
-            } else if (wrapped instanceof JDBCPreparedStatement) {
-                ((JDBCPreparedStatement) wrapped).closeOnCompletion();
-            } else if (wrapped instanceof UcanaccessStatement) {
-                UcanaccessStatement stat = (UcanaccessStatement) wrapped;
-                stat.closeOnCompletion();
-            } else {
-                throw new UcanaccessSQLException("Internal error. Object 'wrapped' is neither a JDBCStatement nor a JDBCPreparedStatement");
+        checkOpen();
+        closeOnCompletion = true;
+    }
+
+    /**
+     * Called by a result set of this statement after it was closed. Closes the statement if
+     * {@link #closeOnCompletion()} was requested and the result set is the current one. Result sets the statement
+     * closes itself, before it runs again, are no longer current and leave it open.
+     *
+     * @param rs the closed result set
+     */
+    @SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"}) // only the current result set counts
+    void resultSetClosed(UcanaccessResultSet rs) throws UcanaccessSQLException {
+        if (rs == resultSet) {
+            resultSet = null;
+            if (closeOnCompletion) {
+                close();
             }
-        });
+        }
+    }
+
+    /**
+     * Throws if the statement is closed.
+     *
+     * @throws UcanaccessSQLException if the statement is closed
+     */
+    private void checkOpen() throws UcanaccessSQLException {
+        if (isClosed()) {
+            throw new UcanaccessSQLException("Statement is closed");
+        }
     }
 
     @SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"}) // identity tells whether the connection was replaced
@@ -426,7 +445,8 @@ public class UcanaccessStatement implements Statement {
 
     @Override
     public boolean isCloseOnCompletion() throws UcanaccessSQLException {
-        return tryCatch(wrapped::isCloseOnCompletion);
+        checkOpen();
+        return closeOnCompletion;
     }
 
     @Override
