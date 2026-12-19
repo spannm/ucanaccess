@@ -739,11 +739,25 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
             return;
         }
         PreparedStatement old = wrappedPs;
-        wrappedPs = tryCatch(() -> getConnection().getHSQLDBConnection().prepareStatement(sql,
+        wrappedPs = tryCatch(() -> prepare(sql,
             wrappedPs.getResultSetType(), wrappedPs.getResultSetConcurrency(), wrappedPs.getResultSetHoldability()));
         reset(wrappedPs);
         parametersReset();
         tryCatch(old::close);
+    }
+
+    /**
+     * Prepares the SQL on the current HSQLDB connection, used by {@link #reset()}.
+     *
+     * @param  hsqlSql      the SQL already converted for HSQLDB
+     * @param  type         the result set type
+     * @param  concurrency  the result set concurrency
+     * @param  holdability  the result set holdability
+     * @return              the new HSQLDB statement
+     * @throws SQLException if HSQLDB cannot prepare the SQL
+     */
+    protected PreparedStatement prepare(String hsqlSql, int type, int concurrency, int holdability) throws SQLException {
+        return getConnection().getHSQLDBConnection().prepareStatement(hsqlSql, type, concurrency, holdability);
     }
 
 }
