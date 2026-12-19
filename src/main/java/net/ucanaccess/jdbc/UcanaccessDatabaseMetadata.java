@@ -326,7 +326,7 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
     @Override
     public ResultSet getClientInfoProperties() throws SQLException {
         try {
-            return executeQuery("SELECT * FROM UCA_METADATA.PROP");
+            return executeQuery("SELECT * FROM UCA_METADATA.PROP " + ORDER_BY + " NAME");
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -353,7 +353,8 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
                 + and(TABLE_CATALOG, "=", PUBLIC, " WHERE ")
                 + and("TABLE_SCHEMA", "=", PUBLIC)
                 + and(TABLE_NAME, "=", table)
-                + and(COLUMN_NAME, LIKE, columnNamePattern);
+                + and(COLUMN_NAME, LIKE, columnNamePattern)
+                + " " + ORDER_BY + " " + COLUMN_NAME + ", PRIVILEGE";
 
             return executeQuery(select);
         } catch (SQLException ex) {
@@ -382,7 +383,8 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
                 + and(TABLE_CAT, "=", PUBLIC, " WHERE ")
                 + and(TABLE_SCHEM, "=", PUBLIC)
                 + and(TABLE_NAME, LIKE, tableNamePattern)
-                + and(COLUMN_NAME, LIKE, columnNamePattern);
+                + and(COLUMN_NAME, LIKE, columnNamePattern)
+                + " " + ORDER_BY + " " + TABLE_NAME + ", ORDINAL_POSITION";
 
             return executeQuery(select);
         } catch (SQLException ex) {
@@ -687,7 +689,8 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
                 + on(List.of(TABLE_NAME, COLUMN_NAME), List.of(ESCAPED_TABLE_NAME, ESCAPED_COLUMN_NAME))
                 + and(TABLE_CAT, "=", PUBLIC)
                 + and(TABLE_SCHEM, "=", PUBLIC, " WHERE ")
-                + and(TABLE_NAME, "=", table) + nuS;
+                + and(TABLE_NAME, "=", table) + nuS
+                + " " + ORDER_BY + " NON_UNIQUE, TYPE, INDEX_NAME, ORDINAL_POSITION";
 
             return executeQuery(select);
         } catch (SQLException ex) {
@@ -1144,7 +1147,8 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
                 + on(List.of(TABLE_NAME), List.of(ESCAPED_TABLE_NAME))
                 + and(TABLE_CATALOG, "=", PUBLIC, " WHERE ")
                 + and("TABLE_SCHEMA", "=", PUBLIC)
-                + and(TABLE_NAME, LIKE, tableNamePattern);
+                + and(TABLE_NAME, LIKE, tableNamePattern)
+                + " " + ORDER_BY + " " + TABLE_NAME + ", PRIVILEGE";
 
             return executeQuery(select);
         } catch (SQLException ex) {
@@ -1170,7 +1174,8 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
                 + and(TABLE_CAT, "=", PUBLIC, " WHERE ")
                 + and(TABLE_SCHEM, "=", PUBLIC)
                 + and(TABLE_NAME, LIKE, tableNamePattern)
-                + in(CUSTOM_ALIAS, "TYPE", types);
+                + in(CUSTOM_ALIAS, "TYPE", types)
+                + " " + ORDER_BY + " TABLE_TYPE, " + TABLE_NAME;
 
             return executeQuery(select);
         } catch (SQLException ex) {
