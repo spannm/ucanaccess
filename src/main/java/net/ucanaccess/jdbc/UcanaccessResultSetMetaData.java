@@ -99,14 +99,18 @@ public class UcanaccessResultSetMetaData implements ResultSetMetaData {
         return wrapped.getSchemaName(column);
     }
 
+    /**
+     * Returns the Access name of the table the column comes from, or an empty string for an expression or a column of
+     * a subquery, as JDBC requires.
+     */
     @Override
     public String getTableName(int column) throws SQLException {
-
-        String tableName = SQLConverter.preEscapingIdentifier(wrapped.getTableName(column));
-        if (SYSTEM_SUBQUERY.equals(tableName)) {
-            return tableName;
+        String hsqlName = wrapped.getTableName(column);
+        if (hsqlName == null || hsqlName.isEmpty() || SYSTEM_SUBQUERY.equals(hsqlName)) {
+            return "";
         }
-        return metadata.getTableName(tableName);
+        String tableName = metadata.getTableName(SQLConverter.preEscapingIdentifier(hsqlName));
+        return tableName == null ? hsqlName : tableName;
     }
 
     @Override
