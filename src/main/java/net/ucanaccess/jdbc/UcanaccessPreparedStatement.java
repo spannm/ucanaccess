@@ -225,9 +225,21 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
         });
     }
 
+    /**
+     * Returns the metadata of the result set this statement will produce, with the same column names and labels as
+     * {@code getMetaData()} of the result set.
+     *
+     * @return the metadata, or {@code null} if the statement returns no result set
+     */
     @Override
     public ResultSetMetaData getMetaData() throws UcanaccessSQLException {
-        return tryCatch(wrappedPs::getMetaData);
+        if (wrappedPs == null) {
+            return null;
+        }
+        return tryCatch(() -> {
+            ResultSetMetaData rsmd = wrappedPs.getMetaData();
+            return rsmd == null ? null : new UcanaccessResultSetMetaData(rsmd, getAliases(), wrappedPs.getConnection());
+        });
     }
 
     @Override

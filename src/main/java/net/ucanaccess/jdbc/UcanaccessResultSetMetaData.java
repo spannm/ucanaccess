@@ -5,6 +5,7 @@ import static net.ucanaccess.type.SqlConstants.SYSTEM_SUBQUERY;
 import net.ucanaccess.converters.Metadata;
 import net.ucanaccess.converters.SQLConverter;
 
+import java.sql.Connection;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.util.Map;
@@ -18,10 +19,23 @@ public class UcanaccessResultSetMetaData implements ResultSetMetaData {
 
     public UcanaccessResultSetMetaData(ResultSetMetaData wrapped, Map<String, String> aliases,
             UcanaccessResultSet resultSet) throws SQLException {
-        this.wrapped = wrapped;
+        this(wrapped, aliases, resultSet.getWrapped().getStatement().getConnection());
+    }
 
+    /**
+     * Wraps metadata that does not come from a result set, such as that of a prepared statement before it runs.
+     *
+     * @param  wrapped      the metadata of HSQLDB
+     * @param  aliases      the column aliases of the statement
+     * @param  hsqldbConn   the HSQLDB connection, which holds the metadata tables
+     * @throws SQLException if the metadata tables cannot be read
+     * @since 5.5.0
+     */
+    public UcanaccessResultSetMetaData(ResultSetMetaData wrapped, Map<String, String> aliases, Connection hsqldbConn)
+            throws SQLException {
+        this.wrapped = wrapped;
         // the metadata tables are read from HSQLDB directly
-        metadata = new Metadata(resultSet.getWrapped().getStatement().getConnection());
+        metadata = new Metadata(hsqldbConn);
         this.aliases = aliases;
     }
 
