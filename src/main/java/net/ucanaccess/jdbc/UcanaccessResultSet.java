@@ -523,6 +523,11 @@ public class UcanaccessResultSet implements ResultSet {
         }
     }
 
+    /** Tells whether the connection reports schema and catalog, {@code false} without a statement. */
+    boolean isShowSchema() {
+        return wrappedStatement != null && wrappedStatement.getConnection().isShowSchema();
+    }
+
     @Override
     public ResultSetMetaData getMetaData() throws SQLException {
         try {

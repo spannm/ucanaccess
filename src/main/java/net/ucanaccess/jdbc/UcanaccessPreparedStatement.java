@@ -274,7 +274,8 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
         }
         return tryCatch(() -> {
             ResultSetMetaData rsmd = wrappedPs.getMetaData();
-            return rsmd == null ? null : new UcanaccessResultSetMetaData(rsmd, getAliases(), wrappedPs.getConnection());
+            return rsmd == null ? null : new UcanaccessResultSetMetaData(rsmd, getAliases(), wrappedPs.getConnection(),
+                getConnection().isShowSchema());
         });
     }
 

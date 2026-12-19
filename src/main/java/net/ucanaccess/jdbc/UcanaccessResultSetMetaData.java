@@ -16,10 +16,12 @@ public class UcanaccessResultSetMetaData implements ResultSetMetaData {
     private final Metadata            metadata;
 
     private final Map<String, String> aliases;
+    /** Whether the connection reports schema and catalog, see {@link UcanaccessConnection#isShowSchema()}. */
+    private final boolean             showSchema;
 
     public UcanaccessResultSetMetaData(ResultSetMetaData wrapped, Map<String, String> aliases,
             UcanaccessResultSet resultSet) throws SQLException {
-        this(wrapped, aliases, resultSet.getWrapped().getStatement().getConnection());
+        this(wrapped, aliases, resultSet.getWrapped().getStatement().getConnection(), resultSet.isShowSchema());
     }
 
     /**
@@ -28,20 +30,26 @@ public class UcanaccessResultSetMetaData implements ResultSetMetaData {
      * @param  wrapped      the metadata of HSQLDB
      * @param  aliases      the column aliases of the statement
      * @param  hsqldbConn   the HSQLDB connection, which holds the metadata tables
+     * @param  showSchema   whether the connection reports schema and catalog {@code PUBLIC}
      * @throws SQLException if the metadata tables cannot be read
      * @since 5.5.0
      */
-    public UcanaccessResultSetMetaData(ResultSetMetaData wrapped, Map<String, String> aliases, Connection hsqldbConn)
-            throws SQLException {
+    public UcanaccessResultSetMetaData(ResultSetMetaData wrapped, Map<String, String> aliases, Connection hsqldbConn,
+            boolean showSchema) throws SQLException {
         this.wrapped = wrapped;
         // the metadata tables are read from HSQLDB directly
         metadata = new Metadata(hsqldbConn);
         this.aliases = aliases;
+        this.showSchema = showSchema;
     }
 
+    /**
+     * Returns the catalog of the table the column comes from, which is {@code PUBLIC} with {@code showSchema} like
+     * {@link UcanaccessConnection#getCatalog()}, otherwise or where no table applies an empty string.
+     */
     @Override
     public String getCatalogName(int column) throws SQLException {
-        return wrapped.getCatalogName(column);
+        return hasTable(column) ? wrapped.getCatalogName(column) : "";
     }
 
     @Override
@@ -94,9 +102,18 @@ public class UcanaccessResultSetMetaData implements ResultSetMetaData {
         return wrapped.getScale(column);
     }
 
+    /**
+     * Returns the schema of the table the column comes from, which is {@code PUBLIC} with {@code showSchema} like
+     * {@link UcanaccessConnection#getSchema()}, otherwise or where no table applies an empty string.
+     */
     @Override
     public String getSchemaName(int column) throws SQLException {
-        return wrapped.getSchemaName(column);
+        return hasTable(column) ? wrapped.getSchemaName(column) : "";
+    }
+
+    /** Tells whether schema and catalog are reported, that is with {@code showSchema} for a table column. */
+    private boolean hasTable(int column) throws SQLException {
+        return showSchema && !getTableName(column).isEmpty();
     }
 
     /**
