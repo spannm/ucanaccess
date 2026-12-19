@@ -577,12 +577,14 @@ public class UcanaccessStatement implements Statement {
             int fetchDir = wrapped.getFetchDirection();
             int fetchSz = wrapped.getFetchSize();
             int qryTimeout = wrapped.getQueryTimeout();
+            boolean poolable = wrapped.isPoolable();
             wrapped = st;
             wrapped.setMaxRows(maxRows);
             wrapped.setMaxFieldSize(maxFldSz);
             wrapped.setFetchDirection(fetchDir);
             wrapped.setFetchSize(fetchSz);
             wrapped.setQueryTimeout(qryTimeout);
+            wrapped.setPoolable(poolable);
         });
     }
 

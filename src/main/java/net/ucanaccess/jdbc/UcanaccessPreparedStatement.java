@@ -12,21 +12,31 @@ import java.net.URL;
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class UcanaccessPreparedStatement extends UcanaccessStatement implements PreparedStatement {
 
-    private PreparedStatement                  wrappedPs;
-    private String                             sql;
-    private final Map<Integer, ParameterReset> memento = new HashMap<>();
+    private PreparedStatement                        wrappedPs;
+    private String                                   sql;
+    /** The converted SQL with {@code @@IDENTITY} still in it, {@code null} if the SQL does not use it. */
+    private String                                   identitySql;
+    private final Map<Integer, ParameterReset>       memento         = new HashMap<>();
+    /** The parameters of each {@link #addBatch()} call, so that a new HSQLDB statement gets the batch again. */
+    private final List<Map<Integer, ParameterReset>> batchParameters = new ArrayList<>();
 
     @SuppressWarnings("this-escape")
     public UcanaccessPreparedStatement(NormalizedSQL nsql, PreparedStatement hidden, UcanaccessConnection conn) throws SQLException {
         super(hidden, conn);
         sql = nsql.getSql();
+        if (hidden != null && sql != null && SQLConverter.hasIdentity(sql)) {
+            identitySql = sql;
+            sql = conn.preprocess(identitySql);
+        }
         setAliases(nsql.getAliases());
         wrappedPs = hidden;
         if (hidden == null) {
@@ -75,10 +85,13 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
         memento.put((Integer) args[0], new ParameterReset(methodName, ac, args));
     }
 
-    private void parametersReset() {
-        for (ParameterReset pr : memento.values()) {
-            pr.execute();
+    /** Sets the parameters again on a new HSQLDB statement: first those of each batch entry, then the current ones. */
+    private void parametersReset() throws SQLException {
+        for (Map<Integer, ParameterReset> parameters : batchParameters) {
+            parameters.values().forEach(ParameterReset::execute);
+            wrappedPs.addBatch();
         }
+        memento.values().forEach(ParameterReset::execute);
     }
 
     private Reader markableReader(Reader r) throws UcanaccessSQLException {
@@ -153,23 +166,35 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
         tryCatch(is::reset);
     }
 
+    /** Puts the last generated key in place of {@code @@IDENTITY} and prepares the statement again if the key changed. */
     private void preprocess() throws UcanaccessSQLException {
-        if (SQLConverter.hasIdentity(sql)) {
-            sql = SQLConverter.preprocess(sql, getConnection().getLastGeneratedKey());
-            reset();
+        if (identitySql != null) {
+            String current = getConnection().preprocess(identitySql);
+            if (!current.equals(sql)) {
+                sql = current;
+                reset();
+            }
         }
-
     }
 
     @Override
     public void addBatch() throws UcanaccessSQLException {
-        tryCatch(() -> wrappedPs.addBatch());
+        tryCatch(() -> {
+            wrappedPs.addBatch();
+            batchParameters.add(new HashMap<>(memento));
+        });
     }
 
     /** Passes the call to HSQLDB, which rejects it for a prepared statement as JDBC requires. */
     @Override
     public void addBatch(String batchSql) throws UcanaccessSQLException {
         tryCatch(() -> wrappedPs.addBatch(batchSql));
+    }
+
+    @Override
+    public void clearBatch() throws UcanaccessSQLException {
+        batchParameters.clear();
+        super.clearBatch();
     }
 
     @Override
@@ -192,6 +217,17 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
             checkLastModified();
             return new Execute(this).execute();
         });
+    }
+
+    /** Runs the batch with the current {@code @@IDENTITY}, like {@link #executeUpdate()}. */
+    @Override
+    public int[] executeBatch() throws SQLException {
+        try {
+            preprocess();
+            return super.executeBatch();
+        } finally {
+            batchParameters.clear();
+        }
     }
 
     @Override
@@ -754,7 +790,7 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
         wrappedPs = tryCatch(() -> prepare(sql,
             wrappedPs.getResultSetType(), wrappedPs.getResultSetConcurrency(), wrappedPs.getResultSetHoldability()));
         reset(wrappedPs);
-        parametersReset();
+        tryCatch(this::parametersReset);
         tryCatch(old::close);
     }
 

@@ -55,17 +55,16 @@ class CallableStatementTest extends UcanaccessBaseTest {
     }
 
     /**
-     * {@code @@IDENTITY} makes every execution prepare the statement again, which must keep the parameters set by
+     * A new {@code @@IDENTITY} makes the execution prepare the statement again, which must keep the parameters set by
      * {@code setInt} and leave a usable callable statement behind.
      */
     @ParameterizedTest(name = "[{index}] {0}")
     @AccessDefaultVersionSource
     void execute_identityPreparesAgain_keepsParametersAndStatement(AccessVersion accessVersion) throws SQLException {
         init(accessVersion);
-        try (Statement st = ucanaccess.createStatement()) {
+        try (Statement st = ucanaccess.createStatement();
+             CallableStatement cs = ucanaccess.prepareCall("SELECT num FROM t_cs WHERE id = @@IDENTITY AND num = ?")) {
             st.executeUpdate("INSERT INTO t_cs (num) VALUES (5)");
-        }
-        try (CallableStatement cs = ucanaccess.prepareCall("SELECT num FROM t_cs WHERE id = @@IDENTITY AND num = ?")) {
             cs.setInt(1, 5);
             try (ResultSet rs = cs.executeQuery()) {
                 assertThat(rs.next()).isTrue();
