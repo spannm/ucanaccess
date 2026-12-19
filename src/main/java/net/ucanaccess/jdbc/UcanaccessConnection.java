@@ -37,6 +37,8 @@ public class UcanaccessConnection implements Connection {
     private DBReference                       ref;
     private boolean                           checkModified = false;
     private boolean                           autoCommit    = true;
+    /** Set by {@link #setReadOnly(boolean)}, applied again when the HSQLDB connection is replaced. */
+    private boolean                           readOnly;
     private Properties                        clientInfo;
     private Session                           session;
     private SQLWarning                        warnings;
@@ -521,9 +523,20 @@ public class UcanaccessConnection implements Connection {
         return closed.get();
     }
 
+    /** Tells whether the application made the connection read-only or the Access file can only be read. */
     @Override
     public boolean isReadOnly() throws SQLException {
         checkClosed();
+        return readOnly || isDatabaseReadOnly();
+    }
+
+    /**
+     * Tells whether the Access file can only be read, because it is opened read-only or its format is not writable.
+     *
+     * @return                        {@code true} if the database is read-only
+     * @throws UcanaccessSQLException if the file lock cannot be checked
+     */
+    boolean isDatabaseReadOnly() throws UcanaccessSQLException {
         return ref.isReadOnly();
     }
 
@@ -764,14 +777,46 @@ public class UcanaccessConnection implements Connection {
         // catalogs are not supported, the JDBC spec asks to silently ignore the call
     }
 
+    /** Adds a warning for each property, see {@link #setClientInfo(String, String)}. */
     @Override
     public void setClientInfo(Properties properties) throws SQLClientInfoException {
-        hsqlDBConnection.setClientInfo(properties);
+        checkClientInfoOpen(properties.stringPropertyNames());
+        properties.stringPropertyNames().forEach(this::warnClientInfo);
     }
 
+    /**
+     * Adds a warning and keeps the connection unchanged: the connection properties cannot be changed once connected,
+     * and UCanAccess supports no other client info.
+     */
     @Override
     public void setClientInfo(String name, String value) throws SQLClientInfoException {
-        hsqlDBConnection.setClientInfo(name, value);
+        checkClientInfoOpen(Set.of(name));
+        warnClientInfo(name);
+    }
+
+    /**
+     * Throws the exception JDBC requires for {@code setClientInfo} on a closed connection.
+     *
+     * @param  names                  the names of the properties to be set
+     * @throws SQLClientInfoException if the connection is closed
+     */
+    private void checkClientInfoOpen(Set<String> names) throws SQLClientInfoException {
+        if (isClosed()) {
+            Map<String, ClientInfoStatus> failed = new HashMap<>();
+            names.forEach(name -> failed.put(name, ClientInfoStatus.REASON_UNKNOWN));
+            throw new SQLClientInfoException("Connection is closed", "08003", failed);
+        }
+    }
+
+    /**
+     * Adds the warning that a client info property was not set.
+     *
+     * @param name the name of the property
+     */
+    private void warnClientInfo(String name) {
+        addWarnings(new SQLWarning(Property.parse(name) == null
+            ? String.format("Client info property %s is not supported", name)
+            : String.format("Connection property %s cannot be changed on an open connection", name)));
     }
 
     @Override
@@ -783,10 +828,14 @@ public class UcanaccessConnection implements Connection {
         }
     }
 
+    /**
+     * Makes HSQLDB reject changes while {@code readOnly} is {@code true}. A read-only Access file stays read-only.
+     */
     @Override
     public void setReadOnly(boolean readOnly) throws SQLException {
         try {
             hsqlDBConnection.setReadOnly(readOnly);
+            this.readOnly = readOnly;
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -863,6 +912,7 @@ public class UcanaccessConnection implements Connection {
         try {
 
             checkModified = false;
+            Connection previous = hsqlDBConnection;
             if (!refId.equals(ref.getId())) {
                 hsqlDBConnection = ref.getHSQLDBConnection(session);
             }
@@ -870,6 +920,9 @@ public class UcanaccessConnection implements Connection {
                 hsqlDBConnection = ref.checkLastModified(hsqlDBConnection, session);
             }
             refId = ref.getId();
+            if (readOnly && hsqlDBConnection != previous) {
+                hsqlDBConnection.setReadOnly(true);
+            }
 
         } catch (Exception ex) {
             throw UcanaccessSQLException.wrap(ex);

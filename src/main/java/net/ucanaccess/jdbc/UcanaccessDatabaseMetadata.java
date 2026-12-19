@@ -1260,13 +1260,10 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /** Tells whether the Access file can only be read, whatever {@code Connection.setReadOnly} was set to. */
     @Override
     public boolean isReadOnly() throws SQLException {
-        try {
-            return wrapped.isReadOnly();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+        return connection.isDatabaseReadOnly();
     }
 
     @Override

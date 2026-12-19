@@ -88,6 +88,8 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
             "getDatabaseProductVersion", "getDriverMajorVersion",
             "getDriverMinorVersion", "getDriverName", "getDriverVersion", "getIdentifierQuoteString", "getSchemaTerm",
             "getURL", "generatedKeyAlwaysReturned", "getJDBCMajorVersion", "getJDBCMinorVersion",
+            // the read-only state of the Access file, not of the HSQLDB connection
+            "isReadOnly",
             // Access keeps identifiers as written and compares them case-insensitively
             "storesLowerCaseIdentifiers", "storesLowerCaseQuotedIdentifiers", "storesMixedCaseIdentifiers",
             "storesMixedCaseQuotedIdentifiers", "storesUpperCaseIdentifiers", "storesUpperCaseQuotedIdentifiers",
@@ -151,7 +153,7 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
             // transactions are written through to the Access database
             "commit", "rollback", "releaseSavepoint", "setAutoCommit", "getAutoCommit",
             // state kept by UCanAccess
-            "clearWarnings", "getWarnings", "getClientInfo", "isReadOnly", "isClosed",
+            "clearWarnings", "getWarnings", "getClientInfo", "setClientInfo", "isReadOnly", "isClosed",
             // converts Access SQL
             "nativeSQL",
             // wraps the blob for OLE handling
