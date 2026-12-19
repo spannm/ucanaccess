@@ -407,8 +407,11 @@ public class Persist2Jet {
         return tn;
     }
 
+    /**
+     * Returns the type name stored in the UCanAccess metadata, the same name {@link LoadJet} stores for the column.
+     */
     private String getUcaMetadataTypeName(int colIdx, ColumnBuilder cb, String[] types) {
-        String ucaMetadataTypeName = cb.getType().name();
+        String ucaMetadataTypeName = cb.isAutoNumber() && DataType.LONG.equals(cb.getType()) ? "COUNTER" : cb.getType().name();
         if (types != null && colIdx < types.length && "HYPERLINK".equalsIgnoreCase(types[colIdx])) {
             ucaMetadataTypeName = types[colIdx].toUpperCase(Locale.US);
         }

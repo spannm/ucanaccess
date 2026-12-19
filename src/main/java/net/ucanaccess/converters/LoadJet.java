@@ -646,6 +646,8 @@ public class LoadJet {
                         colType = "COUNTER";
                     }
 
+                } else if (DataType.GUID.equals(col.getType())) {
+                    colType = "REPLICATIONID"; // a GUID without autonumber is not auto increment
                 } else if (col.isHyperlink()) {
                     colType = "HYPERLINK";
                 }
