@@ -1,6 +1,7 @@
 package net.ucanaccess.jdbc;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.spannm.jackcess.Database.FileFormat;
 import net.ucanaccess.converters.Metadata.Property;
@@ -313,6 +314,46 @@ class MetaDataTest extends UcanaccessBaseTest {
         createNamedTables();
         assertThat(readColumn(ucanaccess.getMetaData().getPrimaryKeys(null, null, table), "COLUMN_NAME"))
             .containsExactly("id");
+    }
+
+    /**
+     * Keyword table names were not resolved, so {@code Order} returned no columns.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @ValueSource(strings = {"Order", "order", "\"Order\"", "O'Brien", "1st"})
+    void getBestRowIdentifier_tableName_findsKey(String table) throws SQLException {
+        createNamedTables();
+        DatabaseMetaData dbmd = ucanaccess.getMetaData();
+        assertThat(readColumn(dbmd.getBestRowIdentifier(null, null, table, DatabaseMetaData.bestRowTransaction, false),
+            "COLUMN_NAME")).containsExactly("id");
+    }
+
+    /**
+     * The scope was ignored, the key columns, valid within a transaction, came back for a session, too.
+     */
+    @ParameterizedTest(name = "[{index}] {0} -> {1}")
+    @CsvSource({
+        "0, 1",
+        "1, 1",
+        "2, 0"
+    })
+    void getBestRowIdentifier_scope_returnsColumnsValidForScope(int scope, int expectedCount) throws SQLException {
+        createNamedTables();
+        assertThat(readColumn(ucanaccess.getMetaData().getBestRowIdentifier(null, null, "Order", scope, true),
+            "COLUMN_NAME")).hasSize(expectedCount);
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}, {1}")
+    @CsvSource(nullValues = "null", value = {
+        "null,  1",
+        "Order, -1",
+        "Order, 3"
+    })
+    void getBestRowIdentifier_invalidArgument_throws(String table, int scope) throws SQLException {
+        createNamedTables();
+        DatabaseMetaData dbmd = ucanaccess.getMetaData();
+        assertThatThrownBy(() -> dbmd.getBestRowIdentifier(null, null, table, scope, true))
+            .isInstanceOf(SQLException.class);
     }
 
     @ParameterizedTest(name = "[{index}] {0}")

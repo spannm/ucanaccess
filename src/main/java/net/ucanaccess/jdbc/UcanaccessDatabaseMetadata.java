@@ -267,24 +267,44 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Returns the columns that identify a row of the table, valid at least for the given scope. The table name is
+     * resolved like in {@link #getPrimaryKeys(String, String, String)}.
+     *
+     * @param  catalog      the catalog, {@code null} or {@code PUBLIC} for the Access tables
+     * @param  schema       the schema, {@code null} or {@code PUBLIC} for the Access tables
+     * @param  table        the table name, not a pattern
+     * @param  scope        one of {@code bestRowTemporary}, {@code bestRowTransaction} or {@code bestRowSession}
+     * @param  nullable     whether to include columns that may be {@code null}
+     * @return the identifying columns, ordered by {@code SCOPE}
+     * @throws SQLException if {@code table} is {@code null} or {@code scope} is not a known scope
+     */
     @Override
     public ResultSet getBestRowIdentifier(String catalog, String schema, String table, int scope, boolean nullable) throws SQLException {
-        table = SQLConverter.escapeIdentifier(table).toUpperCase(Locale.ROOT);
-
+        if (table == null) {
+            throw new InvalidParameterException("table", table);
+        } else if (scope < bestRowTemporary || scope > bestRowSession) {
+            throw new InvalidParameterException("scope", scope);
+        }
         try {
-
-            Integer[] scopeArr = {bestRowTemporary, bestRowTransaction, bestRowSession};
-
+            String tn = normalizeName(table);
+            if (invokeWrapper(catalog, schema)) {
+                return wrapped.getBestRowIdentifier(catalog, schema, tn, scope, nullable);
+            }
+            String cat = connection.isShowSchema() ? PUBLIC : null;
+            String schem = connection.isShowSchema() ? PUBLIC : null;
             String nullableS = nullable ? null : String.valueOf(columnNoNulls);
+            // a column valid for a longer scope is valid for the requested one, too
             String sql = select("SYSTEM_BESTROWIDENTIFIER",
                     List.of(TABLE_CAT, TABLE_SCHEM, TABLE_NAME, COLUMN_NAME),
-                    Arrays.asList(null, null, TABLE_NAME, COLUMN_NAME))
+                    Arrays.asList(cat, schem, TABLE_NAME, COLUMN_NAME))
                     + from("SYSTEM_BESTROWIDENTIFIER", COLUMNS_VIEW)
                     + on(List.of(TABLE_NAME, COLUMN_NAME), List.of(ESCAPED_TABLE_NAME, ESCAPED_COLUMN_NAME))
                     + and(TABLE_CAT, "=", PUBLIC, " WHERE ")
-                    + and(TABLE_SCHEM, "=", schema) + and(TABLE_NAME, "=", table)
+                    + and(TABLE_SCHEM, "=", PUBLIC) + and(TABLE_NAME, "=", tn)
                     + and("NULLABLE", "=", nullableS, false)
-                    + in(NATIVE_ALIAS, "SCOPE", scopeArr);
+                    + and(NATIVE_ALIAS + "SCOPE", ">=", String.valueOf(scope), false)
+                    + " " + ORDER_BY + " " + NATIVE_ALIAS + "SCOPE";
 
             return executeQuery(sql);
         } catch (SQLException ex) {
