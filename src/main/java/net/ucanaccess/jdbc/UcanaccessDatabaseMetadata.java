@@ -41,6 +41,26 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         + " COLUMN_SIZE, DECIMAL_DIGITS, NUM_PREC_RADIX, CAST(NULL AS VARCHAR(128)) AS COLUMN_USAGE, REMARKS,"
         + " CHAR_OCTET_LENGTH, IS_NULLABLE FROM INFORMATION_SCHEMA.SYSTEM_COLUMNS WHERE 1=0";
 
+    /** Routines in schema {@code PUBLIC}, as HSQLDB selects them, without catalog and schema columns. */
+    private static final String PROCEDURES        = " PROCEDURE_NAME, COL_4, COL_5, COL_6, REMARKS, PROCEDURE_TYPE,"
+        + " SPECIFIC_NAME FROM INFORMATION_SCHEMA.SYSTEM_PROCEDURES WHERE PROCEDURE_TYPE = 1 AND PROCEDURE_SCHEM = 'PUBLIC'";
+    private static final String PROCEDURE_COLUMNS = " PROCEDURE_NAME, COLUMN_NAME, COLUMN_TYPE, DATA_TYPE, TYPE_NAME,"
+        + " PRECISION, LENGTH, SCALE, RADIX, NULLABLE, REMARKS, COLUMN_DEF, SQL_DATA_TYPE, SQL_DATETIME_SUB,"
+        + " CHAR_OCTET_LENGTH, ORDINAL_POSITION, IS_NULLABLE, SPECIFIC_NAME"
+        + " FROM INFORMATION_SCHEMA.SYSTEM_PROCEDURECOLUMNS WHERE PROCEDURE_SCHEM = 'PUBLIC'";
+    private static final String FUNCTIONS         = " PROCEDURE_NAME AS FUNCTION_NAME, REMARKS, FUNCTION_TYPE, SPECIFIC_NAME"
+        + " FROM INFORMATION_SCHEMA.SYSTEM_PROCEDURES WHERE PROCEDURE_TYPE = 2 AND PROCEDURE_SCHEM = 'PUBLIC'";
+    private static final String FUNCTION_COLUMNS  = " pc.PROCEDURE_NAME AS FUNCTION_NAME, pc.COLUMN_NAME,"
+        + " CASE pc.COLUMN_TYPE WHEN 3 THEN 5 WHEN 4 THEN 3 WHEN 5 THEN 4 ELSE pc.COLUMN_TYPE END AS COLUMN_TYPE,"
+        + " pc.DATA_TYPE, pc.TYPE_NAME, pc.PRECISION, pc.LENGTH, pc.SCALE, pc.RADIX, pc.NULLABLE, pc.REMARKS,"
+        + " pc.CHAR_OCTET_LENGTH, pc.ORDINAL_POSITION, pc.IS_NULLABLE, pc.SPECIFIC_NAME,"
+        + " CASE pc.COLUMN_TYPE WHEN 3 THEN 1 ELSE 0 END AS COLUMN_GROUP"
+        + " FROM INFORMATION_SCHEMA.SYSTEM_PROCEDURECOLUMNS pc JOIN INFORMATION_SCHEMA.SYSTEM_PROCEDURES p"
+        + " ON pc.PROCEDURE_SCHEM = p.PROCEDURE_SCHEM AND pc.PROCEDURE_NAME = p.PROCEDURE_NAME"
+        + " AND pc.SPECIFIC_NAME = p.SPECIFIC_NAME"
+        + " WHERE p.PROCEDURE_TYPE = 2 AND (pc.COLUMN_TYPE <> 3 OR pc.COLUMN_NAME = '@p0')"
+        + " AND pc.PROCEDURE_SCHEM = 'PUBLIC'";
+
     /** Access type names that are SQL:2003 keywords anyway or cannot be used in DDL. */
     private static final Set<String> NO_KEYWORD_TYPES = Set.of("BIGINT", "CHAR", "COMPLEX", "DOUBLE", "INTEGER", "NUMERIC");
     /** Access SQL keywords understood by UCanAccess that are not SQL:2003 keywords, as required by {@link #getSQLKeywords()}. */
@@ -83,8 +103,19 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
      * @return the select list entries
      */
     private String catalogAndSchema() {
+        return catalogAndSchema("TABLE");
+    }
+
+    /**
+     * Returns the select list entries {@code <prefix>_CAT} and {@code <prefix>_SCHEM}, both {@code PUBLIC} with
+     * {@code showSchema}, otherwise {@code null}, each followed by a comma.
+     *
+     * @param  prefix the column name prefix, e.g. {@code TABLE} or {@code FUNCTION}
+     * @return the select list entries
+     */
+    private String catalogAndSchema(String prefix) {
         String value = connection.isShowSchema() ? "'" + PUBLIC + "'" : "CAST(null AS VARCHAR(50))";
-        return value + " AS TABLE_CAT, " + value + " AS TABLE_SCHEM,";
+        return String.format("%1$s AS %2$s_CAT, %1$s AS %2$s_SCHEM,", value, prefix);
     }
 
     private String nAlias(String s) {
@@ -640,18 +671,32 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         String functionNamePattern, String columnNamePattern) throws SQLException {
         try {
             columnNamePattern = normalizeName(columnNamePattern);
-            return wrapped.getFunctionColumns(routineCatalog(catalog, schemaPattern), routineSchema(catalog, schemaPattern),
-                functionNamePattern, columnNamePattern);
+            if (invokeWrapper(catalog, schemaPattern)) {
+                return wrapped.getFunctionColumns(catalog, schemaPattern, functionNamePattern, columnNamePattern);
+            }
+            return executeQuery("SELECT " + catalogAndSchema("FUNCTION") + FUNCTION_COLUMNS
+                + and("pc.PROCEDURE_NAME", LIKE, functionNamePattern)
+                + and("pc.COLUMN_NAME", LIKE, columnNamePattern)
+                + " " + ORDER_BY + " FUNCTION_NAME, pc.SPECIFIC_NAME, COLUMN_GROUP, pc.ORDINAL_POSITION");
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
     }
 
+    /**
+     * Returns the functions UCanAccess registers in HSQLDB, with catalog and schema reported like
+     * {@link #getTables(String, String, String, String[])}. HSQLDB's own schemas are listed only if asked for
+     * explicitly.
+     */
     @Override
     public ResultSet getFunctions(String catalog, String schemaPattern, String functionNamePattern) throws SQLException {
         try {
-            return wrapped.getFunctions(routineCatalog(catalog, schemaPattern), routineSchema(catalog, schemaPattern),
-                functionNamePattern);
+            if (invokeWrapper(catalog, schemaPattern)) {
+                return wrapped.getFunctions(catalog, schemaPattern, functionNamePattern);
+            }
+            return executeQuery("SELECT " + catalogAndSchema("FUNCTION") + FUNCTIONS
+                + and("PROCEDURE_NAME", LIKE, functionNamePattern)
+                + " " + ORDER_BY + " FUNCTION_NAME, SPECIFIC_NAME");
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -956,29 +1001,6 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         return PUBLIC.matches(regex.toString());
     }
 
-    /**
-     * Returns the catalog to look up routines in, the given one only if the caller explicitly asks for HSQLDB's schemas.
-     *
-     * @param catalog the catalog passed by the caller
-     * @param schema  the schema pattern passed by the caller
-     * @return the catalog to pass on to HSQLDB
-     */
-    private String routineCatalog(String catalog, String schema) {
-        return invokeWrapper(catalog, schema) ? catalog : null;
-    }
-
-    /**
-     * Returns the schema to look up routines in. Unless the caller explicitly asks for HSQLDB's schemas, this is
-     * {@code PUBLIC}, which hides HSQLDB's internal routines, e.g. those in {@code SYSTEM_LOBS}.
-     *
-     * @param catalog the catalog passed by the caller
-     * @param schema  the schema pattern passed by the caller
-     * @return the schema pattern to pass on to HSQLDB
-     */
-    private String routineSchema(String catalog, String schema) {
-        return invokeWrapper(catalog, schema) ? schema : PUBLIC;
-    }
-
     @Override
     public ResultSet getPrimaryKeys(String catalog, String schema, String table) throws SQLException {
         if (table == null) {
@@ -1010,19 +1032,33 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
             String columnNamePattern) throws SQLException {
         try {
             columnNamePattern = normalizeName(columnNamePattern);
-            return wrapped.getProcedureColumns(routineCatalog(catalog, schemaPattern), routineSchema(catalog, schemaPattern),
-                procedureNamePattern, columnNamePattern);
+            if (invokeWrapper(catalog, schemaPattern)) {
+                return wrapped.getProcedureColumns(catalog, schemaPattern, procedureNamePattern, columnNamePattern);
+            }
+            return executeQuery("SELECT " + catalogAndSchema("PROCEDURE") + PROCEDURE_COLUMNS
+                + and("PROCEDURE_NAME", LIKE, procedureNamePattern)
+                + and(COLUMN_NAME, LIKE, columnNamePattern)
+                + " " + ORDER_BY + " PROCEDURE_NAME, SPECIFIC_NAME, ORDINAL_POSITION");
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
     }
 
+    /**
+     * Returns the procedures in HSQLDB's schema {@code PUBLIC}, with catalog and schema reported like
+     * {@link #getTables(String, String, String, String[])}. HSQLDB's own schemas are listed only if asked for
+     * explicitly.
+     */
     @Override
     public ResultSet getProcedures(String catalog, String schemaPattern, String procedureNamePattern)
             throws SQLException {
         try {
-            return wrapped.getProcedures(routineCatalog(catalog, schemaPattern), routineSchema(catalog, schemaPattern),
-                procedureNamePattern);
+            if (invokeWrapper(catalog, schemaPattern)) {
+                return wrapped.getProcedures(catalog, schemaPattern, procedureNamePattern);
+            }
+            return executeQuery("SELECT " + catalogAndSchema("PROCEDURE") + PROCEDURES
+                + and("PROCEDURE_NAME", LIKE, procedureNamePattern)
+                + " " + ORDER_BY + " PROCEDURE_NAME, SPECIFIC_NAME");
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }

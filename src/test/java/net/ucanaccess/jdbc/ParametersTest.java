@@ -117,8 +117,9 @@ class ParametersTest extends UcanaccessBaseFileTest {
     }
 
     /**
-     * Saved action queries are HSQLDB procedures in schema {@code PUBLIC}. HSQLDB's own routines, e.g. those in
-     * {@code SYSTEM_LOBS}, must not show up, tools like DbVisualizer list everything returned here.
+     * Saved action queries are HSQLDB procedures in schema {@code PUBLIC}, reported without schema like the tables.
+     * HSQLDB's own routines, e.g. those in {@code SYSTEM_LOBS}, must not show up, tools like DbVisualizer list
+     * everything returned here.
      */
     @Test
     void getProcedures_noSchema_returnsSavedQueriesOnly() throws SQLException {
@@ -132,7 +133,7 @@ class ParametersTest extends UcanaccessBaseFileTest {
                 names.add(rs.getString("PROCEDURE_NAME"));
             }
         }
-        assertThat(schemas).containsOnly("PUBLIC");
+        assertThat(schemas).containsOnlyNulls();
         assertThat(names).contains("UPDATEMEMBERSHIPLEVEL", "INSERTNEWMEMBERSHIP").doesNotContain("ALLOC_BLOCKS");
 
         try (ResultSet rs = dmd.getProcedureColumns(null, null, "ALLOC_BLOCKS", null)) {
@@ -140,7 +141,7 @@ class ParametersTest extends UcanaccessBaseFileTest {
         }
         try (ResultSet rs = dmd.getFunctions(null, null, null)) {
             while (rs.next()) {
-                assertThat(rs.getString("FUNCTION_SCHEM")).isEqualTo("PUBLIC");
+                assertThat(rs.getString("FUNCTION_SCHEM")).isNull();
             }
         }
     }

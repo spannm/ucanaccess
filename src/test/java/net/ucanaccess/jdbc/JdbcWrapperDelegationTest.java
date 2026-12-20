@@ -77,6 +77,8 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
             // queries joining HSQLDB's INFORMATION_SCHEMA with UCanAccess metadata
             "getBestRowIdentifier", "getClientInfoProperties", "getColumnPrivileges", "getColumns", "getCrossReference",
             "getExportedKeys", "getImportedKeys", "getIndexInfo", "getPrimaryKeys", "getTablePrivileges", "getTables",
+            // routines in schema PUBLIC with catalog and schema reported like the tables
+            "getFunctionColumns", "getFunctions", "getProcedureColumns", "getProcedures",
             // lists only the table types getTables knows
             "getTableTypes",
             // lists the Access keywords understood by UCanAccess

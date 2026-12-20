@@ -186,6 +186,57 @@ class MetaDataTest extends UcanaccessBaseTest {
     }
 
     /**
+     * Routines reported {@code PUBLIC} as catalog and schema, although {@code getCatalog()} returns {@code null}.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void getFunctionsAndColumns_withAndWithoutShowSchema_matchCatalog(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        assertRoutineCatalogAndSchema(ucanaccess, null);
+        ucanaccess.close();
+        try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
+            assertRoutineCatalogAndSchema(conn, "PUBLIC");
+        }
+    }
+
+    /**
+     * Checks catalog and schema of function {@code IIF}, its columns and the procedure columns.
+     *
+     * @param conn     connection to check
+     * @param expected expected catalog and schema
+     */
+    private static void assertRoutineCatalogAndSchema(Connection conn, String expected) throws SQLException {
+        DatabaseMetaData dbmd = conn.getMetaData();
+        List<String> functionCols = List.of("FUNCTION_CAT", "FUNCTION_SCHEM");
+        List<String> procedureCols = List.of("PROCEDURE_CAT", "PROCEDURE_SCHEM");
+        try (ResultSet functions = dbmd.getFunctions(null, null, "IIF");
+            ResultSet functionColumns = dbmd.getFunctionColumns(null, null, "IIF", null);
+            ResultSet procedureColumns = dbmd.getProcedureColumns(null, null, "IIF", null)) {
+            assertCatalogAndSchema(functions, functionCols, expected);
+            assertCatalogAndSchema(functionColumns, functionCols, expected);
+            assertCatalogAndSchema(procedureColumns, procedureCols, expected);
+        }
+    }
+
+    /**
+     * Checks that a result has rows and that the given columns hold the expected value in every row.
+     *
+     * @param rs       result to check
+     * @param columns  catalog and schema column labels
+     * @param expected expected value
+     */
+    private static void assertCatalogAndSchema(ResultSet rs, List<String> columns, String expected) throws SQLException {
+        int rows = 0;
+        while (rs.next()) {
+            rows++;
+            for (String column : columns) {
+                assertThat(rs.getString(column)).as(column).isEqualTo(expected);
+            }
+        }
+        assertThat(rows).isPositive();
+    }
+
+    /**
      * {@code getSchema()} follows {@code getCatalog()}, tools pass both on to metadata calls.
      */
     @ParameterizedTest(name = "[{index}] {0}")
