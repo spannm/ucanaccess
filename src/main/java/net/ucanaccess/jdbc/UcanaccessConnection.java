@@ -10,6 +10,7 @@ import net.ucanaccess.commands.IFeedbackAction;
 import net.ucanaccess.converters.LoadJet;
 import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.converters.SQLConverter;
+import net.ucanaccess.exception.InvalidParameterException;
 import net.ucanaccess.exception.UcanaccessRuntimeException;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.util.Try;
@@ -157,19 +158,14 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    // the driver class is the driver-wide lock, identity tells whether this connection is bound to the thread
-    @SuppressWarnings({"LockOnNonEnclosingClassLiteral", "ReferenceEquality", "PMD.CompareObjectsWithEquals"})
+    // identity tells whether this connection is bound to the thread
+    @SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
     public void close() throws SQLException {
         if (!closed.compareAndSet(false, true)) {
             return; // closing a closed connection is a no-op and must not count it as closed twice
         }
         try {
-            hsqlDBConnection.close();
-            // same lock order as connect (driver, then memory timer), as closing the last connection may shut down the db
-            synchronized (UcanaccessDriver.class) {
-                ref.decrementActiveConnection(session);
-            }
-
+            release();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         } finally {
@@ -177,6 +173,20 @@ public class UcanaccessConnection implements Connection {
             if (getCtxConnection() == this) {
                 clearCtx();
             }
+        }
+    }
+
+    /**
+     * Closes the HSQLDB connection and counts this connection as closed, which may shut down the database.
+     *
+     * @throws SQLException if HSQLDB fails to close the connection
+     */
+    @SuppressWarnings("LockOnNonEnclosingClassLiteral") // the driver class is the driver-wide lock
+    private void release() throws SQLException {
+        hsqlDBConnection.close();
+        // same lock order as connect (driver, then memory timer), as closing the last connection may shut down the db
+        synchronized (UcanaccessDriver.class) {
+            ref.decrementActiveConnection(session);
         }
     }
 
@@ -982,13 +992,34 @@ public class UcanaccessConnection implements Connection {
         }
     }
 
+    /**
+     * Marks the connection closed at once and releases it like {@link #close()} on the given executor. Aborting a
+     * closed connection is a no-op.
+     *
+     * @param  executor     runs the release of the connection
+     * @throws SQLException if {@code executor} is {@code null}
+     */
     @Override
+    // identity tells whether this connection is bound to the thread
+    @SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
     public void abort(Executor executor) throws SQLException {
-        try {
-            hsqlDBConnection.abort(executor);
-        } catch (Exception ex) {
-            throw new UcanaccessSQLException(ex);
+        if (executor == null) {
+            throw new InvalidParameterException("executor", null);
         }
+        if (!closed.compareAndSet(false, true)) {
+            return;
+        }
+        // the binding to the thread lives in the calling thread
+        if (getCtxConnection() == this) {
+            clearCtx();
+        }
+        executor.execute(() -> {
+            try {
+                release();
+            } catch (SQLException ex) {
+                logger.log(Level.WARNING, "Failed to release the aborted connection: {0}", ex.toString());
+            }
+        });
     }
 
     @Override

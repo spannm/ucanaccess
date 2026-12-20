@@ -11,10 +11,12 @@ import net.ucanaccess.type.AccessVersion;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.params.ParameterizedTest;
 
+import java.io.File;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -71,6 +73,41 @@ class ConnectionClosedTest extends UcanaccessBaseTest {
         try (Database db = DatabaseBuilder.open(getFileAccDb())) {
             assertThat(db.getTable("t_closed").getRowCount()).isZero();
         }
+    }
+
+    /**
+     * {@code abort()} only closed the HSQLDB connection: the connection was not counted as closed, so the database was
+     * never released, and {@code isClosed()} still reported {@code false}.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void abort_openConnection_closesAtOnceAndReleasesOnExecutor(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        ucanaccess.close();
+        File dbFile = getFileAccDb();
+        List<Runnable> tasks = new ArrayList<>();
+        Connection conn = buildConnection().withDbPath(dbFile.getAbsolutePath()).withImmediatelyReleaseResources().build();
+
+        conn.abort(tasks::add);
+        assertThat(conn.isClosed()).isTrue();
+        assertThat(DBReferenceSingleton.getInstance().getReference(dbFile)).isNotNull();
+
+        assertThat(tasks).hasSize(1);
+        tasks.get(0).run();
+        assertThat(DBReferenceSingleton.getInstance().getReference(dbFile)).isNull();
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void abort_nullExecutorOrClosedConnection_throwsOrDoesNothing(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        assertThatThrownBy(() -> ucanaccess.abort(null)).isInstanceOf(SQLException.class);
+        assertThat(ucanaccess.isClosed()).isFalse();
+
+        ucanaccess.close();
+        List<Runnable> tasks = new ArrayList<>();
+        ucanaccess.abort(tasks::add);
+        assertThat(tasks).isEmpty();
     }
 
 }

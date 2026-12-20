@@ -153,7 +153,7 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
             // transactions are written through to the Access database
             "commit", "rollback", "releaseSavepoint", "setAutoCommit", "getAutoCommit",
             // state kept by UCanAccess
-            "clearWarnings", "getWarnings", "getClientInfo", "setClientInfo", "isReadOnly", "isClosed",
+            "clearWarnings", "getWarnings", "getClientInfo", "setClientInfo", "isReadOnly", "isClosed", "abort",
             // converts Access SQL
             "nativeSQL",
             // wraps the blob for OLE handling
