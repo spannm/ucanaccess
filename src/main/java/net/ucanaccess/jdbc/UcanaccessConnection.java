@@ -158,8 +158,6 @@ public class UcanaccessConnection implements Connection {
     }
 
     @Override
-    // identity tells whether this connection is bound to the thread
-    @SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
     public void close() throws SQLException {
         if (!closed.compareAndSet(false, true)) {
             return; // closing a closed connection is a no-op and must not count it as closed twice
@@ -170,9 +168,18 @@ public class UcanaccessConnection implements Connection {
             throw new UcanaccessSQLException(ex);
         } finally {
             // an open transaction keeps the connection bound to the thread until commit or rollback
-            if (getCtxConnection() == this) {
-                clearCtx();
-            }
+            unbindFromThread();
+        }
+    }
+
+    /**
+     * Removes the context of the current thread if it belongs to this connection, another connection keeps its own.
+     */
+    // identity tells whether this connection is bound to the thread
+    @SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
+    private void unbindFromThread() {
+        if (getCtxConnection() == this) {
+            clearCtx();
         }
     }
 
@@ -183,10 +190,13 @@ public class UcanaccessConnection implements Connection {
      */
     @SuppressWarnings("LockOnNonEnclosingClassLiteral") // the driver class is the driver-wide lock
     private void release() throws SQLException {
-        hsqlDBConnection.close();
-        // same lock order as connect (driver, then memory timer), as closing the last connection may shut down the db
-        synchronized (UcanaccessDriver.class) {
-            ref.decrementActiveConnection(session);
+        try {
+            hsqlDBConnection.close();
+        } finally {
+            // same lock order as connect (driver, then memory timer), as closing the last connection may shut down the db
+            synchronized (UcanaccessDriver.class) {
+                ref.decrementActiveConnection(session);
+            }
         }
     }
 
@@ -397,10 +407,13 @@ public class UcanaccessConnection implements Connection {
         // no-op by default
     }
 
+    /**
+     * Forgets the commands and savepoints of the ended transaction and unbinds this connection from the thread.
+     */
     private void finalizeEnlistedResources() {
         commands.clear();
         savepointsMap.clear();
-        clearCtx();
+        unbindFromThread();
     }
 
     @Override
@@ -1018,8 +1031,6 @@ public class UcanaccessConnection implements Connection {
      * @throws SQLException if {@code executor} is {@code null}
      */
     @Override
-    // identity tells whether this connection is bound to the thread
-    @SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
     public void abort(Executor executor) throws SQLException {
         if (executor == null) {
             throw new InvalidParameterException("executor", null);
@@ -1028,9 +1039,7 @@ public class UcanaccessConnection implements Connection {
             return;
         }
         // the binding to the thread lives in the calling thread
-        if (getCtxConnection() == this) {
-            clearCtx();
-        }
+        unbindFromThread();
         executor.execute(() -> {
             try {
                 release();

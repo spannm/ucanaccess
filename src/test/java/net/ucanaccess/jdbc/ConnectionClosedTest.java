@@ -2,6 +2,10 @@ package net.ucanaccess.jdbc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import io.github.spannm.jackcess.Database;
 import io.github.spannm.jackcess.DatabaseBuilder;
@@ -9,6 +13,7 @@ import net.ucanaccess.test.AccessDefaultVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 
 import java.io.File;
@@ -18,6 +23,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 
 /**
  * JDBC requires an {@code SQLException} from nearly every method of a closed connection. {@code isClosed()} reported the
@@ -109,6 +115,24 @@ class ConnectionClosedTest extends UcanaccessBaseTest {
         List<Runnable> tasks = new ArrayList<>();
         ucanaccess.abort(tasks::add);
         assertThat(tasks).isEmpty();
+    }
+
+    /**
+     * The connection was not counted as closed when HSQLDB failed to close its connection, so the database was never
+     * released.
+     */
+    @Test
+    void close_hsqldbCloseFails_countsConnectionAsClosed() throws SQLException {
+        Connection hsqlConn = mock(Connection.class);
+        doThrow(new SQLException("close failed")).when(hsqlConn).close();
+        DBReference ref = mock(DBReference.class);
+        when(ref.getId()).thenReturn("ref");
+        when(ref.getHSQLDBConnection(null)).thenReturn(hsqlConn);
+        UcanaccessConnection conn = new UcanaccessConnection(ref, new Properties(), null);
+
+        assertThatThrownBy(conn::close).isInstanceOf(SQLException.class).hasMessageContaining("close failed");
+        verify(ref).decrementActiveConnection(null);
+        assertThat(conn.isClosed()).isTrue();
     }
 
 }

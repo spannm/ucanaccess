@@ -3,12 +3,16 @@ package net.ucanaccess.jdbc;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.github.spannm.jackcess.Database;
+import io.github.spannm.jackcess.DatabaseBuilder;
 import net.ucanaccess.test.AccessVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.params.ParameterizedTest;
 
+import java.io.File;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.Savepoint;
 import java.util.List;
@@ -123,6 +127,37 @@ class TransactionTest extends UcanaccessBaseTest {
 
         ucanaccess.close();
         assertThat(UcanaccessConnection.hasContext()).isFalse();
+    }
+
+    /**
+     * {@code commit()} and {@code rollback()} removed the binding of the thread even when it belonged to another
+     * connection.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void commit_otherConnectionBoundToThread_keepsItsBinding(AccessVersion accessVersion) throws SQLException, IOException {
+        init(accessVersion);
+        File otherFile = createTempFileName(getClass().getSimpleName());
+        try (UcanaccessConnection other = buildConnection().withDbPath(otherFile.getAbsolutePath())
+            .withNewDatabaseVersion(accessVersion).build()) {
+            try (UcanaccessStatement st = other.createStatement()) {
+                st.execute("CREATE TABLE T4 (id LONG, descr TEXT(200))");
+            }
+            ucanaccess.setAutoCommit(false);
+            other.setAutoCommit(false);
+            try (UcanaccessStatement st = ucanaccess.createStatement(); UcanaccessStatement st2 = other.createStatement()) {
+                st.execute("INSERT INTO T4 (id, descr) VALUES(1, 'first')");
+                st2.execute("INSERT INTO T4 (id, descr) VALUES(2, 'other')");
+            }
+            ucanaccess.commit();
+            assertThat(UcanaccessConnection.getCtxConnection()).isSameAs(other);
+            other.commit();
+            assertThat(UcanaccessConnection.hasContext()).isFalse();
+        }
+        try (Database db = DatabaseBuilder.open(getFileAccDb()); Database db2 = DatabaseBuilder.open(otherFile)) {
+            assertThat(db.getTable("T4")).extracting(row -> row.get("id")).containsExactly(1);
+            assertThat(db2.getTable("T4")).extracting(row -> row.get("id")).containsExactly(2);
+        }
     }
 
     /**
