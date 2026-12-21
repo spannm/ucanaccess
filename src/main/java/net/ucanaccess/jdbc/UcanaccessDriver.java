@@ -63,7 +63,8 @@ public final class UcanaccessDriver implements Driver {
         }
 
         Map<String, String> unknownProps = new LinkedHashMap<>();
-        Map<Property, String> knownProps = readProperties(props, url,
+        // JDBC allows null properties, the url can carry all of them
+        Map<Property, String> knownProps = readProperties(Optional.ofNullable(props).orElseGet(Properties::new), url,
             (k, v) -> {
                 unknownProps.put(k, v);
                 LOGGER.log(Level.WARNING, "Unknown driver property {0} with value {1}", k, v);

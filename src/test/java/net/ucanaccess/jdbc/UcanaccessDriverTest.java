@@ -148,6 +148,18 @@ class UcanaccessDriverTest extends UcanaccessBaseTest {
         }
     }
 
+    /**
+     * JDBC allows {@code null} properties, {@code connect} failed with a {@code NullPointerException}.
+     */
+    @Test
+    void connect_nullProperties_connects() throws Exception {
+        setAccessVersion(AccessVersion.V2016);
+        String url = String.format("%s%s;memory=true", UcanaccessDriver.URL_PREFIX, getAccessTempPath());
+        try (Connection conn = new UcanaccessDriver().connect(url, null)) {
+            assertThat(conn.isClosed()).isFalse();
+        }
+    }
+
     @Test
     void testVersion() {
         UcanaccessDriver driver = new UcanaccessDriver();

@@ -78,11 +78,25 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
 
     }
 
-    private void addMementoEntry(String methodName, Class<?>[] argClasses, Object... args) {
+    private void addMementoEntry(String methodName, Class<?>[] argClasses, Object... args) throws UcanaccessSQLException {
+        requirePrepared();
         Class<?>[] ac = new Class<?>[args.length];
         ac[0] = Integer.TYPE;
         System.arraycopy(argClasses, 0, ac, 1, ac.length - 1);
         memento.put((Integer) args[0], new ParameterReset(methodName, ac, args));
+    }
+
+    /**
+     * Returns the HSQLDB statement, which a DDL statement does not have: it is executed as a plain statement.
+     *
+     * @return the HSQLDB prepared statement
+     * @throws UcanaccessSQLException if this statement holds DDL
+     */
+    private PreparedStatement requirePrepared() throws UcanaccessSQLException {
+        if (wrappedPs == null) {
+            throw new UcanaccessSQLException("Not supported for a DDL statement, which has no parameters or result set", "0A000");
+        }
+        return wrappedPs;
     }
 
     /** Sets the parameters again on a new HSQLDB statement: first those of each batch entry, then the current ones. */
@@ -180,7 +194,7 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
     @Override
     public void addBatch() throws UcanaccessSQLException {
         tryCatch(() -> {
-            wrappedPs.addBatch();
+            requirePrepared().addBatch();
             batchParameters.add(new HashMap<>(memento));
         });
     }
@@ -188,7 +202,7 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
     /** Passes the call to HSQLDB, which rejects it for a prepared statement as JDBC requires. */
     @Override
     public void addBatch(String batchSql) throws UcanaccessSQLException {
-        tryCatch(() -> wrappedPs.addBatch(batchSql));
+        tryCatch(() -> requirePrepared().addBatch(batchSql));
     }
 
     @Override
@@ -201,7 +215,9 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
     public void clearParameters() throws UcanaccessSQLException {
         tryCatch(() -> {
             memento.clear();
-            wrappedPs.clearParameters();
+            if (wrappedPs != null) {
+                wrappedPs.clearParameters();
+            }
         });
     }
 
@@ -237,7 +253,7 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
             preprocess();
             getConnection().setCurrentStatement(this);
             checkLastModified();
-            return wrapResultSet(wrappedPs.executeQuery());
+            return wrapResultSet(requirePrepared().executeQuery());
         });
     }
 
@@ -281,7 +297,7 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
 
     @Override
     public ParameterMetaData getParameterMetaData() throws UcanaccessSQLException {
-        return tryCatch(wrappedPs::getParameterMetaData);
+        return tryCatch(() -> requirePrepared().getParameterMetaData());
     }
 
     @Override
@@ -696,28 +712,34 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
 
     @Override
     public void setTime(int parmIdx, Time time) throws UcanaccessSQLException {
-        tryCatch(() -> {
-            Calendar cl = Calendar.getInstance();
-            cl.setTime(time);
-            cl.set(1899, 11, 30);
-            cl.set(Calendar.MILLISECOND, 0);
-            Timestamp ts = new Timestamp(cl.getTimeInMillis());
-            addMementoEntry("setTimestamp", new Class<?>[] {Timestamp.class}, parmIdx, ts);
-            wrappedPs.setTimestamp(parmIdx, ts);
-        });
+        setTime(parmIdx, time, null);
     }
 
     @Override
     public void setTime(int parmIdx, Time time, Calendar cal) throws UcanaccessSQLException {
         tryCatch(() -> {
-            Calendar cl = Calendar.getInstance();
-            cal.setTime(time);
-            cl.set(1899, 11, 30, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), cal.get(Calendar.SECOND));
-            cl.set(Calendar.MILLISECOND, 0);
-            Timestamp ts = new Timestamp(cl.getTimeInMillis());
+            Timestamp ts = time == null ? null : toAccessTime(time, cal);
             addMementoEntry("setTimestamp", new Class<?>[] {Timestamp.class}, parmIdx, ts);
             wrappedPs.setTimestamp(parmIdx, ts);
         });
+    }
+
+    /**
+     * Converts a time to the timestamp Access stores for it: the time of day on 1899-12-30, without milliseconds.
+     *
+     * @param  time  the time to convert
+     * @param  cal   the calendar whose time zone the time is read in, or {@code null} for the default time zone
+     * @return the Access timestamp
+     */
+    private static Timestamp toAccessTime(Time time, Calendar cal) {
+        // a copy, the calendar of the caller must not change
+        Calendar source = cal == null ? Calendar.getInstance() : (Calendar) cal.clone();
+        source.setTime(time);
+        Calendar target = Calendar.getInstance();
+        target.clear();
+        target.set(1899, Calendar.DECEMBER, 30, source.get(Calendar.HOUR_OF_DAY), source.get(Calendar.MINUTE),
+            source.get(Calendar.SECOND));
+        return new Timestamp(target.getTimeInMillis());
     }
 
     @Override
@@ -756,7 +778,7 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
     @Override
     public void setURL(int parmIdx, URL url) throws UcanaccessSQLException {
         tryCatch(() -> {
-            String arg = "#" + url.toString() + "#";
+            String arg = url == null ? null : "#" + url + "#";
             addMementoEntry("setString", new Class<?>[] {String.class}, parmIdx, arg);
             wrappedPs.setString(parmIdx, arg);
         });
