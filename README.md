@@ -50,7 +50,7 @@
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/stack-2-dark.svg"><img src=".github/icons/stack-2.svg" height="20" alt=""></picture> Tech Stack & Requirements
 
-* **Java Version**: 11 or higher (LTS versions like Java 17 and 21 are fully supported, the tests run on Java 11, 17 and 21).
+* **Java Version**: 11 or higher
 
 * **Build Tool**: [Maven](https://maven.apache.org/)
 
@@ -58,9 +58,16 @@
 
     * [Jackcess](https://github.com/spannm/jackcess/)
 
+    * [HyperSQL Database (HSQLDB)](https://hsqldb.org/)
+
     * [Jackcess Encrypt](https://github.com/spannm/jackcess-encrypt/) (optional, for encrypted databases)
 
-    * [HyperSQL Database (HSQLDB)](https://hsqldb.org/)
+* **How It Works**:
+
+    Jackcess reads and writes Access files but has no SQL engine. UCanAccess therefore loads the Access tables into
+    an HSQLDB database, in memory by default, converts the Access SQL and lets HSQLDB run it. Triggers record every
+    change, and writes the changes to the Access file with Jackcess on commit. For large databases, `memory=false`
+    keeps the mirror on disk, and `keepMirror` saves it so later runs start without loading the Access file again.
 
 <p style="height: 20px;">&nbsp;</p>
 
