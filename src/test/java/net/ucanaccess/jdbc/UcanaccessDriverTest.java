@@ -19,6 +19,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.DriverPropertyInfo;
 import java.sql.Statement;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,6 +30,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class UcanaccessDriverTest extends UcanaccessBaseTest {
@@ -158,6 +161,36 @@ class UcanaccessDriverTest extends UcanaccessBaseTest {
         try (Connection conn = new UcanaccessDriver().connect(url, null)) {
             assertThat(conn.isClosed()).isFalse();
         }
+    }
+
+    @Test
+    void getPropertyInfo_noUrlAndInfo_describesAllPropertiesSortedByName() {
+        DriverPropertyInfo[] infos = new UcanaccessDriver().getPropertyInfo(null, null);
+
+        assertThat(infos).hasSameSizeAs(Property.values());
+        assertThat(infos).extracting(i -> i.name).isSortedAccordingTo(String.CASE_INSENSITIVE_ORDER);
+        assertThat(infos).allSatisfy(i -> assertThat(i.description).isNotBlank().isNotEqualTo("see documentation"));
+        Map<String, DriverPropertyInfo> byName = Stream.of(infos).collect(Collectors.toMap(i -> i.name, i -> i));
+        assertThat(byName.get("memory").value).isEqualTo("true");
+        assertThat(byName.get("memory").choices).containsExactly("true", "false");
+        assertThat(byName.get("columnOrder").choices).containsExactly("DATA", "DISPLAY");
+        assertThat(byName.get("newDatabaseVersion").choices).containsExactly("V2000", "V2003", "V2007", "V2010", "V2016");
+        assertThat(byName.get("lobScale").choices).containsExactly("1", "2", "4", "8", "16", "32");
+        assertThat(byName.get("keepMirror").choices).isNull();
+        assertThat(byName.get("keepMirror").value).isNull();
+    }
+
+    @Test
+    void getPropertyInfo_givenValues_reportsThemButNotThePassword() {
+        Properties info = new Properties();
+        info.setProperty("showSchema", "true");
+        String url = UcanaccessDriver.URL_PREFIX + "db.accdb;memory=false;password=secret";
+
+        Map<String, String> values = Stream.of(new UcanaccessDriver().getPropertyInfo(url, info))
+            .filter(i -> i.value != null)
+            .collect(Collectors.toMap(i -> i.name, i -> i.value));
+
+        assertThat(values).containsEntry("memory", "false").containsEntry("showSchema", "true").doesNotContainKey("password");
     }
 
     @Test

@@ -15,6 +15,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class Metadata {
 
@@ -42,8 +44,8 @@ public class Metadata {
     // default and valid values are immutable constants
     @SuppressWarnings({"java:S115", "ImmutableEnumChecker"})
     public enum Property {
-        user(String.class, null, 500),
-        password(String.class, null, 500),
+        user("User name of the HSQLDB session, Access databases have no users.", String.class, null, 500),
+        password("Password of the Access database.", String.class, null, 500),
 
         /**
          * Whether linked tables that point to a network/UNC path (e.g. {@code \\server\share\db.accdb}) may be
@@ -56,13 +58,18 @@ public class Metadata {
          * therefore denied by default; enable this property only when linked network paths are known to be
          * trusted. Local (non-UNC) linked paths are not affected by this property.
          */
-        allowRemoteLinks(Boolean.class, false, 10),
-        columnOrder(ColumnOrder.class, ColumnOrder.DATA, 10),
-        concatNulls(Boolean.class, false, 10),
-        encrypt(Boolean.class, false, 10),
-        ignoreCase(Boolean.class, true, 10),
-        immediatelyReleaseResources(Boolean.class, false, 10),
-        inactivityTimeout(Integer.class, 2, 10),
+        allowRemoteLinks("Opens linked tables that point to a network or UNC path, only for trusted databases.",
+            Boolean.class, false, 10),
+        columnOrder("Column order of SELECT *: DATA (stored order) or DISPLAY (order shown in Access).",
+            ColumnOrder.class, ColumnOrder.DATA, 10),
+        concatNulls("If true, concatenating null with a text gives null, otherwise the text.",
+            Boolean.class, false, 10),
+        encrypt("Encrypts the HSQLDB mirror files, used with memory=false.", Boolean.class, false, 10),
+        ignoreCase("Compares text case-insensitively.", Boolean.class, true, 10),
+        immediatelyReleaseResources("Releases memory and files as soon as the last connection is closed.",
+            Boolean.class, false, 10),
+        inactivityTimeout("Minutes without connections after which the in-memory database is shut down, 0 keeps it.",
+            Integer.class, 2, 10),
         /**
          * Fully qualified class name of a custom {@code IJackcessOpenerInterface} implementation
          * to use for opening/decrypting the database file.
@@ -75,22 +82,31 @@ public class Metadata {
          * arbitrary class implementing {@code IJackcessOpenerInterface} that is reachable on the
          * application's classpath.
          */
-        jackcessOpener(String.class, null, 500),
-        keepMirror(String.class, null, 500),
-        lobScale(Integer.class, 2, 2, 1, 2, 4, 8, 16, 32),
-        lockMdb(Boolean.class, false, 10),
-        memory(Boolean.class, true, 10),
-        mirrorFolder(String.class, null, 500),
-        newDatabaseVersion(AccessVersion.class, null, 8),
-        openExclusive(Boolean.class, false, 500),
-        preventReloading(Boolean.class, false, 10),
-        reMap(String.class, null, 500),
-        readOnlyMirror(Boolean.class, false, 10),
-        showSchema(Boolean.class, false, 10),
-        singleConnection(Boolean.class, false, 10),
-        skipIndexes(Boolean.class, false, 10),
-        charset(String.class, null, 20),
-        sysSchema(Boolean.class, false, 10);
+        jackcessOpener("Class implementing IJackcessOpenerInterface that opens the file, e.g. with Jackcess Encrypt. "
+            + "Set it only from trusted configuration.",
+            String.class, null, 500),
+        keepMirror("Path of an HSQLDB mirror that is kept on disk and reused by later runs, forces memory=false.",
+            String.class, null, 500),
+        lobScale("Size in KB of the HSQLDB storage unit for OLE data, close to the average OLE size.",
+            Integer.class, 2, 2, 1, 2, 4, 8, 16, 32),
+        lockMdb("Deprecated, use openExclusive.", Boolean.class, false, 10),
+        memory("Keeps the HSQLDB mirror in memory, false keeps it on disk.", Boolean.class, true, 10),
+        mirrorFolder("Folder for the HSQLDB mirror files, java.io.tmpdir for the temp folder, forces memory=false.",
+            String.class, null, 500),
+        newDatabaseVersion("Creates a new database file of this version if the file does not exist.",
+            AccessVersion.class, null, 8),
+        openExclusive("Locks the Access file against changes by other processes.", Boolean.class, false, 500),
+        preventReloading("Skips reloading unchanged data, safe only if this JVM and the Access GUI are the only users.",
+            Boolean.class, false, 10),
+        reMap("Remaps the paths of linked databases, original|new pairs separated by &.", String.class, null, 500),
+        readOnlyMirror("Opens the kept mirror read-only without loading it again, used with keepMirror.",
+            Boolean.class, false, 10),
+        showSchema("Reports catalog and schema PUBLIC in the metadata.", Boolean.class, false, 10),
+        singleConnection("Deprecated, use immediatelyReleaseResources.", Boolean.class, false, 10),
+        skipIndexes("Skips simple indexes that belong to no constraint, which saves memory.", Boolean.class, false, 10),
+        charset("Character set for reading and writing text, mostly needed for Access 97 files.",
+            String.class, null, 20),
+        sysSchema("Loads the Access system tables into the read-only schema sys.", Boolean.class, false, 10);
 
         private final Class<?>     type;
         private final int          maxLen;
@@ -100,18 +116,19 @@ public class Metadata {
 
         /**
          * Constructs a Property enum member.
-         * @param <T> property data type parameter
-         * @param type data type
-         * @param defaultValue default value
-         * @param maxLen maximum length
-         * @param validValues optional valid values
+         * @param <T>           property data type parameter
+         * @param description   short description for tools, see the documentation for details
+         * @param type          data type
+         * @param defaultValue  default value
+         * @param maxLen        maximum length
+         * @param validValues   optional valid values
          */
-        <T> Property(Class<T> type, T defaultValue, int maxLen, Object... validValues) {
+        <T> Property(String description, Class<T> type, T defaultValue, int maxLen, Object... validValues) {
             this.type = type;
             this.maxLen = maxLen;
             this.defaultValue = defaultValue;
             this.validValues = Arrays.asList(validValues);
-            description = "see documentation";
+            this.description = description;
         }
 
         public Class<?> getType() {
@@ -128,6 +145,22 @@ public class Metadata {
 
         public String getDescription() {
             return description;
+        }
+
+        /**
+         * Returns the values a tool can offer for this property: {@code true} and {@code false} for a flag, the
+         * constant names for an enum type, otherwise the valid values.
+         *
+         * @return the choices, empty if any value of the type is allowed
+         * @since 5.5.0
+         */
+        public List<String> getChoices() {
+            if (type == Boolean.class) {
+                return List.of("true", "false");
+            } else if (type.isEnum()) {
+                return Stream.of(type.getEnumConstants()).map(c -> ((Enum<?>) c).name()).collect(Collectors.toList());
+            }
+            return validValues.stream().map(Object::toString).collect(Collectors.toList());
         }
 
         public boolean isValidValue(Object val) {

@@ -282,9 +282,40 @@ public final class UcanaccessDriver implements Driver {
         throw new SQLFeatureNotSupportedException();
     }
 
+    /**
+     * Describes the connection properties for tools that build a properties dialog from them, sorted by name. Each
+     * value is the one given in {@code info} or the url, else the default. The password is never handed back.
+     *
+     * @param  url   the url, may carry properties
+     * @param  info  the properties given so far, may be {@code null}
+     * @return one entry per connection property
+     */
     @Override
-    public DriverPropertyInfo[] getPropertyInfo(String url, Properties arg1) {
-        return new DriverPropertyInfo[0];
+    public DriverPropertyInfo[] getPropertyInfo(String url, Properties info) {
+        Map<Property, String> given = readProperties(Optional.ofNullable(info).orElseGet(Properties::new),
+            Objects.requireNonNullElse(url, ""), (k, v) -> {});
+        return EnumSet.allOf(Property.class).stream()
+            .sorted(Comparator.comparing(p -> p.name().toLowerCase(Locale.ROOT)))
+            .map(p -> createPropertyInfo(p, given.get(p)))
+            .toArray(DriverPropertyInfo[]::new);
+    }
+
+    /**
+     * Creates the description of one connection property.
+     *
+     * @param  prop   the property
+     * @param  value  the given value, or {@code null} to report the default
+     * @return the property info
+     */
+    private static DriverPropertyInfo createPropertyInfo(Property prop, String value) {
+        // tools show these values, the password must not appear there
+        String shown = prop == password ? null
+            : Optional.ofNullable(value).orElseGet(() -> Optional.ofNullable(prop.getDefaultValue()).map(Object::toString).orElse(null));
+        DriverPropertyInfo info = new DriverPropertyInfo(prop.name(), shown);
+        info.description = prop.getDescription();
+        List<String> choices = prop.getChoices();
+        info.choices = choices.isEmpty() ? null : choices.toArray(new String[0]);
+        return info;
     }
 
     @Override
