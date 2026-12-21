@@ -53,7 +53,7 @@ public class BlobAction implements IFeedbackAction {
     @SuppressWarnings("java:S2077") // identifiers come from database metadata and are escaped, values are bound as parameters
     public void doAction(ICommand toChange) throws SQLException {
         if (containsBlob) {
-            UcanaccessConnection conn = UcanaccessConnection.requireCtxConnection();
+            UcanaccessConnection conn = UcanaccessConnection.requireBoundConnection();
             Connection connHsqldb = conn.getHSQLDBConnection();
 
             for (BlobKey bkey : keys) {

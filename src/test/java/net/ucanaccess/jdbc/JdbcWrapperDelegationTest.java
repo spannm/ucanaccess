@@ -55,7 +55,7 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
      */
     @AfterEach
     void clearConnectionContext() {
-        UcanaccessConnection.clearCtx();
+        UcanaccessConnection.unbindThread();
     }
 
     @Test

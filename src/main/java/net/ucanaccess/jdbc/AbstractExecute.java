@@ -217,13 +217,13 @@ public abstract class AbstractExecute {
 
     public Object executeBase() throws SQLException {
         UcanaccessConnection conn = statement.getConnection();
-        UcanaccessConnection.setCtxConnection(conn);
+        UcanaccessConnection.bindToThread(conn);
         statement.setAutoIncrementSwitched(false);
 
         if (commandType.equals(CommandType.BATCH)) {
-            UcanaccessConnection.setCtxExecId(UcanaccessConnection.BATCH_ID);
+            UcanaccessConnection.setBoundExecId(UcanaccessConnection.BATCH_ID);
         } else {
-            UcanaccessConnection.setCtxExecId(Math.random() + "");
+            UcanaccessConnection.setBoundExecId(Math.random() + "");
         }
         Object retv;
 

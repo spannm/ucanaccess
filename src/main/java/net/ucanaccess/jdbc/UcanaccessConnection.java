@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 public class UcanaccessConnection implements Connection {
     static final String                       BATCH_ID      = "BATCH_ID";
 
-    private static final ThreadLocal<Context> CTX           = new ThreadLocal<>();
+    private static final ThreadLocal<Context> THREAD_BINDING = new ThreadLocal<>();
 
     private final Logger                      logger        = System.getLogger(getClass().getName());
     private boolean                           feedbackState;
@@ -50,43 +50,65 @@ public class UcanaccessConnection implements Connection {
     private final AtomicBoolean               closed        = new AtomicBoolean();
 
     /**
-     * Returns the current database connection or {@code null} from the context.
-     * @return connection
+     * Returns the connection bound to the current thread, which triggers and commands use to reach the Access file.
+     *
+     * @return the bound connection, or {@code null} if no connection is bound
      */
-    public static synchronized UcanaccessConnection getCtxConnection() {
-        return Optional.ofNullable(CTX.get()).map(Context::getCurrentConnection).orElse(null);
+    public static UcanaccessConnection getBoundConnection() {
+        return Optional.ofNullable(THREAD_BINDING.get()).map(Context::getCurrentConnection).orElse(null);
     }
 
     /**
-     * Returns the current database connection from the context.
-     * @return connection, never {@code null}
+     * Returns the connection bound to the current thread.
+     *
+     * @return the bound connection, never {@code null}
      * @throws UcanaccessRuntimeException if no connection is bound to the current thread
      */
-    public static UcanaccessConnection requireCtxConnection() {
-        return UcanaccessRuntimeException.requireNonNull(getCtxConnection(), "No connection bound to the current thread");
-    }
-
-    public static synchronized boolean hasContext() {
-        return CTX.get() != null;
-    }
-
-    public static synchronized String getCtxExcId() {
-        return Optional.ofNullable(CTX.get()).map(Context::getCurrentExecId).orElse(null);
-    }
-
-    public static synchronized void setCtxConnection(UcanaccessConnection conn) {
-        CTX.set(new Context(conn));
+    public static UcanaccessConnection requireBoundConnection() {
+        return UcanaccessRuntimeException.requireNonNull(getBoundConnection(), "No connection bound to the current thread");
     }
 
     /**
-     * Removes the context of the current thread.
+     * Tells whether a connection is bound to the current thread.
+     *
+     * @return {@code true} if a connection is bound
      */
-    public static synchronized void clearCtx() {
-        CTX.remove();
+    public static boolean isConnectionBound() {
+        return THREAD_BINDING.get() != null;
     }
 
-    public static synchronized void setCtxExecId(String id) {
-        Optional.ofNullable(CTX.get()).ifPresent(ctx -> ctx.setCurrentExecId(id));
+    /**
+     * Returns the id of the execution running on the current thread, which groups the commands of one statement.
+     *
+     * @return the execution id, or {@code null} if no connection is bound or no id is set
+     */
+    public static String getBoundExecId() {
+        return Optional.ofNullable(THREAD_BINDING.get()).map(Context::getCurrentExecId).orElse(null);
+    }
+
+    /**
+     * Binds the given connection to the current thread, replacing any previous binding and its execution id.
+     *
+     * @param conn  the connection to bind
+     */
+    public static void bindToThread(UcanaccessConnection conn) {
+        THREAD_BINDING.set(new Context(conn));
+    }
+
+    /**
+     * Removes the binding of the current thread, whichever connection it belongs to.
+     */
+    public static void unbindThread() {
+        THREAD_BINDING.remove();
+    }
+
+    /**
+     * Sets the id of the execution running on the current thread. Does nothing if no connection is bound.
+     *
+     * @param id  the execution id
+     */
+    public static void setBoundExecId(String id) {
+        Optional.ofNullable(THREAD_BINDING.get()).ifPresent(ctx -> ctx.setCurrentExecId(id));
     }
 
     public UcanaccessConnection(DBReference ref, Properties clientInfo, Session session) throws UcanaccessSQLException {
@@ -168,18 +190,18 @@ public class UcanaccessConnection implements Connection {
             throw new UcanaccessSQLException(ex);
         } finally {
             // an open transaction keeps the connection bound to the thread until commit or rollback
-            unbindFromThread();
+            unbindIfBoundToThread();
         }
     }
 
     /**
-     * Removes the context of the current thread if it belongs to this connection, another connection keeps its own.
+     * Removes the binding of the current thread if it belongs to this connection, another connection keeps its own.
      */
     // identity tells whether this connection is bound to the thread
     @SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
-    private void unbindFromThread() {
-        if (getCtxConnection() == this) {
-            clearCtx();
+    private void unbindIfBoundToThread() {
+        if (getBoundConnection() == this) {
+            unbindThread();
         }
     }
 
@@ -413,7 +435,7 @@ public class UcanaccessConnection implements Connection {
     private void finalizeEnlistedResources() {
         commands.clear();
         savepointsMap.clear();
-        unbindFromThread();
+        unbindIfBoundToThread();
     }
 
     @Override
@@ -1039,7 +1061,7 @@ public class UcanaccessConnection implements Connection {
             return;
         }
         // the binding to the thread lives in the calling thread
-        unbindFromThread();
+        unbindIfBoundToThread();
         executor.execute(() -> {
             try {
                 release();

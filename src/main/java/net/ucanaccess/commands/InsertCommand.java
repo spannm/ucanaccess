@@ -147,7 +147,7 @@ public class InsertCommand implements ICommand {
      * translate are left to Jackcess.
      */
     private static boolean hasNativeDefault(Column col) throws SQLException {
-        UcanaccessConnection conn = UcanaccessConnection.getCtxConnection();
+        UcanaccessConnection conn = UcanaccessConnection.getBoundConnection();
         return conn != null && new Metadata(conn.getHSQLDBConnection()).hasNativeColumnDefault(col.getTable().getName(), col.getName());
     }
 

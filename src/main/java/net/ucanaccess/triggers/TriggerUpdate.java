@@ -16,11 +16,11 @@ public class TriggerUpdate extends TriggerBase {
     @Override
     public void fire(int type, String name, String tableName, Object[] oldR, Object[] newR) {
         checkContext();
-        UcanaccessConnection conn = UcanaccessConnection.requireCtxConnection();
+        UcanaccessConnection conn = UcanaccessConnection.requireBoundConnection();
         if (conn.isFeedbackState()) {
             return;
         }
-        String execId = UcanaccessConnection.getCtxExcId();
+        String execId = UcanaccessConnection.getBoundExecId();
 
         Try.catching(() -> {
             Table t = getTable(tableName, conn);
@@ -56,7 +56,7 @@ public class TriggerUpdate extends TriggerBase {
             Object value = values[i];
             if (value instanceof BlobData) {
                 BlobData bd = (BlobData) value;
-                JDBCConnection hsqlConn = (JDBCConnection) UcanaccessConnection.requireCtxConnection()
+                JDBCConnection hsqlConn = (JDBCConnection) UcanaccessConnection.requireBoundConnection()
                         .getHSQLDBConnection();
                 SessionInterface si = hsqlConn.getSession();
                 long length = bd.length(si);
@@ -68,7 +68,7 @@ public class TriggerUpdate extends TriggerBase {
                     if (bk == null) {
                         values[i] = bt;
                     } else {
-                        values[i] = bk.getOleBlob(UcanaccessConnection.requireCtxConnection().getDbIO());
+                        values[i] = bk.getOleBlob(UcanaccessConnection.requireBoundConnection().getDbIO());
                     }
                 }
 

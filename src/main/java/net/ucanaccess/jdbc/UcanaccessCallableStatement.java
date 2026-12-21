@@ -600,16 +600,16 @@ public class UcanaccessCallableStatement extends UcanaccessPreparedStatement imp
 
     @Override
     public boolean execute() throws UcanaccessSQLException {
-        if (!UcanaccessConnection.hasContext()) {
-            UcanaccessConnection.setCtxConnection(super.getConnection());
+        if (!UcanaccessConnection.isConnectionBound()) {
+            UcanaccessConnection.bindToThread(super.getConnection());
         }
         return super.execute();
     }
 
     @Override
     public int executeUpdate() throws UcanaccessSQLException {
-        if (!UcanaccessConnection.hasContext()) {
-            UcanaccessConnection.setCtxConnection(super.getConnection());
+        if (!UcanaccessConnection.isConnectionBound()) {
+            UcanaccessConnection.bindToThread(super.getConnection());
         }
         return super.executeUpdate();
     }

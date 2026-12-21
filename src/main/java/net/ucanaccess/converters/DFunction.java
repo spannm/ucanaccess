@@ -258,7 +258,7 @@ public class DFunction {
     private List<String> getColumnNames(String tableName) throws SQLException {
         List<String> ar = new ArrayList<>();
         if (conn == null) {
-            UcanaccessConnection conu = UcanaccessConnection.getCtxConnection();
+            UcanaccessConnection conu = UcanaccessConnection.getBoundConnection();
             if (conu == null) {
                 return ar;
             }

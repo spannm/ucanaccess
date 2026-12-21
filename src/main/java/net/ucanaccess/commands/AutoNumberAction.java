@@ -24,7 +24,7 @@ public class AutoNumberAction implements IFeedbackAction {
 
         for (Column col : table.getColumns()) {
             if (col.isAutoNumber()) {
-                UcanaccessConnection conn = UcanaccessConnection.requireCtxConnection();
+                UcanaccessConnection conn = UcanaccessConnection.requireBoundConnection();
                 Connection connHsqldb = conn.getHSQLDBConnection();
                 String hsqlColName = SQLConverter.escapeIdentifier(col.getName(), connHsqldb);
                 Object cnOld = memento[i];

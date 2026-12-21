@@ -20,7 +20,7 @@ public abstract class TriggerBase implements org.hsqldb.Trigger {
     }
 
     public void checkContext() {
-        if (!UcanaccessConnection.hasContext() || UcanaccessConnection.getCtxConnection() == null) {
+        if (!UcanaccessConnection.isConnectionBound() || UcanaccessConnection.getBoundConnection() == null) {
             for (StackTraceElement el : Thread.currentThread().getStackTrace()) {
                 if ("executeQuery".equals(el.getMethodName())) {
                     throw new TriggerException("Please do not use executeQuery method to execute "

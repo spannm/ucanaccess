@@ -71,8 +71,8 @@ public class Pivot {
             Matcher mtc = pat.matcher(currSql);
             if (mtc.find()) {
                 try {
-                    if (conn == null && UcanaccessConnection.hasContext()) {
-                        conn = UcanaccessConnection.getCtxConnection();
+                    if (conn == null && UcanaccessConnection.isConnectionBound()) {
+                        conn = UcanaccessConnection.getBoundConnection();
                     }
                     if (conn == null) {
                         return;

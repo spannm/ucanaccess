@@ -120,13 +120,13 @@ class TransactionTest extends UcanaccessBaseTest {
         try (UcanaccessStatement st = ucanaccess.createStatement()) {
             st.execute("INSERT INTO T4 (id, descr) VALUES(1, 'never committed')");
         }
-        assertThat(UcanaccessConnection.getCtxConnection()).isSameAs(ucanaccess);
+        assertThat(UcanaccessConnection.getBoundConnection()).isSameAs(ucanaccess);
 
         createUcanaccessConnection().close();
-        assertThat(UcanaccessConnection.getCtxConnection()).isSameAs(ucanaccess);
+        assertThat(UcanaccessConnection.getBoundConnection()).isSameAs(ucanaccess);
 
         ucanaccess.close();
-        assertThat(UcanaccessConnection.hasContext()).isFalse();
+        assertThat(UcanaccessConnection.isConnectionBound()).isFalse();
     }
 
     /**
@@ -150,9 +150,9 @@ class TransactionTest extends UcanaccessBaseTest {
                 st2.execute("INSERT INTO T4 (id, descr) VALUES(2, 'other')");
             }
             ucanaccess.commit();
-            assertThat(UcanaccessConnection.getCtxConnection()).isSameAs(other);
+            assertThat(UcanaccessConnection.getBoundConnection()).isSameAs(other);
             other.commit();
-            assertThat(UcanaccessConnection.hasContext()).isFalse();
+            assertThat(UcanaccessConnection.isConnectionBound()).isFalse();
         }
         try (Database db = DatabaseBuilder.open(getFileAccDb()); Database db2 = DatabaseBuilder.open(otherFile)) {
             assertThat(db.getTable("T4")).extracting(row -> row.get("id")).containsExactly(1);

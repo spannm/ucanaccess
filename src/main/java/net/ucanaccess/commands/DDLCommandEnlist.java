@@ -29,8 +29,8 @@ public class DDLCommandEnlist {
 
     private void enlistCreateTable(String sql, DDLType ddlType) throws SQLException {
         String tn = ddlType.getDBObjectName(sql);
-        UcanaccessConnection ac = UcanaccessConnection.requireCtxConnection();
-        String execId = UcanaccessConnection.getCtxExcId();
+        UcanaccessConnection ac = UcanaccessConnection.requireBoundConnection();
+        String execId = UcanaccessConnection.getBoundExecId();
         Connection hsqlConn = ac.getHSQLDBConnection();
         Database db = ac.getDbIO();
         LoadJet lfa = new LoadJet(hsqlConn, db);
@@ -107,10 +107,10 @@ public class DDLCommandEnlist {
         String tableName = ddlType.getDBObjectName(sql);
         String relationshipName = ddlType.getSecondDBObjectName(sql);
         String referencedTable = ddlType.getThirdDBObjectName(sql);
-        String execId = UcanaccessConnection.getCtxExcId();
+        String execId = UcanaccessConnection.getBoundExecId();
         CreateForeignKeyCommand c4io =
                 new CreateForeignKeyCommand(tableName, referencedTable, execId, relationshipName);
-        UcanaccessConnection ac = UcanaccessConnection.requireCtxConnection();
+        UcanaccessConnection ac = UcanaccessConnection.requireBoundConnection();
         ac.add(c4io);
         if (!ac.getAutoCommit()) {
             ac.commit();
@@ -119,9 +119,9 @@ public class DDLCommandEnlist {
 
     private void enlistDropForeignKey(String sql, DDLType ddlType) throws SQLException {
         String relationshipName = ddlType.getSecondDBObjectName(sql);
-        String execId = UcanaccessConnection.getCtxExcId();
+        String execId = UcanaccessConnection.getBoundExecId();
         DropForeignKeyCommand c4io = new DropForeignKeyCommand(execId, relationshipName);
-        UcanaccessConnection ac = UcanaccessConnection.requireCtxConnection();
+        UcanaccessConnection ac = UcanaccessConnection.requireBoundConnection();
         ac.add(c4io);
         if (!ac.getAutoCommit()) {
             ac.commit();
@@ -130,9 +130,9 @@ public class DDLCommandEnlist {
 
     private void enlistCreatePrimaryKey(String sql, DDLType ddlType) throws SQLException {
         String tableName = ddlType.getDBObjectName(sql);
-        String execId = UcanaccessConnection.getCtxExcId();
+        String execId = UcanaccessConnection.getBoundExecId();
         CreatePrimaryKeyCommand c4io = new CreatePrimaryKeyCommand(tableName, execId);
-        UcanaccessConnection ac = UcanaccessConnection.requireCtxConnection();
+        UcanaccessConnection ac = UcanaccessConnection.requireBoundConnection();
         ac.add(c4io);
         if (!ac.getAutoCommit()) {
             ac.commit();
@@ -142,8 +142,8 @@ public class DDLCommandEnlist {
     private void enlistCreateIndex(String sql, DDLType ddlType) throws SQLException {
         String indexName = ddlType.getDBObjectName(sql);
         String tableName = ddlType.getSecondDBObjectName(sql);
-        String execId = UcanaccessConnection.getCtxExcId();
-        UcanaccessConnection ac = UcanaccessConnection.requireCtxConnection();
+        String execId = UcanaccessConnection.getBoundExecId();
+        UcanaccessConnection ac = UcanaccessConnection.requireBoundConnection();
         CreateIndexCommand c4io = new CreateIndexCommand(indexName, tableName, execId);
         ac.add(c4io);
         if (!ac.getAutoCommit()) {
@@ -155,7 +155,7 @@ public class DDLCommandEnlist {
         String tableName = ddlType.getDBObjectName(sql);
         String columnName = ddlType.getSecondDBObjectName(sql);
         String columnDefinition = ddlType.getColumnDefinition(sql);
-        String execId = UcanaccessConnection.getCtxExcId();
+        String execId = UcanaccessConnection.getBoundExecId();
         List<String> typeList = new ArrayList<>();
         List<String> defaultList = new ArrayList<>();
         columnMap = new HashMap<>();
@@ -163,7 +163,7 @@ public class DDLCommandEnlist {
         String tknt = columnName + columnDefinition;
         parseColumnTypes(typeList, defaultList, notNullList, tknt);
         checkForOutOfPlaceNotNull(sql);
-        UcanaccessConnection ac = UcanaccessConnection.requireCtxConnection();
+        UcanaccessConnection ac = UcanaccessConnection.requireBoundConnection();
         AddColumnCommand c4io = new AddColumnCommand(tableName, columnName, execId, columnMap, types,
                 defaults, notNulls);
         ac.add(c4io);
@@ -182,8 +182,8 @@ public class DDLCommandEnlist {
 
     private void enlistDropTable(String sql, DDLType ddlType) throws SQLException {
         String tn = ddlType.getDBObjectName(sql);
-        String execId = UcanaccessConnection.getCtxExcId();
-        UcanaccessConnection ac = UcanaccessConnection.requireCtxConnection();
+        String execId = UcanaccessConnection.getBoundExecId();
+        UcanaccessConnection ac = UcanaccessConnection.requireBoundConnection();
         DropTableCommand c4io = new DropTableCommand(tn, execId);
         ac.add(c4io);
         if (!ac.getAutoCommit()) {
@@ -194,8 +194,8 @@ public class DDLCommandEnlist {
     private void enlistAlterRename(String sql, DDLType ddlType) throws SQLException {
         String oldTn = ddlType.getDBObjectName(sql);
         String newTn = ddlType.getSecondDBObjectName(sql);
-        String execId = UcanaccessConnection.getCtxExcId();
-        UcanaccessConnection ac = UcanaccessConnection.requireCtxConnection();
+        String execId = UcanaccessConnection.getBoundExecId();
+        UcanaccessConnection ac = UcanaccessConnection.requireBoundConnection();
         AlterRenameCommand c4io = new AlterRenameCommand(oldTn, newTn, execId);
         ac.add(c4io);
         if (!ac.getAutoCommit()) {
