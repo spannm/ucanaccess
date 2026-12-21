@@ -482,7 +482,9 @@ public final class DBReference {
             try (Connection conn = DriverManager.getConnection(url);
                 Statement stmt = conn.createStatement();
                 ResultSet rs = stmt.executeQuery("CALL CRYPT_KEY('" + CIPHER_SPEC + "', null) ")) {
-                rs.next();
+                if (!rs.next()) {
+                    throw new UcanaccessSQLException("HSQLDB returned no encryption key");
+                }
                 encryptionKey = rs.getString(1);
             }
         }
