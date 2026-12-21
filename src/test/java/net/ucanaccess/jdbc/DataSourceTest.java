@@ -54,6 +54,26 @@ class DataSourceTest extends UcanaccessBaseTest {
         assertEquals(val, uds.getLobScale());
     }
 
+    /**
+     * Without an access path the driver returned {@code null} for an empty path and tried to open a file named
+     * {@code null} for a missing one.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @ValueSource(strings = {"", " "})
+    @NullSource
+    void getConnection_noAccessPath_throwsSqlException(String path) {
+        UcanaccessDataSource uds = new UcanaccessDataSource();
+        uds.setAccessPath(path);
+        assertThatThrownBy(uds::getConnection).isInstanceOf(SQLException.class)
+            .hasMessageContaining("No access path")
+            .satisfies(ex -> assertThat(((SQLException) ex).getSQLState()).isEqualTo("08001"));
+    }
+
+    @Test
+    void getLogWriter_new_isNull() {
+        assertThat(new UcanaccessDataSource().getLogWriter()).isNull();
+    }
+
     @Test
     @SuppressWarnings({"PMD.UnusedLocalVariable", "try"})
     void createNewDatabase() throws SQLException {

@@ -4,12 +4,13 @@ import static net.ucanaccess.converters.Metadata.Property.*;
 
 import net.ucanaccess.converters.Metadata;
 import net.ucanaccess.converters.Metadata.Property;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessRuntimeException;
+import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.type.AccessVersion;
 
 import java.io.PrintWriter;
 import java.io.Serializable;
-import java.nio.charset.Charset;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
@@ -30,7 +31,8 @@ public class UcanaccessDataSource implements Serializable, Referenceable, DataSo
 
     private String                      accessPath;
     private int                         loginTimeout     = 0;
-    private transient PrintWriter       logWriter        = new PrintWriter(System.out, false, Charset.defaultCharset());
+    /** JDBC starts without a log writer, which disables logging. */
+    private transient PrintWriter       logWriter;
     // declared as Map, but always an EnumMap, which is serializable
     private final Map<Property, String> userPass         = new EnumMap<>(Property.class);
 
@@ -79,12 +81,17 @@ public class UcanaccessDataSource implements Serializable, Referenceable, DataSo
     /**
      * Opens the connection to the Access database using the provided user name and password.
      *
-     * @param user user name
-     * @param pass password
+     * @param  user          user name
+     * @param  pass          password
      * @return database connection
+     * @throws SQLException  if no access path is set or the connection fails
      */
     @Override
     public Connection getConnection(String user, String pass) throws SQLException {
+        // the driver would return null for an empty path and open a file named "null" for a missing one
+        if (accessPath == null || accessPath.isBlank()) {
+            throw new UcanaccessSQLException("No access path set in the data source", SqlState.UNABLE_TO_CONNECT);
+        }
         // do not store user/pass in member props
         Properties copy = props.entrySet().stream()
             .collect(Collectors.toMap(e -> e.getKey().name(), Entry::getValue, (v1, v2) -> v1, Properties::new));

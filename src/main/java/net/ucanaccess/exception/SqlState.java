@@ -7,6 +7,8 @@ package net.ucanaccess.exception;
  */
 public enum SqlState {
 
+    /** Class 08, connection exception: no connection can be established. */
+    UNABLE_TO_CONNECT("08001"),
     /** Class 08, connection exception: the connection is closed. */
     CONNECTION_DOES_NOT_EXIST("08003"),
     /** Class 0A, feature not supported. */
