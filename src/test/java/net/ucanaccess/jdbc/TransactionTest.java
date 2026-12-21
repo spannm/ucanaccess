@@ -1,14 +1,17 @@
 package net.ucanaccess.jdbc;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import net.ucanaccess.test.AccessVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.params.ParameterizedTest;
 
 import java.sql.SQLException;
 import java.sql.Savepoint;
+import java.util.List;
 
 @SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class TransactionTest extends UcanaccessBaseTest {
@@ -120,6 +123,41 @@ class TransactionTest extends UcanaccessBaseTest {
 
         ucanaccess.close();
         assertThat(UcanaccessConnection.hasContext()).isFalse();
+    }
+
+    /**
+     * Savepoints of another connection, released ones and those of an ended transaction ended in a
+     * {@code ClassCastException} or {@code NullPointerException}, or reached HSQLDB unchecked.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void rollbackAndRelease_invalidSavepoint_throwSqlException(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        ucanaccess.setAutoCommit(false);
+        Savepoint foreign = new Savepoint() {
+            @Override
+            public int getSavepointId() {
+                return 1;
+            }
+
+            @Override
+            public String getSavepointName() {
+                return "foreign";
+            }
+        };
+        Savepoint released = ucanaccess.setSavepoint("released");
+        ucanaccess.releaseSavepoint(released);
+        Savepoint committed = ucanaccess.setSavepoint("committed");
+        ucanaccess.commit();
+
+        List<ThrowingCallable> calls = List.of(() -> ucanaccess.rollback(null), () -> ucanaccess.releaseSavepoint(null),
+            () -> ucanaccess.rollback(foreign), () -> ucanaccess.releaseSavepoint(foreign),
+            () -> ucanaccess.rollback(released), () -> ucanaccess.releaseSavepoint(released),
+            () -> ucanaccess.rollback(committed), () -> ucanaccess.releaseSavepoint(committed));
+        for (ThrowingCallable call : calls) {
+            assertThatThrownBy(call).isInstanceOf(SQLException.class)
+                .satisfies(ex -> assertThat(((SQLException) ex).getSQLState()).isEqualTo("3B001"));
+        }
     }
 
 }

@@ -725,8 +725,9 @@ public class UcanaccessConnection implements Connection {
 
     @Override
     public void releaseSavepoint(Savepoint savepoint) throws SQLException {
+        checkClosed();
         try {
-            hsqlDBConnection.releaseSavepoint(((UcanaccessSavepoint) savepoint).getWrapped());
+            hsqlDBConnection.releaseSavepoint(getHsqlSavepoint(savepoint));
             savepointsMap.remove(savepoint);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -750,9 +751,9 @@ public class UcanaccessConnection implements Connection {
 
     @Override
     public void rollback(Savepoint savepoint) throws SQLException {
+        checkClosed();
         try {
-
-            hsqlDBConnection.rollback(((UcanaccessSavepoint) savepoint).getWrapped());
+            hsqlDBConnection.rollback(getHsqlSavepoint(savepoint));
             Integer commandCount = savepointsMap.get(savepoint);
             while (commandCount != null && commands.size() > commandCount) {
                 commands.removeLast();
@@ -853,6 +854,7 @@ public class UcanaccessConnection implements Connection {
 
     @Override
     public Savepoint setSavepoint() throws SQLException {
+        checkClosed();
         try {
             return registerSavepoint(new UcanaccessSavepoint(hsqlDBConnection.setSavepoint()));
         } catch (SQLException ex) {
@@ -862,6 +864,7 @@ public class UcanaccessConnection implements Connection {
 
     @Override
     public Savepoint setSavepoint(String name) throws SQLException {
+        checkClosed();
         try {
             return registerSavepoint(new UcanaccessSavepoint(hsqlDBConnection.setSavepoint(name)));
         } catch (SQLException ex) {
@@ -879,6 +882,21 @@ public class UcanaccessConnection implements Connection {
     private Savepoint registerSavepoint(Savepoint savepoint) {
         savepointsMap.put(savepoint, commands.size());
         return savepoint;
+    }
+
+    /**
+     * Returns the HSQLDB savepoint of a savepoint that this connection set in the current transaction.
+     *
+     * @param savepoint the savepoint passed by the application
+     * @return the wrapped HSQLDB savepoint
+     * @throws UcanaccessSQLException if the savepoint is {@code null}, was released, belongs to an ended transaction
+     *             or to another connection
+     */
+    private Savepoint getHsqlSavepoint(Savepoint savepoint) throws UcanaccessSQLException {
+        if (savepoint == null || !savepointsMap.containsKey(savepoint)) {
+            throw new UcanaccessSQLException("Savepoint is not valid in this transaction", "3B001");
+        }
+        return ((UcanaccessSavepoint) savepoint).getWrapped();
     }
 
     @Override

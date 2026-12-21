@@ -45,7 +45,8 @@ class ConnectionClosedTest extends UcanaccessBaseTest {
             conn::getAutoCommit, conn::getCatalog, () -> conn.setCatalog("PUBLIC"), conn::getSchema,
             () -> conn.setSchema("PUBLIC"), () -> conn.nativeSQL("SELECT 1"), conn::isReadOnly, conn::getWarnings,
             conn::clearWarnings, conn::getClientInfo, () -> conn.getClientInfo("ApplicationName"),
-            conn::getNetworkTimeout, () -> conn.setNetworkTimeout(Runnable::run, 0), conn::createStatement);
+            conn::getNetworkTimeout, () -> conn.setNetworkTimeout(Runnable::run, 0), conn::createStatement,
+            conn::setSavepoint, () -> conn.setSavepoint("sp"), () -> conn.rollback(null), () -> conn.releaseSavepoint(null));
         for (ThrowingCallable call : calls) {
             assertThatThrownBy(call).isInstanceOf(SQLException.class)
                 .satisfies(ex -> assertThat(((SQLException) ex).getSQLState()).isEqualTo("08003"));
