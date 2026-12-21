@@ -1,6 +1,7 @@
 package net.ucanaccess.jdbc;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import net.ucanaccess.test.UcanaccessBaseFileTest;
 import org.junit.jupiter.api.Test;
@@ -8,12 +9,15 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.lang.System.Logger.Level;
+import java.sql.Blob;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Arrays;
 
+@SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class BlobOleLazyLoadingTest extends UcanaccessBaseFileTest {
 
     // It only works with JRE 1.6 and later (JDBC 3)
@@ -41,6 +45,73 @@ class BlobOleLazyLoadingTest extends UcanaccessBaseFileTest {
         if (!Arrays.equals(initialBlobBytes, finalBlobBytes)) {
             getLogger().log(Level.WARNING, "Simply retrieving BLOB changed byte data in backing database. Problem?");
         }
+    }
+
+    @Test
+    void getBytes_olePackage_sameDataAsBinaryStream() throws SQLException, IOException {
+        init();
+
+        try (UcanaccessStatement st = ucanaccess.createStatement();
+             ResultSet rs = st.executeQuery("SELECT Ole FROM OleTable ORDER BY ID")) {
+            rs.next();
+            byte[] streamed;
+            try (InputStream is = rs.getBinaryStream(1)) {
+                streamed = is.readAllBytes();
+            }
+            assertThat(streamed).hasSize(32718);
+            assertThat(rs.getBytes(1)).isEqualTo(streamed);
+            assertThat(rs.getBytes("Ole")).isEqualTo(streamed);
+
+            Blob blob = rs.getBlob(1);
+            assertThat(blob.length()).isEqualTo(streamed.length);
+            assertThat(blob.getBytes(1, streamed.length)).isEqualTo(streamed);
+            try (InputStream is = blob.getBinaryStream(11, 5)) {
+                assertThat(is.readAllBytes()).isEqualTo(Arrays.copyOfRange(streamed, 10, 15));
+            }
+            assertThat(blob.position(Arrays.copyOfRange(streamed, 100, 120), 1)).isEqualTo(101);
+        }
+    }
+
+    @Test
+    void setBinaryStream_olePackage_changesBlob() throws SQLException, IOException {
+        init();
+
+        try (UcanaccessStatement st = ucanaccess.createStatement();
+             ResultSet rs = st.executeQuery("SELECT Ole FROM OleTable ORDER BY ID")) {
+            rs.next();
+            Blob blob = rs.getBlob(1);
+            try (OutputStream out = blob.setBinaryStream(1)) {
+                out.write(new byte[] {1, 2, 3});
+            }
+            assertThat(blob.getBytes(1, 3)).containsExactly(1, 2, 3);
+        }
+    }
+
+    @Test
+    void free_olePackage_laterCallsThrow() throws SQLException {
+        init();
+
+        try (UcanaccessStatement st = ucanaccess.createStatement();
+             ResultSet rs = st.executeQuery("SELECT Ole FROM OleTable ORDER BY ID")) {
+            rs.next();
+            Blob blob = rs.getBlob(1);
+            blob.free();
+            blob.free();
+            assertThatThrownBy(blob::length).isInstanceOf(SQLException.class).hasMessageContaining("Blob has been freed");
+            assertThatThrownBy(blob::getBinaryStream).isInstanceOf(SQLException.class).hasMessageContaining("Blob has been freed");
+            assertThatThrownBy(() -> blob.getBytes(1, 1)).isInstanceOf(SQLException.class).hasMessageContaining("Blob has been freed");
+        }
+    }
+
+    @Test
+    void free_createdBlob_laterCallsThrow() throws SQLException {
+        init();
+
+        Blob blob = ucanaccess.createBlob();
+        blob.setBytes(1, new byte[] {1});
+        blob.free();
+        blob.free();
+        assertThatThrownBy(blob::length).isInstanceOf(SQLException.class).hasMessageContaining("Blob has been freed");
     }
 
     private byte[] getBlobBytes() throws SQLException {

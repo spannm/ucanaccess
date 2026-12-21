@@ -319,6 +319,10 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public byte[] getBytes(int idx) throws SQLException {
         try {
+            Object obj = getObject(idx);
+            if (obj instanceof Blob) {
+                return readBytes((Blob) obj);
+            }
             return wrapped.getBytes(idx);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -328,10 +332,26 @@ public class UcanaccessResultSet implements ResultSet {
     @Override
     public byte[] getBytes(String columnLabel) throws SQLException {
         try {
+            Object obj = getObject(columnLabel);
+            if (obj instanceof Blob) {
+                return readBytes((Blob) obj);
+            }
             return wrapped.getBytes(checkEscaped(columnLabel));
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
+    }
+
+    /**
+     * Reads all bytes of a blob, so that {@code getBytes} returns the same data as {@code getBinaryStream}.
+     *
+     * @param blob the blob to read
+     * @return the bytes of the blob
+     * @throws SQLException if the blob cannot be read
+     */
+    private static byte[] readBytes(Blob blob) throws SQLException {
+        int length = Math.toIntExact(blob.length());
+        return length == 0 ? new byte[0] : blob.getBytes(1, length);
     }
 
     @Override
