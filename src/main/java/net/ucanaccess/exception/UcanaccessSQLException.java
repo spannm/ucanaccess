@@ -55,6 +55,17 @@ public class UcanaccessSQLException extends SQLException {
     }
 
     /**
+     * Creates an exception with a standard SQLState and the generic UCanAccess error code.
+     *
+     * @param reason   the message
+     * @param sqlState the SQLState
+     * @since 5.5.0
+     */
+    public UcanaccessSQLException(String reason, SqlState sqlState) {
+        this(reason, sqlState.getCode());
+    }
+
+    /**
      * Wraps a cause, taking over message, SQLState, error code and further exceptions of a {@link SQLException}.
      *
      * @param cause the wrapped exception, kept as cause

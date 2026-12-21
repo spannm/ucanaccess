@@ -11,6 +11,7 @@ import net.ucanaccess.converters.LoadJet;
 import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.converters.SQLConverter;
 import net.ucanaccess.exception.InvalidParameterException;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessRuntimeException;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.util.Try;
@@ -289,7 +290,7 @@ public class UcanaccessConnection implements Connection {
      */
     private void checkClosed() throws UcanaccessSQLException {
         if (closed.get()) {
-            throw new UcanaccessSQLException("Connection is closed", "08003");
+            throw new UcanaccessSQLException("Connection is closed", SqlState.CONNECTION_DOES_NOT_EXIST);
         }
     }
 
@@ -860,7 +861,7 @@ public class UcanaccessConnection implements Connection {
         if (isClosed()) {
             Map<String, ClientInfoStatus> failed = new HashMap<>();
             names.forEach(name -> failed.put(name, ClientInfoStatus.REASON_UNKNOWN));
-            throw new SQLClientInfoException("Connection is closed", "08003", failed);
+            throw new SQLClientInfoException("Connection is closed", SqlState.CONNECTION_DOES_NOT_EXIST.getCode(), failed);
         }
     }
 
@@ -939,7 +940,7 @@ public class UcanaccessConnection implements Connection {
      */
     private Savepoint getHsqlSavepoint(Savepoint savepoint) throws UcanaccessSQLException {
         if (savepoint == null || !savepointsMap.containsKey(savepoint)) {
-            throw new UcanaccessSQLException("Savepoint is not valid in this transaction", "3B001");
+            throw new UcanaccessSQLException("Savepoint is not valid in this transaction", SqlState.INVALID_SAVEPOINT);
         }
         return ((UcanaccessSavepoint) savepoint).getWrapped();
     }

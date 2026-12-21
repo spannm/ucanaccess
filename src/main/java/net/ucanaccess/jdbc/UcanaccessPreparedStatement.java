@@ -1,6 +1,7 @@
 package net.ucanaccess.jdbc;
 
 import net.ucanaccess.converters.SQLConverter;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessRuntimeException;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.util.Try;
@@ -94,7 +95,8 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
      */
     private PreparedStatement requirePrepared() throws UcanaccessSQLException {
         if (wrappedPs == null) {
-            throw new UcanaccessSQLException("Not supported for a DDL statement, which has no parameters or result set", "0A000");
+            throw new UcanaccessSQLException("Not supported for a DDL statement, which has no parameters or result set",
+                SqlState.FEATURE_NOT_SUPPORTED);
         }
         return wrappedPs;
     }
