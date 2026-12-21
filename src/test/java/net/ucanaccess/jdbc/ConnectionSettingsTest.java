@@ -78,4 +78,14 @@ class ConnectionSettingsTest extends UcanaccessBaseTest {
                 ex -> assertThat(ex.getFailedProperties()).containsOnlyKeys("ApplicationName"));
     }
 
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessDefaultVersionSource
+    void setNetworkTimeout_invalidArguments_throwSqlException(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        assertThatThrownBy(() -> ucanaccess.setNetworkTimeout(null, 0)).isInstanceOf(SQLException.class);
+        assertThatThrownBy(() -> ucanaccess.setNetworkTimeout(Runnable::run, -1)).isInstanceOf(SQLException.class);
+        ucanaccess.setNetworkTimeout(Runnable::run, 1000);
+        assertThat(ucanaccess.getNetworkTimeout()).isZero();
+    }
+
 }

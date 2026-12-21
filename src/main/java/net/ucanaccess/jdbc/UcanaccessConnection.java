@@ -1085,6 +1085,11 @@ public class UcanaccessConnection implements Connection {
     @Override
     public void setNetworkTimeout(Executor executor, int milliseconds) throws UcanaccessSQLException {
         checkClosed();
+        if (executor == null) {
+            throw new InvalidParameterException("executor", null);
+        } else if (milliseconds < 0) {
+            throw new InvalidParameterException("milliseconds", milliseconds);
+        }
         // local database file, network timeouts do not apply
     }
 
