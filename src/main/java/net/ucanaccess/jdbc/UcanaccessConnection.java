@@ -363,6 +363,16 @@ public class UcanaccessConnection implements Connection {
         }
     }
 
+    /**
+     * Writes the commands collected since the last commit to the Access file. Statements run against the HSQLDB
+     * mirror first and only record what has to change in the Access file. Here each command is persisted in order,
+     * and feedback actions such as AutoNumber values assigned by Access are passed on to the commands that follow. If
+     * a command fails, the HSQLDB transaction is rolled back, the commands already written are rolled back in reverse
+     * order and the database is unloaded, so it is reloaded on the next access. Jackcess has no transactions, so this
+     * does not protect against the JVM dying halfway.
+     *
+     * @throws SQLException if a command cannot be written or rolled back
+     */
     @SuppressWarnings("java:S1181") // roll back on any failure, including errors, before rethrowing
     private void flushIO() throws SQLException {
         List<IFeedbackAction> ibal = new ArrayList<>();
