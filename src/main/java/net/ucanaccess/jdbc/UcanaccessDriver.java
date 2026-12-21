@@ -318,9 +318,16 @@ public final class UcanaccessDriver implements Driver {
         return info;
     }
 
+    /**
+     * Returns {@code false}. UCanAccess aims at the highest possible JDBC compliance, but by definition cannot be fully
+     * compliant: JDBC requires full support of SQL-92 Entry Level and passing the JDBC compliance tests, while Access
+     * SQL deviates from the standard, for example without stored procedures or a separate time type.
+     *
+     * @return {@code false}
+     */
     @Override
     public boolean jdbcCompliant() {
-        return true;
+        return false;
     }
 
     /**
