@@ -92,6 +92,9 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
             "supportsSchemasInPrivilegeDefinitions", "supportsSchemasInProcedureCalls", "supportsSchemasInTableDefinitions",
             // the Access file, not the HSQLDB mirror
             "usesLocalFilePerTable", "usesLocalFiles",
+            // limits of the Access file format
+            "doesMaxRowSizeIncludeBlobs", "getMaxColumnNameLength", "getMaxColumnsInIndex", "getMaxColumnsInTable",
+            "getMaxRowSize", "getMaxTableNameLength",
             // describe UCanAccess and the Access database rather than HSQLDB
             "getConnection", "getDatabaseMajorVersion", "getDatabaseMinorVersion", "getDatabaseProductName",
             "getDatabaseProductVersion", "getDriverMajorVersion",

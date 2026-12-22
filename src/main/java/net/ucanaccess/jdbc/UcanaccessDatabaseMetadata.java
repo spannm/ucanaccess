@@ -3,6 +3,9 @@ package net.ucanaccess.jdbc;
 import static net.ucanaccess.type.SqlConstants.*;
 
 import io.github.spannm.jackcess.Database.FileFormat;
+import io.github.spannm.jackcess.impl.DatabaseImpl;
+import io.github.spannm.jackcess.impl.IndexData;
+import io.github.spannm.jackcess.impl.JetFormat;
 import net.ucanaccess.converters.SQLConverter;
 import net.ucanaccess.converters.TypesMap.AccessType;
 import net.ucanaccess.exception.InvalidParameterException;
@@ -274,13 +277,12 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Access stores long text and OLE values outside the row, they do not count for {@link #getMaxRowSize()}.
+     */
     @Override
-    public boolean doesMaxRowSizeIncludeBlobs() throws SQLException {
-        try {
-            return wrapped.doesMaxRowSizeIncludeBlobs();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public boolean doesMaxRowSizeIncludeBlobs() {
+        return false;
     }
 
     @Override
@@ -501,6 +503,15 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         } catch (IOException ex) {
             return 0;
         }
+    }
+
+    /**
+     * Returns the format of the Access file, which defines its limits.
+     *
+     * @return the Jackcess file format
+     */
+    private JetFormat getJetFormat() {
+        return ((DatabaseImpl) connection.getDbIO()).getFormat();
     }
 
     /**
@@ -804,13 +815,12 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Returns the limit of the Access file, which Jackcess enforces when writing, not the one of HSQLDB.
+     */
     @Override
-    public int getMaxColumnNameLength() throws SQLException {
-        try {
-            return wrapped.getMaxColumnNameLength();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public int getMaxColumnNameLength() {
+        return getJetFormat().MAX_COLUMN_NAME_LENGTH;
     }
 
     @Override
@@ -822,13 +832,12 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Returns the limit of the Access file, which Jackcess enforces when writing, not the one of HSQLDB.
+     */
     @Override
-    public int getMaxColumnsInIndex() throws SQLException {
-        try {
-            return wrapped.getMaxColumnsInIndex();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public int getMaxColumnsInIndex() {
+        return IndexData.MAX_COLUMNS;
     }
 
     @Override
@@ -849,13 +858,12 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Returns the limit of the Access file, which Jackcess enforces when writing, not the one of HSQLDB.
+     */
     @Override
-    public int getMaxColumnsInTable() throws SQLException {
-        try {
-            return wrapped.getMaxColumnsInTable();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public int getMaxColumnsInTable() {
+        return getJetFormat().MAX_COLUMNS_PER_TABLE;
     }
 
     @Override
@@ -894,13 +902,12 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Returns the row size limit in bytes of the Access file format, which Jackcess enforces when writing.
+     */
     @Override
-    public int getMaxRowSize() throws SQLException {
-        try {
-            return wrapped.getMaxRowSize();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public int getMaxRowSize() {
+        return getJetFormat().MAX_ROW_SIZE;
     }
 
     @Override
@@ -930,13 +937,12 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Returns the limit of the Access file, which Jackcess enforces when writing, not the one of HSQLDB.
+     */
     @Override
-    public int getMaxTableNameLength() throws SQLException {
-        try {
-            return wrapped.getMaxTableNameLength();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public int getMaxTableNameLength() {
+        return getJetFormat().MAX_TABLE_NAME_LENGTH;
     }
 
     @Override

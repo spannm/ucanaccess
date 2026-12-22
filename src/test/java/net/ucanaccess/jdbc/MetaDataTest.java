@@ -344,6 +344,23 @@ class MetaDataTest extends UcanaccessBaseTest {
     }
 
     /**
+     * The limits came from HSQLDB, e.g. 128 characters for names, although the Access file allows only 64.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void getMaxLimits_accessFile_reportsAccessLimits(AccessVersion accessVersion) throws SQLException {
+        init(accessVersion);
+        DatabaseMetaData dbmd = ucanaccess.getMetaData();
+        assertThat(dbmd.getMaxTableNameLength()).isEqualTo(64);
+        assertThat(dbmd.getMaxColumnNameLength()).isEqualTo(64);
+        assertThat(dbmd.getMaxColumnsInTable()).isEqualTo(255);
+        assertThat(dbmd.getMaxColumnsInIndex()).isEqualTo(10);
+        assertThat(dbmd.getMaxRowSize()).isEqualTo(4060); // 2012 only in Access 97 (Jet 3)
+        assertThat(dbmd.doesMaxRowSizeIncludeBlobs()).isFalse();
+        assertThat(dbmd.getMaxTablesInSelect()).isZero();
+    }
+
+    /**
      * The foreign catalog and schema were ignored, a foreign key was found in any schema.
      */
     @ParameterizedTest(name = "[{index}] {0}.{1} -> {2}")
