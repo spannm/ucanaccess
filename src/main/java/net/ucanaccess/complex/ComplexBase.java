@@ -4,6 +4,7 @@ import io.github.spannm.jackcess.complex.ComplexDataType;
 import io.github.spannm.jackcess.complex.ComplexValue;
 import io.github.spannm.jackcess.complex.ComplexValueForeignKey;
 import io.github.spannm.jackcess.impl.complex.ComplexColumnInfoImpl;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessSQLException;
 
 import java.io.IOException;
@@ -112,7 +113,7 @@ public abstract class ComplexBase implements Serializable {
             }
             return lat;
         }
-        throw new UcanaccessSQLException("Complex type not supported yet");
+        throw new UcanaccessSQLException("Complex type not supported yet", SqlState.FEATURE_NOT_SUPPORTED);
     }
 
     @Override

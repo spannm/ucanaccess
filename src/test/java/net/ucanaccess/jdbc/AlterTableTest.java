@@ -1,11 +1,13 @@
 package net.ucanaccess.jdbc;
 
+import static net.ucanaccess.test.JdbcAssertions.SQL_EXCEPTION;
 import static net.ucanaccess.type.SqlConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.spannm.jackcess.*;
 import io.github.spannm.jackcess.Index.Column;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.test.UcanaccessBaseFileTest;
 import net.ucanaccess.util.HibernateSupport;
@@ -312,7 +314,8 @@ class AlterTableTest extends UcanaccessBaseFileTest {
         try (UcanaccessStatement st = ucanaccess.createStatement()) {
             assertThatThrownBy(() -> st.execute("ALTER TABLE [no such] ADD CONSTRAINT fk1 FOREIGN KEY (a) REFERENCES AAAn (baaaa)"))
                 .isInstanceOf(UcanaccessSQLException.class)
-                .hasMessageEndingWith("Table no such not found");
+                .hasMessageEndingWith("Table no such not found")
+                .asInstanceOf(SQL_EXCEPTION).hasSqlState(SqlState.OBJECT_NOT_FOUND);
         }
     }
 

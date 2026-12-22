@@ -19,9 +19,10 @@ public class UcanaccessSQLException extends SQLException {
     static final String         MSG_PREFIX                   = "UCAExc:";
 
     private static final long   serialVersionUID             = -1432048647665807662L;
-    private static final String UCANACCESS_GENERIC_ERROR_STR = String.valueOf(IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR);
+    private static final String GENERAL_ERROR                = SqlState.GENERAL_ERROR.getCode();
 
     public UcanaccessSQLException() {
+        this(null, GENERAL_ERROR, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, null);
     }
 
     public UcanaccessSQLException(String reason, String sqlState, int vendorCode, Throwable cause) {
@@ -29,12 +30,12 @@ public class UcanaccessSQLException extends SQLException {
     }
 
     public UcanaccessSQLException(String reason) {
-        this(reason, UCANACCESS_GENERIC_ERROR_STR, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, null);
+        this(reason, GENERAL_ERROR, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, null);
     }
 
     @FormatMethod
     public UcanaccessSQLException(@FormatString String reason, Object... args) {
-        this(String.format(reason, args), UCANACCESS_GENERIC_ERROR_STR, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, null);
+        this(String.format(reason, args), GENERAL_ERROR, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, null);
     }
 
     public UcanaccessSQLException(String reason, String sqlState, int vendorCode) {
@@ -46,8 +47,7 @@ public class UcanaccessSQLException extends SQLException {
     }
 
     public UcanaccessSQLException(String reason, Throwable cause) {
-        super(reason, UCANACCESS_GENERIC_ERROR_STR,
-            IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, cause);
+        super(reason, GENERAL_ERROR, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, cause);
     }
 
     public UcanaccessSQLException(String reason, String sqlState) {
@@ -66,14 +66,38 @@ public class UcanaccessSQLException extends SQLException {
     }
 
     /**
+     * Creates an exception with a standard SQLState, the generic UCanAccess error code and a cause.
+     *
+     * @param reason   the message
+     * @param sqlState the SQLState
+     * @param cause    the cause
+     * @since 5.5.0
+     */
+    public UcanaccessSQLException(String reason, SqlState sqlState, Throwable cause) {
+        this(reason, sqlState.getCode(), cause);
+    }
+
+    /**
      * Wraps a cause, taking over message, SQLState, error code and further exceptions of a {@link SQLException}.
      *
      * @param cause the wrapped exception, kept as cause
      */
-    @SuppressWarnings("this-escape") // setNextException only links the given exception
     public UcanaccessSQLException(Throwable cause) {
+        this(cause, SqlState.GENERAL_ERROR);
+    }
+
+    /**
+     * Wraps a cause like {@link #UcanaccessSQLException(Throwable)}, with the given SQLState if the cause is no
+     * {@link SQLException}, e.g. {@code UNABLE_TO_CONNECT} for an I/O error while opening the database.
+     *
+     * @param cause        the wrapped exception, kept as cause
+     * @param defaultState the SQLState unless the cause has one
+     * @since 5.5.0
+     */
+    @SuppressWarnings("this-escape") // setNextException only links the given exception
+    public UcanaccessSQLException(Throwable cause, SqlState defaultState) {
         super(explainCause(cause),
-            cause instanceof SQLException ? ((SQLException) cause).getSQLState() : UCANACCESS_GENERIC_ERROR_STR,
+            cause instanceof SQLException ? ((SQLException) cause).getSQLState() : defaultState.getCode(),
             cause instanceof SQLException ? ((SQLException) cause).getErrorCode() : IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR,
             cause);
         copyNextException(cause);

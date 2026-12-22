@@ -2,6 +2,7 @@ package net.ucanaccess.jdbc;
 
 import io.github.spannm.jackcess.util.OleBlob;
 import io.github.spannm.jackcess.util.OleBlob.Content;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.util.Try;
 
@@ -71,7 +72,7 @@ public class UcanaccessBlob implements Blob {
      */
     private void checkFreed() throws UcanaccessSQLException {
         if (freed) {
-            throw new UcanaccessSQLException("Blob has been freed");
+            throw new UcanaccessSQLException("Blob has been freed", SqlState.INVALID_LOCATOR);
         }
     }
 

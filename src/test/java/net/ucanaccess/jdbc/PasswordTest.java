@@ -1,9 +1,11 @@
 package net.ucanaccess.jdbc;
 
+import static net.ucanaccess.test.JdbcAssertions.SQL_EXCEPTION;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import net.ucanaccess.converters.Metadata.Property;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.test.UcanaccessBaseFileTest;
 import org.junit.jupiter.api.Test;
@@ -21,7 +23,8 @@ class PasswordTest extends UcanaccessBaseFileTest {
     void testPassword() throws Exception {
         assertThatThrownBy(this::init)
             .isInstanceOf(UcanaccessSQLException.class)
-            .hasMessageContaining("Authentication failed");
+            .hasMessageContaining("Authentication failed")
+            .asInstanceOf(SQL_EXCEPTION).hasSqlState(SqlState.INVALID_AUTHORIZATION);
 
         try (UcanaccessConnection conn = new UcanaccessConnectionBuilder()
             .withDbPath(getAccessTempPath())

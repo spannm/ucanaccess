@@ -1,8 +1,10 @@
 package net.ucanaccess.jdbc;
 
+import static net.ucanaccess.test.JdbcAssertions.SQL_EXCEPTION;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.test.UcanaccessBaseFileTest;
 import org.junit.jupiter.api.Test;
 
@@ -117,9 +119,9 @@ class BlobOleLazyLoadingTest extends UcanaccessBaseFileTest {
             Blob blob = rs.getBlob(1);
             blob.free();
             blob.free();
-            assertThatThrownBy(blob::length).isInstanceOf(SQLException.class).hasMessageContaining("Blob has been freed");
-            assertThatThrownBy(blob::getBinaryStream).isInstanceOf(SQLException.class).hasMessageContaining("Blob has been freed");
-            assertThatThrownBy(() -> blob.getBytes(1, 1)).isInstanceOf(SQLException.class).hasMessageContaining("Blob has been freed");
+            assertThatThrownBy(blob::length).asInstanceOf(SQL_EXCEPTION).hasSqlState(SqlState.INVALID_LOCATOR).hasMessageContaining("Blob has been freed");
+            assertThatThrownBy(blob::getBinaryStream).asInstanceOf(SQL_EXCEPTION).hasSqlState(SqlState.INVALID_LOCATOR).hasMessageContaining("Blob has been freed");
+            assertThatThrownBy(() -> blob.getBytes(1, 1)).asInstanceOf(SQL_EXCEPTION).hasSqlState(SqlState.INVALID_LOCATOR).hasMessageContaining("Blob has been freed");
         }
     }
 
@@ -131,7 +133,7 @@ class BlobOleLazyLoadingTest extends UcanaccessBaseFileTest {
         blob.setBytes(1, new byte[] {1});
         blob.free();
         blob.free();
-        assertThatThrownBy(blob::length).isInstanceOf(SQLException.class).hasMessageContaining("Blob has been freed");
+        assertThatThrownBy(blob::length).asInstanceOf(SQL_EXCEPTION).hasSqlState(SqlState.INVALID_LOCATOR).hasMessageContaining("Blob has been freed");
     }
 
     private byte[] getBlobBytes() throws SQLException {

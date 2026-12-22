@@ -1,8 +1,10 @@
 package net.ucanaccess.jdbc;
 
+import static net.ucanaccess.test.JdbcAssertions.SQL_EXCEPTION;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.test.AccessVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
@@ -43,7 +45,8 @@ class ByteTest extends UcanaccessBaseTest {
                 String sql = String.format("INSERT INTO t_byte (id, company, closed) VALUES (%d, 'x', %d)", 1000 + value, value);
                 assertThatThrownBy(() -> st.execute(sql))
                     .isInstanceOf(SQLException.class)
-                    .hasMessageContaining(String.format("Value %d out of range for BYTE column", value));
+                    .hasMessageContaining(String.format("Value %d out of range for BYTE column", value))
+                    .asInstanceOf(SQL_EXCEPTION).hasSqlState(SqlState.NUMERIC_VALUE_OUT_OF_RANGE);
             }
         }
         assertThat(getVerifyCount("SELECT COUNT(*) FROM t_byte")).isEqualTo(1);

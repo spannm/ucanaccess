@@ -5,6 +5,7 @@ import net.ucanaccess.commands.DDLCommandEnlist;
 import net.ucanaccess.converters.Metadata;
 import net.ucanaccess.converters.SQLConverter;
 import net.ucanaccess.converters.SQLConverter.DDLType;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.TableNotFoundException;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.util.HibernateSupport;
@@ -118,7 +119,7 @@ public abstract class AbstractExecute {
         UcanaccessConnection conn = statement.getConnection();
         try (PreparedStatement ps = conn.getHSQLDBConnection().prepareStatement(SQLConverter.convertSQL(sql).getSql())) {
             // hsqldb as parser by using an unexecuted PreparedStatement: my latest trick
-            throw new SQLFeatureNotSupportedException("Feature not supported");
+            throw new SQLFeatureNotSupportedException("Feature not supported", SqlState.FEATURE_NOT_SUPPORTED.getCode());
         } catch (SQLException ex) {
             return ex;
         }
@@ -153,7 +154,7 @@ public abstract class AbstractExecute {
                     throw new UcanaccessSQLException(String.format(
                         "When adding a new column not null(%s), you must specify a default "
                             + "because table %s already contains one or more records (%d)",
-                        cn, tn, count));
+                        cn, tn, count), SqlState.NOT_NULL_VIOLATION);
                 }
 
             }
@@ -187,7 +188,8 @@ public abstract class AbstractExecute {
             } else if (ddlType.equals(DDLType.DROP_FOREIGN_KEY)) {
                 String constraintName = ddlType.getSecondDBObjectName(sql);
                 if (constraintName == null) {
-                    throw new UcanaccessSQLException();
+                    throw new UcanaccessSQLException("Dropping a foreign key requires its constraint name",
+                        SqlState.SYNTAX_ERROR_OR_ACCESS_RULE_VIOLATION);
                 } else {
                     if (constraintName.startsWith("[") && constraintName.endsWith("]")) {
                         constraintName = constraintName.substring(1, constraintName.length() - 1);

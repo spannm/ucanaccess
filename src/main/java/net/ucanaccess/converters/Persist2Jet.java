@@ -8,6 +8,8 @@ import net.ucanaccess.commands.InsertCommand;
 import net.ucanaccess.complex.ComplexBase;
 import net.ucanaccess.complex.UnsupportedValue;
 import net.ucanaccess.converters.TypesMap.AccessType;
+import net.ucanaccess.exception.SqlState;
+import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.exception.UnsupportedTypeException;
 import net.ucanaccess.jdbc.DBReference;
 import net.ucanaccess.jdbc.UcanaccessConnection;
@@ -52,7 +54,7 @@ public class Persist2Jet {
             vl.put(s, varr[i++]);
         }
         if (i == 0) {
-            throw new SQLException("Could not read metadata of table " + t.getName());
+            throw new UcanaccessSQLException(String.format("Could not read metadata of table %s", t.getName()));
         }
         return escapeIdentifiers(vl, t);
     }
@@ -153,15 +155,15 @@ public class Persist2Jet {
                 if (column.getType().equals(DataType.BYTE)) {
                     int vl = (Integer) value;
                     if (vl < 0 || vl > 255) {
-                        throw new SQLException(String.format("Value %d out of range for BYTE column %s (0 to 255)",
-                            vl, column.getName()));
+                        throw new UcanaccessSQLException(String.format("Value %d out of range for BYTE column %s (0 to 255)",
+                            vl, column.getName()), SqlState.NUMERIC_VALUE_OUT_OF_RANGE);
                     }
                 }
             }
         } catch (SQLException ex) {
             throw ex;
         } catch (Exception ex) {
-            throw new SQLException(ex);
+            throw new UcanaccessSQLException(ex);
         }
     }
 

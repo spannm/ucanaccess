@@ -4,6 +4,7 @@ import org.hsqldb.HsqlException;
 import org.hsqldb.error.Error;
 import org.hsqldb.error.ErrorCode;
 
+import java.sql.SQLException;
 import java.util.Objects;
 
 /**
@@ -37,13 +38,37 @@ public class TriggerException extends HsqlException {
     }
 
     /**
-     * Creates a trigger exception that keeps the exception it was caused by.
+     * Creates a trigger exception that keeps the exception it was caused by. HSQLDB reports SQLState and error code of
+     * this exception, so those of a {@link SQLException} cause are kept, e.g. {@code 22003} for a value out of range,
+     * instead of a general error.
      *
      * @param msg   the detail message, {@code null} for the general error message
      * @param cause the original exception
      */
     public TriggerException(String msg, Throwable cause) {
-        super(cause, Objects.requireNonNullElse(msg, GENERAL_MESSAGE), GENERAL_SQL_STATE, GENERAL_ERROR_CODE);
+        super(cause, Objects.requireNonNullElse(msg, GENERAL_MESSAGE), getSqlState(cause), getErrorCode(cause));
+    }
+
+    /**
+     * Returns the SQLState of a {@link SQLException} cause, otherwise the one of a general error.
+     *
+     * @param cause the cause
+     * @return the SQLState
+     */
+    private static String getSqlState(Throwable cause) {
+        return cause instanceof SQLException && ((SQLException) cause).getSQLState() != null
+            ? ((SQLException) cause).getSQLState() : GENERAL_SQL_STATE;
+    }
+
+    /**
+     * Returns the error code of a {@link SQLException} cause, otherwise the one of a general error.
+     *
+     * @param cause the cause
+     * @return the error code
+     */
+    private static int getErrorCode(Throwable cause) {
+        return cause instanceof SQLException && ((SQLException) cause).getSQLState() != null
+            ? ((SQLException) cause).getErrorCode() : GENERAL_ERROR_CODE;
     }
 
 }

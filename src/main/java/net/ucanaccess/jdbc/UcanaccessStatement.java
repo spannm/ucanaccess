@@ -1,6 +1,7 @@
 package net.ucanaccess.jdbc;
 
 import net.ucanaccess.converters.SQLConverter;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.util.IThrowingRunnable;
 import net.ucanaccess.util.IThrowingSupplier;
@@ -170,7 +171,7 @@ public class UcanaccessStatement implements Statement {
      */
     private void checkOpen() throws UcanaccessSQLException {
         if (isClosed()) {
-            throw new UcanaccessSQLException("Statement is closed");
+            throw new UcanaccessSQLException("Statement is closed", SqlState.STATEMENT_CLOSED);
         }
     }
 
@@ -554,7 +555,7 @@ public class UcanaccessStatement implements Statement {
         String name = identifier.length() > 2 && identifier.startsWith("[") && identifier.endsWith("]")
             ? identifier.substring(1, identifier.length() - 1) : identifier;
         if (name.isEmpty() || name.indexOf('[') >= 0 || name.indexOf(']') >= 0) {
-            throw new UcanaccessSQLException(String.format("Invalid identifier: %s", identifier));
+            throw new UcanaccessSQLException(String.format("Invalid identifier: %s", identifier), SqlState.INVALID_PARAMETER_VALUE);
         }
         if (!alwaysQuote && name.equals(identifier) && isSimpleIdentifier(identifier)) {
             return identifier;

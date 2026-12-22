@@ -233,10 +233,11 @@ public class UcanaccessConnection implements Connection {
                 if (isReadOnly() && !commands.isEmpty()) {
                     rollback();
                     if (ref.isReadOnlyFileFormat()) {
-                        throw new UcanaccessSQLException("Access 97 is supported in read-only");
+                        throw new UcanaccessSQLException("Access 97 is supported in read-only", SqlState.READ_ONLY_TRANSACTION);
                     }
                     throw new UcanaccessSQLException("File marked as read only. "
-                        + "Notice that only one process (one VM) at a time can access in writing mode");
+                        + "Notice that only one process (one VM) at a time can access in writing mode",
+                        SqlState.READ_ONLY_TRANSACTION);
                 }
 
                 flushIO();
@@ -309,17 +310,17 @@ public class UcanaccessConnection implements Connection {
 
     @Override
     public Clob createClob() throws SQLException {
-        throw new SQLFeatureNotSupportedException("Clob");
+        throw new SQLFeatureNotSupportedException("Clob", SqlState.FEATURE_NOT_SUPPORTED.getCode());
     }
 
     @Override
     public NClob createNClob() throws SQLException {
-        throw new SQLFeatureNotSupportedException("NClob");
+        throw new SQLFeatureNotSupportedException("NClob", SqlState.FEATURE_NOT_SUPPORTED.getCode());
     }
 
     @Override
     public SQLXML createSQLXML() throws SQLException {
-        throw new SQLFeatureNotSupportedException("SQLXML");
+        throw new SQLFeatureNotSupportedException("SQLXML", SqlState.FEATURE_NOT_SUPPORTED.getCode());
     }
 
     @Override
@@ -681,7 +682,8 @@ public class UcanaccessConnection implements Connection {
      */
     private int checkResultSetType(int resultSetType) throws InvalidParameterException {
         if (resultSetType == ResultSet.TYPE_SCROLL_SENSITIVE) {
-            addWarnings(new SQLWarning("Result set type TYPE_SCROLL_SENSITIVE is not supported, using TYPE_SCROLL_INSENSITIVE"));
+            addWarnings(new SQLWarning("Result set type TYPE_SCROLL_SENSITIVE is not supported, using TYPE_SCROLL_INSENSITIVE",
+                SqlState.OPTION_VALUE_CHANGED.getCode()));
             return ResultSet.TYPE_SCROLL_INSENSITIVE;
         } else if (resultSetType != ResultSet.TYPE_FORWARD_ONLY && resultSetType != ResultSet.TYPE_SCROLL_INSENSITIVE) {
             throw new InvalidParameterException("resultSetType", resultSetType);
@@ -931,7 +933,8 @@ public class UcanaccessConnection implements Connection {
     private void warnClientInfo(String name) {
         addWarnings(new SQLWarning(Property.parse(name) == null
             ? String.format("Client info property %s is not supported", name)
-            : String.format("Connection property %s cannot be changed on an open connection", name)));
+            : String.format("Connection property %s cannot be changed on an open connection", name),
+            SqlState.WARNING.getCode()));
     }
 
     @Override

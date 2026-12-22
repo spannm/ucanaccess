@@ -6,6 +6,7 @@ import static net.ucanaccess.type.SqlConstants.TABLE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.test.AccessDefaultVersionSource;
 import net.ucanaccess.test.AccessVersionSource;
@@ -66,7 +67,7 @@ class ExceptionCodeTest extends UcanaccessBaseTest {
                 .hasMessageContaining("given file does not exist")
                 .asInstanceOf(SQL_EXCEPTION)
                 .hasErrorCode(IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR)
-                .hasSqlState(String.valueOf(IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR));
+                .hasSqlState(SqlState.UNABLE_TO_CONNECT);
     }
 
     /**

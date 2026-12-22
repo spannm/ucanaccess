@@ -3,6 +3,7 @@ package net.ucanaccess.jdbc;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.test.AccessDefaultVersionSource;
 import net.ucanaccess.test.JdbcAssertions;
 import net.ucanaccess.test.UcanaccessBaseTest;
@@ -60,7 +61,8 @@ class ResultSetTypeTest extends UcanaccessBaseTest {
             try (Statement st = factory.apply(ucanaccess)) {
                 assertThat(st.getResultSetType()).isEqualTo(ResultSet.TYPE_SCROLL_INSENSITIVE);
                 SQLWarning warning = ucanaccess.getWarnings();
-                JdbcAssertions.assertThat(warning).hasMessageContainingAll("TYPE_SCROLL_SENSITIVE", "TYPE_SCROLL_INSENSITIVE");
+                JdbcAssertions.assertThat(warning).hasSqlState(SqlState.OPTION_VALUE_CHANGED)
+                    .hasMessageContainingAll("TYPE_SCROLL_SENSITIVE", "TYPE_SCROLL_INSENSITIVE");
                 assertThat((Object) warning.getNextWarning()).isNull();
             }
         }

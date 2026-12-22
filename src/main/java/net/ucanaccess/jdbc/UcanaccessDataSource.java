@@ -189,7 +189,7 @@ public class UcanaccessDataSource implements Serializable, Referenceable, DataSo
 
     @Override
     public java.util.logging.Logger getParentLogger() throws SQLFeatureNotSupportedException {
-        throw new SQLFeatureNotSupportedException("getParentLogger");
+        throw new SQLFeatureNotSupportedException("getParentLogger", SqlState.FEATURE_NOT_SUPPORTED.getCode());
     }
 
     /**

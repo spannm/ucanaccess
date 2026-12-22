@@ -9,6 +9,7 @@ import io.github.spannm.jackcess.impl.JetFormat.CodecType;
 import net.ucanaccess.converters.LoadJet;
 import net.ucanaccess.converters.Metadata.Property;
 import net.ucanaccess.exception.AuthenticationException;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessRuntimeException;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.type.ColumnOrder;
@@ -248,7 +249,7 @@ public final class UcanaccessDriver implements Driver {
                 uc.setUrl(url);
                 return uc;
             } catch (Exception ex) {
-                throw new UcanaccessSQLException(ex);
+                throw new UcanaccessSQLException(ex, SqlState.UNABLE_TO_CONNECT);
             }
         }
     }
@@ -279,7 +280,7 @@ public final class UcanaccessDriver implements Driver {
 
     @Override
     public java.util.logging.Logger getParentLogger() throws SQLFeatureNotSupportedException {
-        throw new SQLFeatureNotSupportedException();
+        throw new SQLFeatureNotSupportedException("getParentLogger", SqlState.FEATURE_NOT_SUPPORTED.getCode());
     }
 
     /**
@@ -364,12 +365,13 @@ public final class UcanaccessDriver implements Driver {
      */
     private IJackcessOpenerInterface newJackcessOpenerInstance(String className) throws UcanaccessSQLException {
         Class<?> clazz = Try.catching(() -> Class.forName(className))
-            .orThrow(ex -> new UcanaccessSQLException("Failed to load class " + className, ex));
+            .orThrow(ex -> new UcanaccessSQLException(String.format("Failed to load class %s", className), SqlState.UNABLE_TO_CONNECT, ex));
         if (!IJackcessOpenerInterface.class.isAssignableFrom(clazz)) {
-            throw new UcanaccessSQLException("Jackess Opener class must implement " + IJackcessOpenerInterface.class.getName());
+            throw new UcanaccessSQLException(String.format("Jackess Opener class must implement %s", IJackcessOpenerInterface.class.getName()),
+                SqlState.UNABLE_TO_CONNECT);
         }
         Object instance = Try.catching(() -> clazz.getConstructor().newInstance())
-            .orThrow(ex -> new UcanaccessSQLException("Failed to instantiate " + className, ex));
+            .orThrow(ex -> new UcanaccessSQLException(String.format("Failed to instantiate %s", className), SqlState.UNABLE_TO_CONNECT, ex));
         return (IJackcessOpenerInterface) instance;
     }
 

@@ -13,6 +13,7 @@ import io.github.spannm.jackcess.impl.query.QueryImpl;
 import io.github.spannm.jackcess.query.Query;
 import net.ucanaccess.complex.ComplexBase;
 import net.ucanaccess.converters.TypesMap.AccessType;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.ext.FunctionType;
 import net.ucanaccess.jdbc.BlobKey;
@@ -152,25 +153,25 @@ public class LoadJet {
         for (String s : viewsLoader.notLoaded.keySet()) {
             String message = s.isEmpty() ? "Cannot load views" : "Cannot load view " + s + ' ' + viewsLoader.notLoaded.get(s);
             if (sqlw == null) {
-                sqlw = new SQLWarning(message);
+                sqlw = new SQLWarning(message, SqlState.WARNING.getCode());
             } else {
-                sqlw.setNextWarning(new SQLWarning(message));
+                sqlw.setNextWarning(new SQLWarning(message, SqlState.WARNING.getCode()));
             }
         }
         for (String s : viewsLoader.notLoadedProcedure.keySet()) {
             String message = s.isEmpty() ? "Cannot load procedures" : "Cannot load procedure " + s + ' ' + viewsLoader.notLoadedProcedure.get(s);
             if (sqlw == null) {
-                sqlw = new SQLWarning(message);
+                sqlw = new SQLWarning(message, SqlState.WARNING.getCode());
             } else {
-                sqlw.setNextWarning(new SQLWarning(message));
+                sqlw.setNextWarning(new SQLWarning(message, SqlState.WARNING.getCode()));
             }
         }
         for (String s : tablesLoader.unresolvedTables) {
             String message = "Cannot resolve table " + s;
             if (sqlw == null) {
-                sqlw = new SQLWarning(message);
+                sqlw = new SQLWarning(message, SqlState.WARNING.getCode());
             } else {
-                sqlw.setNextWarning(new SQLWarning(message));
+                sqlw.setNextWarning(new SQLWarning(message, SqlState.WARNING.getCode()));
             }
         }
         return sqlw;

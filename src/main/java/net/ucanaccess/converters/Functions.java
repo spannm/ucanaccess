@@ -6,6 +6,7 @@ import io.github.spannm.jackcess.DataType;
 import net.ucanaccess.converters.TypesMap.AccessType;
 import net.ucanaccess.exception.InvalidFunctionParameterException;
 import net.ucanaccess.exception.InvalidIntervalValueException;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessRuntimeException;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.ext.FunctionType;
@@ -1792,7 +1793,7 @@ public final class Functions {
             DateFormatSymbols dfs = new DateFormatSymbols();
             return abbreviate ? dfs.getShortMonths()[number - 1] : dfs.getMonths()[number - 1];
         }
-        throw new UcanaccessSQLException("Invalid month number");
+        throw new UcanaccessSQLException(String.format("Invalid month number: %d", number), SqlState.INVALID_PARAMETER_VALUE);
     }
 
     /**
