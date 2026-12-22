@@ -462,7 +462,7 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
             }
             parentTable = normalizeName(parentTable);
             foreignTable = normalizeName(foreignTable);
-            if (invokeWrapper(parentCatalog, parentSchema)) {
+            if (invokeWrapper(parentCatalog, parentSchema) || invokeWrapper(foreignCatalog, foreignSchema)) {
                 return wrapped.getCrossReference(parentCatalog, parentSchema, parentTable, foreignCatalog,
                     foreignSchema, foreignTable);
             }

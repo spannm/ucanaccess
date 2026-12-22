@@ -344,6 +344,28 @@ class MetaDataTest extends UcanaccessBaseTest {
     }
 
     /**
+     * The foreign catalog and schema were ignored, a foreign key was found in any schema.
+     */
+    @ParameterizedTest(name = "[{index}] {0}.{1} -> {2}")
+    @CsvSource(delimiter = '|', nullValues = "null", value = {
+        "null   | null               | 1",
+        "PUBLIC | PUBLIC             | 1",
+        "null   | INFORMATION_SCHEMA | 0",
+        "OTHER  | null               | 0"
+    })
+    void getCrossReference_foreignCatalogAndSchema_filtersKeys(String foreignCatalog, String foreignSchema, int expected)
+            throws SQLException {
+        init(AccessVersion.getDefaultAccessVersion());
+        executeStatements("CREATE TABLE t_parent (id LONG PRIMARY KEY)", "CREATE TABLE t_child (id LONG, pid LONG)",
+            "ALTER TABLE t_child ADD CONSTRAINT fk_parent FOREIGN KEY (pid) REFERENCES t_parent (id)");
+        ucanaccess.close();
+        try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
+            assertThat(conn.getMetaData().getCrossReference(null, null, "t_parent", foreignCatalog, foreignSchema, "t_child"))
+                .column("FKCOLUMN_NAME").hasSize(expected);
+        }
+    }
+
+    /**
      * HSQLDB does not support pseudo columns, UCanAccess reports none and no row ids.
      */
     @ParameterizedTest(name = "[{index}] {0}")
