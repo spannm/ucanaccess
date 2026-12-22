@@ -96,11 +96,10 @@ class ExceptionCodeTest extends UcanaccessBaseTest {
             st.addBatch("INSERT INTO t(pk) VALUES('b')");
             st.addBatch("INSERT INTO t(pk) VALUES('a')");
             assertThatThrownBy(st::executeBatch)
-                .isInstanceOfSatisfying(BatchUpdateException.class, ex -> {
-                    assertThat(ex.getUpdateCounts()).containsExactly(1, 1);
-                    JdbcAssertions.assertThat(ex).hasSqlState("23505");
-                    assertThat(ex.getMessage()).startsWith("UCAExc:").contains("Failed to execute batch");
-                });
+                .isInstanceOfSatisfying(BatchUpdateException.class, ex -> assertThat(ex.getUpdateCounts()).containsExactly(1, 1))
+                .hasMessageStartingWith("UCAExc:")
+                .hasMessageContaining("Failed to execute batch")
+                .asInstanceOf(SQL_EXCEPTION).hasSqlState("23505");
         }
     }
 

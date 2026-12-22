@@ -38,10 +38,9 @@ class UcanaccessSQLExceptionTest extends AbstractBaseTest {
 
         UcanaccessSQLException ex = UcanaccessSQLException.wrap("Failed", cause);
 
-        assertThat(ex.getCause()).isSameAs(cause);
-        JdbcAssertions.assertThat(ex).hasSqlState("23505").hasErrorCode(-104);
+        JdbcAssertions.assertThat(ex).hasSqlState("23505").hasErrorCode(-104).hasMessageContaining("Failed: dup")
+            .cause().isSameAs(cause);
         assertThat((Object) ex.getNextException()).isSameAs(next);
-        assertThat(ex.getMessage()).contains("Failed: dup");
     }
 
     /**
