@@ -1,6 +1,8 @@
 package net.ucanaccess.jdbc;
 
+import static net.ucanaccess.test.JdbcAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
@@ -10,13 +12,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.File;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.stream.Stream;
 
 @SuppressWarnings("checkstyle:MethodName")
@@ -100,19 +97,9 @@ class ColumnDefaultTest extends UcanaccessBaseTest {
             st.executeUpdate("INSERT INTO tbl_load (id, int_col) VALUES ('explicit NULL', NULL)");
             st.executeUpdate("INSERT INTO tbl_load (id) VALUES ('omitted')");
 
-            assertThat(readRows(st, "SELECT id, int_col FROM tbl_load ORDER BY id"))
-                .containsExactly(Arrays.asList("explicit NULL", null), List.of("omitted", 7));
+            assertThat(st.executeQuery("SELECT id, int_col FROM tbl_load ORDER BY id")).rows()
+                .containsExactly(tuple("explicit NULL", null), tuple("omitted", 7));
         }
-    }
-
-    private static List<List<Object>> readRows(Statement st, String sql) throws SQLException {
-        List<List<Object>> rows = new ArrayList<>();
-        try (ResultSet rs = st.executeQuery(sql)) {
-            while (rs.next()) {
-                rows.add(Arrays.asList(rs.getObject(1), rs.getObject(2)));
-            }
-        }
-        return rows;
     }
 
     static class TestData {

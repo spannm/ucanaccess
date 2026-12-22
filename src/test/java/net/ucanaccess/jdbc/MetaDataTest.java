@@ -1,5 +1,6 @@
 package net.ucanaccess.jdbc;
 
+import static net.ucanaccess.test.JdbcAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -19,7 +20,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
 import java.sql.RowIdLifetime;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -258,9 +258,9 @@ class MetaDataTest extends UcanaccessBaseTest {
     void getCatalogsAndSchemas_withoutShowSchema_returnEmptyJdbcColumns(AccessVersion accessVersion) throws SQLException {
         init(accessVersion);
         DatabaseMetaData dbmd = ucanaccess.getMetaData();
-        assertEmpty(dbmd.getCatalogs(), "TABLE_CAT");
-        assertEmpty(dbmd.getSchemas(), "TABLE_SCHEM", "TABLE_CATALOG");
-        assertEmpty(dbmd.getSchemas(null, "%"), "TABLE_SCHEM", "TABLE_CATALOG");
+        assertThat(dbmd.getCatalogs()).hasColumnLabels("TABLE_CAT").isEmpty();
+        assertThat(dbmd.getSchemas()).hasColumnLabels("TABLE_SCHEM", "TABLE_CATALOG").isEmpty();
+        assertThat(dbmd.getSchemas(null, "%")).hasColumnLabels("TABLE_SCHEM", "TABLE_CATALOG").isEmpty();
     }
 
     /**
@@ -282,11 +282,11 @@ class MetaDataTest extends UcanaccessBaseTest {
         ucanaccess.close();
         try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
             DatabaseMetaData dbmd = conn.getMetaData();
-            assertThat(readColumn(dbmd.getTables(catalog, schemaPattern, "%", null), "TABLE_NAME"))
+            assertThat(dbmd.getTables(catalog, schemaPattern, "%", null)).column("TABLE_NAME")
                 .containsExactly("t_metadata");
-            assertThat(readColumn(dbmd.getColumns(catalog, schemaPattern, "t_metadata", null), "COLUMN_NAME"))
+            assertThat(dbmd.getColumns(catalog, schemaPattern, "t_metadata", null)).column("COLUMN_NAME")
                 .containsExactly("baaaa", "A", "C");
-            assertThat(readColumn(dbmd.getPrimaryKeys(catalog, schemaPattern, "t_metadata"), "COLUMN_NAME"))
+            assertThat(dbmd.getPrimaryKeys(catalog, schemaPattern, "t_metadata")).column("COLUMN_NAME")
                 .containsExactly("baaaa");
         }
     }
@@ -299,8 +299,8 @@ class MetaDataTest extends UcanaccessBaseTest {
         init(AccessVersion.getDefaultAccessVersion());
         ucanaccess.close();
         try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
-            assertThat(readColumn(conn.getMetaData().getTables(null, "INFORMATION_SCHEMA", "SYSTEM_TABLES", null),
-                "TABLE_NAME")).containsExactly("SYSTEM_TABLES");
+            assertThat(conn.getMetaData().getTables(null, "INFORMATION_SCHEMA", "SYSTEM_TABLES", null))
+                .column("TABLE_NAME").containsExactly("SYSTEM_TABLES");
         }
     }
 
@@ -314,8 +314,8 @@ class MetaDataTest extends UcanaccessBaseTest {
         ucanaccess.close();
         try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, true).build()) {
             DatabaseMetaData dbmd = conn.getMetaData();
-            assertThat(readColumn(dbmd.getCatalogs(), "TABLE_CAT")).containsExactly("PUBLIC");
-            assertThat(readColumn(dbmd.getSchemas(), "TABLE_SCHEM")).contains("PUBLIC");
+            assertThat(dbmd.getCatalogs()).column("TABLE_CAT").containsExactly("PUBLIC");
+            assertThat(dbmd.getSchemas()).column("TABLE_SCHEM").contains("PUBLIC");
         }
     }
 
@@ -327,9 +327,9 @@ class MetaDataTest extends UcanaccessBaseTest {
     void getPseudoColumns_anyTable_returnsEmptyJdbcColumns(AccessVersion accessVersion) throws SQLException {
         init(accessVersion);
         DatabaseMetaData dbmd = ucanaccess.getMetaData();
-        assertEmpty(dbmd.getPseudoColumns(null, null, "t_metadata", "%"), "TABLE_CAT", "TABLE_SCHEM", "TABLE_NAME",
-            "COLUMN_NAME", "DATA_TYPE", "COLUMN_SIZE", "DECIMAL_DIGITS", "NUM_PREC_RADIX", "COLUMN_USAGE", "REMARKS",
-            "CHAR_OCTET_LENGTH", "IS_NULLABLE");
+        assertThat(dbmd.getPseudoColumns(null, null, "t_metadata", "%")).hasColumnLabels("TABLE_CAT", "TABLE_SCHEM",
+            "TABLE_NAME", "COLUMN_NAME", "DATA_TYPE", "COLUMN_SIZE", "DECIMAL_DIGITS", "NUM_PREC_RADIX", "COLUMN_USAGE",
+            "REMARKS", "CHAR_OCTET_LENGTH", "IS_NULLABLE").isEmpty();
         assertThat(dbmd.getRowIdLifetime()).isEqualTo(RowIdLifetime.ROWID_UNSUPPORTED);
     }
 
@@ -354,8 +354,8 @@ class MetaDataTest extends UcanaccessBaseTest {
     void getTablesAndColumns_nameOrPattern_findsTable(String tableNamePattern, String expected) throws SQLException {
         createNamedTables();
         DatabaseMetaData dbmd = ucanaccess.getMetaData();
-        assertThat(readColumn(dbmd.getTables(null, null, tableNamePattern, null), "TABLE_NAME")).containsExactly(expected);
-        assertThat(readColumn(dbmd.getColumns(null, null, tableNamePattern, null), "TABLE_NAME")).isNotEmpty()
+        assertThat(dbmd.getTables(null, null, tableNamePattern, null)).column("TABLE_NAME").containsExactly(expected);
+        assertThat(dbmd.getColumns(null, null, tableNamePattern, null)).column("TABLE_NAME").isNotEmpty()
             .containsOnly(expected);
     }
 
@@ -363,7 +363,7 @@ class MetaDataTest extends UcanaccessBaseTest {
     @ValueSource(strings = {"Order", "order", "\"Order\"", "O'Brien", "1st"})
     void getPrimaryKeys_tableName_findsKey(String table) throws SQLException {
         createNamedTables();
-        assertThat(readColumn(ucanaccess.getMetaData().getPrimaryKeys(null, null, table), "COLUMN_NAME"))
+        assertThat(ucanaccess.getMetaData().getPrimaryKeys(null, null, table)).column("COLUMN_NAME")
             .containsExactly("id");
     }
 
@@ -375,8 +375,8 @@ class MetaDataTest extends UcanaccessBaseTest {
     void getBestRowIdentifier_tableName_findsKey(String table) throws SQLException {
         createNamedTables();
         DatabaseMetaData dbmd = ucanaccess.getMetaData();
-        assertThat(readColumn(dbmd.getBestRowIdentifier(null, null, table, DatabaseMetaData.bestRowTransaction, false),
-            "COLUMN_NAME")).containsExactly("id");
+        assertThat(dbmd.getBestRowIdentifier(null, null, table, DatabaseMetaData.bestRowTransaction, false))
+            .column("COLUMN_NAME").containsExactly("id");
     }
 
     /**
@@ -390,8 +390,8 @@ class MetaDataTest extends UcanaccessBaseTest {
     })
     void getBestRowIdentifier_scope_returnsColumnsValidForScope(int scope, int expectedCount) throws SQLException {
         createNamedTables();
-        assertThat(readColumn(ucanaccess.getMetaData().getBestRowIdentifier(null, null, "Order", scope, true),
-            "COLUMN_NAME")).hasSize(expectedCount);
+        assertThat(ucanaccess.getMetaData().getBestRowIdentifier(null, null, "Order", scope, true)).column("COLUMN_NAME")
+            .hasSize(expectedCount);
     }
 
     @ParameterizedTest(name = "[{index}] {0}, {1}")
@@ -411,7 +411,7 @@ class MetaDataTest extends UcanaccessBaseTest {
     @ValueSource(strings = {"Date", "date", "\"Date\"", "Da%"})
     void getColumns_keywordColumn_findsColumn(String columnNamePattern) throws SQLException {
         createNamedTables();
-        assertThat(readColumn(ucanaccess.getMetaData().getColumns(null, null, "1st", columnNamePattern), "COLUMN_NAME"))
+        assertThat(ucanaccess.getMetaData().getColumns(null, null, "1st", columnNamePattern)).column("COLUMN_NAME")
             .containsExactly("Date");
     }
 
@@ -421,7 +421,7 @@ class MetaDataTest extends UcanaccessBaseTest {
     @Test
     void getTables_typeWithApostrophe_returnsNothing() throws SQLException {
         createNamedTables();
-        assertThat(readColumn(ucanaccess.getMetaData().getTables(null, null, "%", new String[] {"TA'BLE"}), "TABLE_NAME"))
+        assertThat(ucanaccess.getMetaData().getTables(null, null, "%", new String[] {"TA'BLE"})).column("TABLE_NAME")
             .isEmpty();
     }
 
@@ -437,41 +437,6 @@ class MetaDataTest extends UcanaccessBaseTest {
             "CREATE TABLE txone (id LONG PRIMARY KEY)",
             "CREATE TABLE [O'Brien] (id LONG PRIMARY KEY)",
             "CREATE TABLE [1st] (id LONG PRIMARY KEY, [Date] DATETIME)");
-    }
-
-    /**
-     * Checks that a metadata result has the given columns in this order and no rows, and closes it.
-     *
-     * @param rs              result to check
-     * @param expectedColumns expected column labels
-     */
-    private static void assertEmpty(ResultSet rs, String... expectedColumns) throws SQLException {
-        try (rs) {
-            ResultSetMetaData rsmd = rs.getMetaData();
-            List<String> labels = new ArrayList<>();
-            for (int i = 1; i <= rsmd.getColumnCount(); i++) {
-                labels.add(rsmd.getColumnLabel(i));
-            }
-            assertThat(labels).containsExactly(expectedColumns);
-            assertThat(rs.next()).isFalse();
-        }
-    }
-
-    /**
-     * Reads all values of one column of a metadata result and closes it.
-     *
-     * @param rs     result to read
-     * @param column column label
-     * @return the values in result order
-     */
-    private static List<String> readColumn(ResultSet rs, String column) throws SQLException {
-        try (rs) {
-            List<String> values = new ArrayList<>();
-            while (rs.next()) {
-                values.add(rs.getString(column));
-            }
-            return values;
-        }
     }
 
     /**
@@ -531,7 +496,7 @@ class MetaDataTest extends UcanaccessBaseTest {
     private static void assertPrivileges(Connection conn, String expectedSchema) throws SQLException {
         DatabaseMetaData dmd = conn.getMetaData();
         try (ResultSet rs = dmd.getTablePrivileges(null, null, "t_metadata")) {
-            assertThat(labels(rs)).containsExactly("TABLE_CAT", "TABLE_SCHEM", "TABLE_NAME", "GRANTOR", "GRANTEE",
+            assertThat(rs).hasColumnLabels("TABLE_CAT", "TABLE_SCHEM", "TABLE_NAME", "GRANTOR", "GRANTEE",
                 "PRIVILEGE", "IS_GRANTABLE");
             assertThat(rs.next()).isTrue();
             assertThat(rs.getString(2)).isEqualTo(expectedSchema);
@@ -539,28 +504,13 @@ class MetaDataTest extends UcanaccessBaseTest {
             assertThat(rs.getString(6)).isNotBlank();
         }
         try (ResultSet rs = dmd.getColumnPrivileges(null, null, "t_metadata", "%")) {
-            assertThat(labels(rs)).containsExactly("TABLE_CAT", "TABLE_SCHEM", "TABLE_NAME", "COLUMN_NAME", "GRANTOR",
+            assertThat(rs).hasColumnLabels("TABLE_CAT", "TABLE_SCHEM", "TABLE_NAME", "COLUMN_NAME", "GRANTOR",
                 "GRANTEE", "PRIVILEGE", "IS_GRANTABLE");
             assertThat(rs.next()).isTrue();
             assertThat(rs.getString(2)).isEqualTo(expectedSchema);
             assertThat(rs.getString(3)).isEqualTo("t_metadata");
             assertThat(rs.getString(4)).isIn("baaaa", "A", "C");
         }
-    }
-
-    /**
-     * Returns the column labels of a result set.
-     *
-     * @param rs result set
-     * @return column labels in order
-     */
-    private static List<String> labels(ResultSet rs) throws SQLException {
-        ResultSetMetaData rsmd = rs.getMetaData();
-        List<String> labels = new ArrayList<>();
-        for (int i = 1; i <= rsmd.getColumnCount(); i++) {
-            labels.add(rsmd.getColumnLabel(i));
-        }
-        return labels;
     }
 
     /**

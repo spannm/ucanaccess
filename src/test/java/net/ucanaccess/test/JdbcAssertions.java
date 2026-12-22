@@ -2,6 +2,7 @@ package net.ucanaccess.test;
 
 import org.assertj.core.api.InstanceOfAssertFactory;
 
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
@@ -30,6 +31,16 @@ public final class JdbcAssertions {
      */
     public static SQLExceptionAssert assertThat(SQLException actual) {
         return new SQLExceptionAssert(actual);
+    }
+
+    /**
+     * Creates an assertion for the given result set.
+     *
+     * @param actual the result set to check
+     * @return the assertion
+     */
+    public static ResultSetAssert assertThat(ResultSet actual) {
+        return new ResultSetAssert(actual);
     }
 
 }
