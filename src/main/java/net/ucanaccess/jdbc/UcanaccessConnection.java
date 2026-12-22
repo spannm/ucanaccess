@@ -269,16 +269,24 @@ public class UcanaccessConnection implements Connection {
     public Blob createBlob() throws SQLException {
         try {
             checkConnection();
-            return new UcanaccessBlob(UcanaccessBlob.createBlob(this), this);
+            return UcanaccessBlob.createBlob(this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
     }
 
+    /**
+     * Creates a blob that stores the given file as an OLE package, like Access does when a file is inserted into an
+     * OLE column.
+     *
+     * @param fl the file to embed
+     * @return a new blob with the packaged file
+     * @throws SQLException if the connection is closed or the file cannot be read
+     */
     public Blob createBlob(File fl) throws SQLException {
         try {
             checkConnection();
-            return new UcanaccessBlob(UcanaccessBlob.createBlob(fl, this), this);
+            return UcanaccessBlob.createBlob(fl, this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }

@@ -19,6 +19,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Locale;
 
+@SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class BlobOleTest extends UcanaccessBaseTest {
 
     @Override
@@ -153,6 +154,23 @@ class BlobOleTest extends UcanaccessBaseTest {
             assertThat(ps.executeUpdate()).isOne();
         }
         checkQuery("SELECT pk_col1, pk_col2, blob_col FROM t_two_col_pk", singleRec(1, 1, new byte[] {1}));
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @AccessVersionSource
+    void createBlob_wrapsOnce(AccessVersion accessVersion) throws SQLException, IOException {
+        init(accessVersion);
+
+        String binFileName = getFileResource("blobOleTest.gif");
+        File file = createTempFileName(binFileName.replace('/', File.separatorChar), null);
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream(binFileName)) {
+            copyFile(is, file);
+        }
+
+        assertThat(ucanaccess.createBlob()).isInstanceOf(UcanaccessBlob.class)
+            .extracting("blob").isNotInstanceOf(UcanaccessBlob.class);
+        assertThat(ucanaccess.createBlob(file)).isInstanceOf(UcanaccessBlob.class)
+            .extracting("blob").isNotInstanceOf(UcanaccessBlob.class);
     }
 
 }
