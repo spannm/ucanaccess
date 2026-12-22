@@ -320,6 +320,30 @@ class MetaDataTest extends UcanaccessBaseTest {
     }
 
     /**
+     * The support flags and terms for catalogs and schemas came from HSQLDB, although UCanAccess reports catalogs and
+     * schemas only with {@code showSchema}. {@code usesLocalFiles} reported the in-memory HSQLDB mirror.
+     */
+    @ParameterizedTest(name = "[{index}] showSchema={0}")
+    @ValueSource(booleans = {false, true})
+    void catalogAndSchemaSupport_showSchema_matchesReportedCatalogs(boolean showSchema) throws SQLException {
+        init(AccessVersion.getDefaultAccessVersion());
+        ucanaccess.close();
+        try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, showSchema).build()) {
+            DatabaseMetaData dbmd = conn.getMetaData();
+            assertThat(List.of(dbmd.supportsCatalogsInDataManipulation(), dbmd.supportsCatalogsInIndexDefinitions(),
+                dbmd.supportsCatalogsInPrivilegeDefinitions(), dbmd.supportsCatalogsInProcedureCalls(),
+                dbmd.supportsCatalogsInTableDefinitions(), dbmd.supportsSchemasInDataManipulation(),
+                dbmd.supportsSchemasInIndexDefinitions(), dbmd.supportsSchemasInPrivilegeDefinitions(),
+                dbmd.supportsSchemasInProcedureCalls(), dbmd.supportsSchemasInTableDefinitions())).containsOnly(showSchema);
+            assertThat(dbmd.getCatalogTerm().isEmpty()).isNotEqualTo(showSchema);
+            assertThat(dbmd.getSchemaTerm().isEmpty()).isNotEqualTo(showSchema);
+            assertThat(dbmd.getCatalogs()).rows().hasSize(showSchema ? 1 : 0);
+            assertThat(dbmd.usesLocalFiles()).isTrue();
+            assertThat(dbmd.usesLocalFilePerTable()).isFalse();
+        }
+    }
+
+    /**
      * HSQLDB does not support pseudo columns, UCanAccess reports none and no row ids.
      */
     @ParameterizedTest(name = "[{index}] {0}")

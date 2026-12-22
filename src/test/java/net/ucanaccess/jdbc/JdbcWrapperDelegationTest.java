@@ -85,6 +85,13 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
             "getSQLKeywords",
             // report no catalogs, schemas, row ids or pseudo columns of their own
             "getCatalogs", "getPseudoColumns", "getRowIdLifetime", "getSchemas",
+            // catalogs and schemas only with showSchema, which the mocked connection does not set
+            "getCatalogTerm", "supportsCatalogsInDataManipulation", "supportsCatalogsInIndexDefinitions",
+            "supportsCatalogsInPrivilegeDefinitions", "supportsCatalogsInProcedureCalls",
+            "supportsCatalogsInTableDefinitions", "supportsSchemasInDataManipulation", "supportsSchemasInIndexDefinitions",
+            "supportsSchemasInPrivilegeDefinitions", "supportsSchemasInProcedureCalls", "supportsSchemasInTableDefinitions",
+            // the Access file, not the HSQLDB mirror
+            "usesLocalFilePerTable", "usesLocalFiles",
             // describe UCanAccess and the Access database rather than HSQLDB
             "getConnection", "getDatabaseMajorVersion", "getDatabaseMinorVersion", "getDatabaseProductName",
             "getDatabaseProductVersion", "getDriverMajorVersion",

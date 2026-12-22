@@ -365,10 +365,13 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Returns HSQLDB's term with {@code showSchema}, otherwise an empty string, since no catalogs are reported.
+     */
     @Override
     public String getCatalogTerm() throws SQLException {
         try {
-            return wrapped.getCatalogTerm();
+            return connection.isShowSchema() ? wrapped.getCatalogTerm() : "";
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -1125,9 +1128,16 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         return executeQuery(NO_SCHEMAS);
     }
 
+    /**
+     * Returns HSQLDB's term with {@code showSchema}, otherwise an empty string, since no schemas are reported.
+     */
     @Override
-    public String getSchemaTerm() {
-        return null;
+    public String getSchemaTerm() throws SQLException {
+        try {
+            return connection.isShowSchema() ? wrapped.getSchemaTerm() : "";
+        } catch (SQLException ex) {
+            throw new UcanaccessSQLException(ex);
+        }
     }
 
     @Override
@@ -1569,46 +1579,61 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Without {@code showSchema} UCanAccess reports no catalogs, so they cannot be used in statements either.
+     */
     @Override
     public boolean supportsCatalogsInDataManipulation() throws SQLException {
         try {
-            return wrapped.supportsCatalogsInDataManipulation();
+            return connection.isShowSchema() && wrapped.supportsCatalogsInDataManipulation();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
     }
 
+    /**
+     * Without {@code showSchema} UCanAccess reports no catalogs, so they cannot be used in statements either.
+     */
     @Override
     public boolean supportsCatalogsInIndexDefinitions() throws SQLException {
         try {
-            return wrapped.supportsCatalogsInIndexDefinitions();
+            return connection.isShowSchema() && wrapped.supportsCatalogsInIndexDefinitions();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
     }
 
+    /**
+     * Without {@code showSchema} UCanAccess reports no catalogs, so they cannot be used in statements either.
+     */
     @Override
     public boolean supportsCatalogsInPrivilegeDefinitions() throws SQLException {
         try {
-            return wrapped.supportsCatalogsInPrivilegeDefinitions();
+            return connection.isShowSchema() && wrapped.supportsCatalogsInPrivilegeDefinitions();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
     }
 
+    /**
+     * Without {@code showSchema} UCanAccess reports no catalogs, so they cannot be used in statements either.
+     */
     @Override
     public boolean supportsCatalogsInProcedureCalls() throws SQLException {
         try {
-            return wrapped.supportsCatalogsInProcedureCalls();
+            return connection.isShowSchema() && wrapped.supportsCatalogsInProcedureCalls();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
     }
 
+    /**
+     * Without {@code showSchema} UCanAccess reports no catalogs, so they cannot be used in statements either.
+     */
     @Override
     public boolean supportsCatalogsInTableDefinitions() throws SQLException {
         try {
-            return wrapped.supportsCatalogsInTableDefinitions();
+            return connection.isShowSchema() && wrapped.supportsCatalogsInTableDefinitions();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -1948,46 +1973,61 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Without {@code showSchema} UCanAccess reports no schemas, so they cannot be used in statements either.
+     */
     @Override
     public boolean supportsSchemasInDataManipulation() throws SQLException {
         try {
-            return wrapped.supportsSchemasInDataManipulation();
+            return connection.isShowSchema() && wrapped.supportsSchemasInDataManipulation();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
     }
 
+    /**
+     * Without {@code showSchema} UCanAccess reports no schemas, so they cannot be used in statements either.
+     */
     @Override
     public boolean supportsSchemasInIndexDefinitions() throws SQLException {
         try {
-            return wrapped.supportsSchemasInIndexDefinitions();
+            return connection.isShowSchema() && wrapped.supportsSchemasInIndexDefinitions();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
     }
 
+    /**
+     * Without {@code showSchema} UCanAccess reports no schemas, so they cannot be used in statements either.
+     */
     @Override
     public boolean supportsSchemasInPrivilegeDefinitions() throws SQLException {
         try {
-            return wrapped.supportsSchemasInPrivilegeDefinitions();
+            return connection.isShowSchema() && wrapped.supportsSchemasInPrivilegeDefinitions();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
     }
 
+    /**
+     * Without {@code showSchema} UCanAccess reports no schemas, so they cannot be used in statements either.
+     */
     @Override
     public boolean supportsSchemasInProcedureCalls() throws SQLException {
         try {
-            return wrapped.supportsSchemasInProcedureCalls();
+            return connection.isShowSchema() && wrapped.supportsSchemasInProcedureCalls();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
     }
 
+    /**
+     * Without {@code showSchema} UCanAccess reports no schemas, so they cannot be used in statements either.
+     */
     @Override
     public boolean supportsSchemasInTableDefinitions() throws SQLException {
         try {
-            return wrapped.supportsSchemasInTableDefinitions();
+            return connection.isShowSchema() && wrapped.supportsSchemasInTableDefinitions();
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -2131,21 +2171,19 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
         }
     }
 
+    /**
+     * Access keeps all tables in one file.
+     */
     @Override
-    public boolean usesLocalFilePerTable() throws SQLException {
-        try {
-            return wrapped.usesLocalFilePerTable();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public boolean usesLocalFilePerTable() {
+        return false;
     }
 
+    /**
+     * The Access database is a local file, whatever HSQLDB uses for its mirror.
+     */
     @Override
-    public boolean usesLocalFiles() throws SQLException {
-        try {
-            return wrapped.usesLocalFiles();
-        } catch (SQLException ex) {
-            throw new UcanaccessSQLException(ex);
-        }
+    public boolean usesLocalFiles() {
+        return true;
     }
 }
