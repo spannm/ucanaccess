@@ -379,6 +379,36 @@ public class UcanaccessCallableStatement extends UcanaccessPreparedStatement imp
     }
 
     @Override
+    public void registerOutParameter(int parmIdx, SQLType sqlType) throws SQLException {
+        registerOutParameter(parmIdx, toTypeNumber(sqlType));
+    }
+
+    @Override
+    public void registerOutParameter(int parmIdx, SQLType sqlType, int scale) throws SQLException {
+        registerOutParameter(parmIdx, toTypeNumber(sqlType), scale);
+    }
+
+    @Override
+    public void registerOutParameter(int parmIdx, SQLType sqlType, String typeName) throws SQLException {
+        registerOutParameter(parmIdx, toTypeNumber(sqlType), typeName);
+    }
+
+    @Override
+    public void registerOutParameter(String parmName, SQLType sqlType) throws SQLException {
+        registerOutParameter(parmName, toTypeNumber(sqlType));
+    }
+
+    @Override
+    public void registerOutParameter(String parmName, SQLType sqlType, int scale) throws SQLException {
+        registerOutParameter(parmName, toTypeNumber(sqlType), scale);
+    }
+
+    @Override
+    public void registerOutParameter(String parmName, SQLType sqlType, String typeName) throws SQLException {
+        registerOutParameter(parmName, toTypeNumber(sqlType), typeName);
+    }
+
+    @Override
     public void setAsciiStream(String parmName, InputStream x, int length) throws SQLException {
         tryCatch(() -> getHidden().setAsciiStream(parmName, x, length));
     }
@@ -551,6 +581,16 @@ public class UcanaccessCallableStatement extends UcanaccessPreparedStatement imp
     @Override
     public void setObject(String parmName, Object x, int targetSqlType) throws SQLException {
         tryCatch(() -> getHidden().setObject(parmName, x, targetSqlType));
+    }
+
+    @Override
+    public void setObject(String parmName, Object x, SQLType targetSqlType, int scaleOrLength) throws SQLException {
+        setObject(parmName, x, toTypeNumber(targetSqlType), scaleOrLength);
+    }
+
+    @Override
+    public void setObject(String parmName, Object x, SQLType targetSqlType) throws SQLException {
+        setObject(parmName, x, toTypeNumber(targetSqlType));
     }
 
     @Override

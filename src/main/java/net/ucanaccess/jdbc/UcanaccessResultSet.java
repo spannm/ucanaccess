@@ -1903,6 +1903,51 @@ public class UcanaccessResultSet implements ResultSet {
     }
 
     @Override
+    public void updateObject(int idx, Object x, SQLType targetSqlType) throws SQLException {
+        try {
+            UcanaccessPreparedStatement.toTypeNumber(targetSqlType);
+            addIndex(idx);
+            wrapped.updateObject(idx, x, targetSqlType);
+        } catch (SQLException ex) {
+            throw new UcanaccessSQLException(ex);
+        }
+    }
+
+    @Override
+    public void updateObject(int idx, Object x, SQLType targetSqlType, int scaleOrLength) throws SQLException {
+        try {
+            UcanaccessPreparedStatement.toTypeNumber(targetSqlType);
+            addIndex(idx);
+            wrapped.updateObject(idx, x, targetSqlType, scaleOrLength);
+        } catch (SQLException ex) {
+            throw new UcanaccessSQLException(ex);
+        }
+    }
+
+    @Override
+    public void updateObject(String columnLabel, Object x, SQLType targetSqlType) throws SQLException {
+        try {
+            UcanaccessPreparedStatement.toTypeNumber(targetSqlType);
+            addIndex(columnLabel);
+            wrapped.updateObject(checkEscaped(columnLabel), x, targetSqlType);
+        } catch (SQLException ex) {
+            throw new UcanaccessSQLException(ex);
+        }
+    }
+
+    @Override
+    public void updateObject(String columnLabel, Object x, SQLType targetSqlType, int scaleOrLength)
+            throws SQLException {
+        try {
+            UcanaccessPreparedStatement.toTypeNumber(targetSqlType);
+            addIndex(columnLabel);
+            wrapped.updateObject(checkEscaped(columnLabel), x, targetSqlType, scaleOrLength);
+        } catch (SQLException ex) {
+            throw new UcanaccessSQLException(ex);
+        }
+    }
+
+    @Override
     public void updateRef(int idx, Ref arg1) throws SQLException {
         try {
             addIndex(idx);

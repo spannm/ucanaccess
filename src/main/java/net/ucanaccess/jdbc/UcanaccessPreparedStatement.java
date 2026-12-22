@@ -673,6 +673,32 @@ public class UcanaccessPreparedStatement extends UcanaccessStatement implements 
     }
 
     @Override
+    public void setObject(int parmIdx, Object x, SQLType targetSqlType) throws SQLException {
+        setObject(parmIdx, x, toTypeNumber(targetSqlType));
+    }
+
+    @Override
+    public void setObject(int parmIdx, Object x, SQLType targetSqlType, int scaleOrLength) throws SQLException {
+        setObject(parmIdx, x, toTypeNumber(targetSqlType), scaleOrLength);
+    }
+
+    /**
+     * Returns the {@code java.sql.Types} number of a {@code JDBCType}. Vendor types of other drivers are not supported.
+     *
+     * @param sqlType the SQL type
+     * @return the type number
+     * @throws SQLFeatureNotSupportedException if the type is not a {@code JDBCType}
+     */
+    static int toTypeNumber(SQLType sqlType) throws SQLFeatureNotSupportedException {
+        if (!(sqlType instanceof JDBCType)) {
+            throw new SQLFeatureNotSupportedException(String.format("SQL type %s is not supported",
+                sqlType == null ? null : sqlType.getName()),
+                SqlState.FEATURE_NOT_SUPPORTED.getCode());
+        }
+        return sqlType.getVendorTypeNumber();
+    }
+
+    @Override
     public void setRef(int parmIdx, Ref ref) throws UcanaccessSQLException {
         tryCatch(() -> {
             addMementoEntry("setRef", new Class<?>[] {Ref.class}, parmIdx, ref);
