@@ -1,10 +1,12 @@
 package net.ucanaccess.jdbc;
 
+import static net.ucanaccess.test.JdbcAssertions.SQL_EXCEPTION;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.spannm.jackcess.Database;
 import io.github.spannm.jackcess.DatabaseBuilder;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.test.AccessVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
@@ -190,8 +192,7 @@ class TransactionTest extends UcanaccessBaseTest {
             () -> ucanaccess.rollback(released), () -> ucanaccess.releaseSavepoint(released),
             () -> ucanaccess.rollback(committed), () -> ucanaccess.releaseSavepoint(committed));
         for (ThrowingCallable call : calls) {
-            assertThatThrownBy(call).isInstanceOf(SQLException.class)
-                .satisfies(ex -> assertThat(((SQLException) ex).getSQLState()).isEqualTo("3B001"));
+            assertThatThrownBy(call).asInstanceOf(SQL_EXCEPTION).hasSqlState(SqlState.INVALID_SAVEPOINT);
         }
     }
 

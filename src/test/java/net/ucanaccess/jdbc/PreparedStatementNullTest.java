@@ -1,8 +1,10 @@
 package net.ucanaccess.jdbc;
 
+import static net.ucanaccess.test.JdbcAssertions.SQL_EXCEPTION;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.test.AccessDefaultVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
@@ -76,9 +78,9 @@ class PreparedStatementNullTest extends UcanaccessBaseTest {
             List<ThrowingCallable> calls = List.of(() -> ps.setInt(1, 1), () -> ps.setTime(1, null), ps::addBatch,
                 ps::executeQuery, ps::getParameterMetaData);
             for (ThrowingCallable call : calls) {
-                assertThatThrownBy(call).isInstanceOf(SQLException.class)
+                assertThatThrownBy(call).asInstanceOf(SQL_EXCEPTION)
                     .hasMessageContaining("DDL statement")
-                    .satisfies(ex -> assertThat(((SQLException) ex).getSQLState()).isEqualTo("0A000"));
+                    .hasSqlState(SqlState.FEATURE_NOT_SUPPORTED);
             }
             ps.clearParameters();
             assertThat(ps.getMetaData()).isNull();

@@ -1,5 +1,6 @@
 package net.ucanaccess.jdbc;
 
+import static net.ucanaccess.test.JdbcAssertions.SQL_EXCEPTION;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
@@ -9,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.spannm.jackcess.Database;
 import io.github.spannm.jackcess.DatabaseBuilder;
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.test.AccessDefaultVersionSource;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
@@ -54,8 +56,7 @@ class ConnectionClosedTest extends UcanaccessBaseTest {
             conn::getNetworkTimeout, () -> conn.setNetworkTimeout(Runnable::run, 0), conn::createStatement,
             conn::setSavepoint, () -> conn.setSavepoint("sp"), () -> conn.rollback(null), () -> conn.releaseSavepoint(null));
         for (ThrowingCallable call : calls) {
-            assertThatThrownBy(call).isInstanceOf(SQLException.class)
-                .satisfies(ex -> assertThat(((SQLException) ex).getSQLState()).isEqualTo("08003"));
+            assertThatThrownBy(call).asInstanceOf(SQL_EXCEPTION).hasSqlState(SqlState.CONNECTION_DOES_NOT_EXIST);
         }
     }
 

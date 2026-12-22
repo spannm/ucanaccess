@@ -3,6 +3,7 @@ package net.ucanaccess.exception;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import net.ucanaccess.test.AbstractBaseTest;
+import net.ucanaccess.test.JdbcAssertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -38,8 +39,7 @@ class UcanaccessSQLExceptionTest extends AbstractBaseTest {
         UcanaccessSQLException ex = UcanaccessSQLException.wrap("Failed", cause);
 
         assertThat(ex.getCause()).isSameAs(cause);
-        assertThat(ex.getSQLState()).isEqualTo("23505");
-        assertThat(ex.getErrorCode()).isEqualTo(-104);
+        JdbcAssertions.assertThat(ex).hasSqlState("23505").hasErrorCode(-104);
         assertThat((Object) ex.getNextException()).isSameAs(next);
         assertThat(ex.getMessage()).contains("Failed: dup");
     }

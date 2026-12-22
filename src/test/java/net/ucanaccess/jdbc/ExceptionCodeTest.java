@@ -1,5 +1,6 @@
 package net.ucanaccess.jdbc;
 
+import static net.ucanaccess.test.JdbcAssertions.SQL_EXCEPTION;
 import static net.ucanaccess.type.SqlConstants.CREATE;
 import static net.ucanaccess.type.SqlConstants.TABLE;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -8,6 +9,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import net.ucanaccess.exception.UcanaccessSQLException;
 import net.ucanaccess.test.AccessDefaultVersionSource;
 import net.ucanaccess.test.AccessVersionSource;
+import net.ucanaccess.test.JdbcAssertions;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
 import net.ucanaccess.util.Sql;
@@ -40,8 +42,9 @@ class ExceptionCodeTest extends UcanaccessBaseTest {
             assertThatThrownBy(() -> st.execute(sql))
                 .isInstanceOf(UcanaccessSQLException.class)
                 .hasMessageContaining("integrity constraint violation: unique constraint or index violation")
-                .hasFieldOrPropertyWithValue("ErrorCode", -ErrorCode.X_23505)
-                .hasFieldOrPropertyWithValue("SQLState", "23505");
+                .asInstanceOf(SQL_EXCEPTION)
+                .hasErrorCode(-ErrorCode.X_23505)
+                .hasSqlState("23505");
         }
     }
 
@@ -49,8 +52,7 @@ class ExceptionCodeTest extends UcanaccessBaseTest {
     @AccessVersionSource
     void testGenException(AccessVersion accessVersion) {
         UcanaccessSQLException ex = new UcanaccessSQLException("foo", "ko", 11111);
-        assertEquals(11111, ex.getErrorCode());
-        assertEquals("ko", ex.getSQLState());
+        JdbcAssertions.assertThat(ex).hasErrorCode(11111).hasSqlState("ko");
     }
 
     @ParameterizedTest(name = "[{index}] {0}")
@@ -62,8 +64,9 @@ class ExceptionCodeTest extends UcanaccessBaseTest {
             .build())
                 .isInstanceOf(UcanaccessSQLException.class)
                 .hasMessageContaining("given file does not exist")
-                .hasFieldOrPropertyWithValue("ErrorCode", IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR)
-                .hasFieldOrPropertyWithValue("SQLState", String.valueOf(IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR));
+                .asInstanceOf(SQL_EXCEPTION)
+                .hasErrorCode(IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR)
+                .hasSqlState(String.valueOf(IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR));
     }
 
     /**
@@ -95,7 +98,7 @@ class ExceptionCodeTest extends UcanaccessBaseTest {
             assertThatThrownBy(st::executeBatch)
                 .isInstanceOfSatisfying(BatchUpdateException.class, ex -> {
                     assertThat(ex.getUpdateCounts()).containsExactly(1, 1);
-                    assertThat(ex.getSQLState()).isEqualTo("23505");
+                    JdbcAssertions.assertThat(ex).hasSqlState("23505");
                     assertThat(ex.getMessage()).startsWith("UCAExc:").contains("Failed to execute batch");
                 });
         }
@@ -111,8 +114,9 @@ class ExceptionCodeTest extends UcanaccessBaseTest {
         try (UcanaccessStatement st = ucanaccess.createStatement()) {
             assertThatThrownBy(() -> st.execute("CREATE TABLE t (pk VARCHAR(10))"))
                 .isInstanceOf(UcanaccessSQLException.class)
-                .hasFieldOrPropertyWithValue("SQLState", "42504")
-                .hasFieldOrPropertyWithValue("ErrorCode", -ErrorCode.X_42504);
+                .asInstanceOf(SQL_EXCEPTION)
+                .hasSqlState("42504")
+                .hasErrorCode(-ErrorCode.X_42504);
         }
     }
 

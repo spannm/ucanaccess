@@ -1,8 +1,10 @@
 package net.ucanaccess.jdbc;
 
+import static net.ucanaccess.test.JdbcAssertions.SQL_EXCEPTION;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import net.ucanaccess.exception.SqlState;
 import net.ucanaccess.exception.UcanaccessRuntimeException;
 import net.ucanaccess.test.UcanaccessBaseTest;
 import net.ucanaccess.type.AccessVersion;
@@ -64,9 +66,9 @@ class DataSourceTest extends UcanaccessBaseTest {
     void getConnection_noAccessPath_throwsSqlException(String path) {
         UcanaccessDataSource uds = new UcanaccessDataSource();
         uds.setAccessPath(path);
-        assertThatThrownBy(uds::getConnection).isInstanceOf(SQLException.class)
+        assertThatThrownBy(uds::getConnection).asInstanceOf(SQL_EXCEPTION)
             .hasMessageContaining("No access path")
-            .satisfies(ex -> assertThat(((SQLException) ex).getSQLState()).isEqualTo("08001"));
+            .hasSqlState(SqlState.UNABLE_TO_CONNECT);
     }
 
     @Test
