@@ -27,9 +27,16 @@ public class UcanaccessResultSet implements ResultSet {
         wrappedStatement = statement;
     }
 
+    /**
+     * Maps a column label to the name HSQLDB knows, e.g. the escaped name of a column named after a keyword. A
+     * {@code null} or empty label is passed on unchanged, HSQLDB then reports the missing column.
+     *
+     * @param label the column label as given by the caller
+     * @return the label to pass to HSQLDB
+     */
     private String checkEscaped(String label) throws SQLException {
-        if (label == null) {
-            return null;
+        if (label == null || label.isEmpty()) {
+            return label;
         }
         if (metadata == null) {
             loadMetadata();
