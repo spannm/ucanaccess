@@ -239,8 +239,26 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
         }
     }
 
+    /**
+     * Returns dummy arguments for a method. Result set type, concurrency and holdability get valid constants, the
+     * connection rejects other values.
+     *
+     * @param m the method
+     * @return one argument per parameter
+     */
     private static Object[] dummyArgs(Method m) {
-        return Arrays.stream(m.getParameterTypes()).map(JdbcWrapperDelegationTest::dummyValue).toArray();
+        Class<?>[] types = m.getParameterTypes();
+        Object[] args = Arrays.stream(types).map(JdbcWrapperDelegationTest::dummyValue).toArray();
+        if (Connection.class.equals(m.getDeclaringClass()) && Arrays.stream(types).filter(int.class::equals).count() > 1) {
+            int[] resultSetArgs = {ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY, ResultSet.HOLD_CURSORS_OVER_COMMIT};
+            int next = 0;
+            for (int i = 0; i < types.length && next < resultSetArgs.length; i++) {
+                if (types[i] == int.class) {
+                    args[i] = resultSetArgs[next++];
+                }
+            }
+        }
+        return args;
     }
 
     private static Object dummyValue(Class<?> type) {

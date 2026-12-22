@@ -336,7 +336,9 @@ public class UcanaccessConnection implements Connection {
     public UcanaccessStatement createStatement(int resultSetType, int resultSetConcurrency) throws SQLException {
         try {
             checkConnection();
-            return new UcanaccessStatement(hsqlDBConnection.createStatement(resultSetType, resultSetConcurrency), this);
+            int type = checkResultSetType(resultSetType);
+            checkResultSetConcurrency(resultSetConcurrency);
+            return new UcanaccessStatement(hsqlDBConnection.createStatement(type, resultSetConcurrency), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -347,8 +349,11 @@ public class UcanaccessConnection implements Connection {
             throws SQLException {
         try {
             checkConnection();
+            int type = checkResultSetType(resultSetType);
+            checkResultSetConcurrency(resultSetConcurrency);
+            checkResultSetHoldability(resultSetHoldability);
             return new UcanaccessStatement(
-                    hsqlDBConnection.createStatement(resultSetType, resultSetConcurrency, resultSetHoldability), this);
+                    hsqlDBConnection.createStatement(type, resultSetConcurrency, resultSetHoldability), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -637,8 +642,10 @@ public class UcanaccessConnection implements Connection {
     public CallableStatement prepareCall(String sql, int resultSetType, int resultSetConcurrency) throws SQLException {
         try {
             NormalizedSQL nsql = prepare(sql);
+            int type = checkResultSetType(resultSetType);
+            checkResultSetConcurrency(resultSetConcurrency);
             return new UcanaccessCallableStatement(nsql,
-                    hsqlDBConnection.prepareCall(preprocess(nsql.getSql()), resultSetType, resultSetConcurrency), this);
+                    hsqlDBConnection.prepareCall(preprocess(nsql.getSql()), type, resultSetConcurrency), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -649,8 +656,11 @@ public class UcanaccessConnection implements Connection {
             int resultSetHoldability) throws SQLException {
         try {
             NormalizedSQL nsql = prepare(sql);
+            int type = checkResultSetType(resultSetType);
+            checkResultSetConcurrency(resultSetConcurrency);
+            checkResultSetHoldability(resultSetHoldability);
             return new UcanaccessCallableStatement(nsql,
-                    hsqlDBConnection.prepareCall(preprocess(nsql.getSql()), resultSetType, resultSetConcurrency, resultSetHoldability), this);
+                    hsqlDBConnection.prepareCall(preprocess(nsql.getSql()), type, resultSetConcurrency, resultSetHoldability), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -659,6 +669,49 @@ public class UcanaccessConnection implements Connection {
     private NormalizedSQL prepare(String sql) throws SQLException {
         checkConnection();
         return SQLConverter.convertSQL(sql, this);
+    }
+
+    /**
+     * Checks a requested result set type. HSQLDB does not support {@code TYPE_SCROLL_SENSITIVE}, so it is replaced by
+     * {@code TYPE_SCROLL_INSENSITIVE} with a warning on this connection, as JDBC requires.
+     *
+     * @param resultSetType the requested type
+     * @return the type to use
+     * @throws InvalidParameterException if the type is not a {@code ResultSet} type constant
+     */
+    private int checkResultSetType(int resultSetType) throws InvalidParameterException {
+        if (resultSetType == ResultSet.TYPE_SCROLL_SENSITIVE) {
+            addWarnings(new SQLWarning("Result set type TYPE_SCROLL_SENSITIVE is not supported, using TYPE_SCROLL_INSENSITIVE"));
+            return ResultSet.TYPE_SCROLL_INSENSITIVE;
+        } else if (resultSetType != ResultSet.TYPE_FORWARD_ONLY && resultSetType != ResultSet.TYPE_SCROLL_INSENSITIVE) {
+            throw new InvalidParameterException("resultSetType", resultSetType);
+        }
+        return resultSetType;
+    }
+
+    /**
+     * Checks that a requested result set concurrency is a {@code ResultSet} constant.
+     *
+     * @param resultSetConcurrency the requested concurrency
+     * @throws InvalidParameterException if the value is not a {@code ResultSet} concurrency constant
+     */
+    private static void checkResultSetConcurrency(int resultSetConcurrency) throws InvalidParameterException {
+        if (resultSetConcurrency != ResultSet.CONCUR_READ_ONLY && resultSetConcurrency != ResultSet.CONCUR_UPDATABLE) {
+            throw new InvalidParameterException("resultSetConcurrency", resultSetConcurrency);
+        }
+    }
+
+    /**
+     * Checks that a requested result set holdability is a {@code ResultSet} constant.
+     *
+     * @param resultSetHoldability the requested holdability
+     * @throws InvalidParameterException if the value is not a {@code ResultSet} holdability constant
+     */
+    private static void checkResultSetHoldability(int resultSetHoldability) throws InvalidParameterException {
+        if (resultSetHoldability != ResultSet.HOLD_CURSORS_OVER_COMMIT
+                && resultSetHoldability != ResultSet.CLOSE_CURSORS_AT_COMMIT) {
+            throw new InvalidParameterException("resultSetHoldability", resultSetHoldability);
+        }
     }
 
     @Override
@@ -705,13 +758,15 @@ public class UcanaccessConnection implements Connection {
     public PreparedStatement prepareStatement(String sql, int resultSetType, int resultSetConcurrency)
             throws SQLException {
         try {
+            int type = checkResultSetType(resultSetType);
+            checkResultSetConcurrency(resultSetConcurrency);
             if (SQLConverter.checkDDL(sql)) {
                 logStatementWarning(sql);
                 return new UcanaccessPreparedStatement(sql, this);
             }
             NormalizedSQL nsql = prepare(sql);
             return new UcanaccessPreparedStatement(nsql,
-                    hsqlDBConnection.prepareStatement(preprocess(nsql.getSql()), resultSetType, resultSetConcurrency),
+                    hsqlDBConnection.prepareStatement(preprocess(nsql.getSql()), type, resultSetConcurrency),
                     this);
         } catch (SQLException ex) {
             if (resultSetType == ResultSet.TYPE_SCROLL_SENSITIVE
@@ -726,6 +781,9 @@ public class UcanaccessConnection implements Connection {
     public PreparedStatement prepareStatement(String sql, int resultSetType, int resultSetConcurrency,
             int resultSetHoldability) throws SQLException {
         try {
+            int type = checkResultSetType(resultSetType);
+            checkResultSetConcurrency(resultSetConcurrency);
+            checkResultSetHoldability(resultSetHoldability);
             if (SQLConverter.checkDDL(sql)) {
                 logStatementWarning(sql);
                 return new UcanaccessPreparedStatement(sql, this);
@@ -733,7 +791,7 @@ public class UcanaccessConnection implements Connection {
 
             NormalizedSQL nsql = prepare(sql);
             return new UcanaccessPreparedStatement(nsql, hsqlDBConnection.prepareStatement(preprocess(nsql.getSql()),
-                    resultSetType, resultSetConcurrency, resultSetHoldability), this);
+                    type, resultSetConcurrency, resultSetHoldability), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
