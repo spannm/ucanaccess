@@ -1,7 +1,5 @@
 package net.ucanaccess.exception;
 
-import com.google.errorprone.annotations.FormatMethod;
-import com.google.errorprone.annotations.FormatString;
 import net.ucanaccess.jdbc.IUcanaccessErrorCodes;
 import net.ucanaccess.util.VersionInfo;
 import org.hsqldb.error.ErrorCode;
@@ -33,15 +31,21 @@ public class UcanaccessSQLException extends SQLException {
         this(reason, GENERAL_ERROR, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, null);
     }
 
-    @FormatMethod
-    public UcanaccessSQLException(@FormatString String reason, Object... args) {
-        this(String.format(reason, args), GENERAL_ERROR, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, null);
-    }
-
     public UcanaccessSQLException(String reason, String sqlState, int vendorCode) {
         super(reason, sqlState, vendorCode, null);
     }
 
+    /**
+     * Creates an exception with the given SQLState, the generic UCanAccess error code and a cause.
+     *
+     * @param reason   the message
+     * @param sqlState the SQLState
+     * @param cause    the cause
+     * @deprecated a message with a format argument, e.g. {@code ("Table %s", name)}, silently selects
+     *             {@link #UcanaccessSQLException(String, String)} instead; use
+     *             {@link #UcanaccessSQLException(String, SqlState, Throwable)}
+     */
+    @Deprecated(since = "5.5.0", forRemoval = true)
     public UcanaccessSQLException(String reason, String sqlState, Throwable cause) {
         super(reason, sqlState, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, cause);
     }
@@ -50,6 +54,15 @@ public class UcanaccessSQLException extends SQLException {
         super(reason, GENERAL_ERROR, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, cause);
     }
 
+    /**
+     * Creates an exception with the given SQLState and the generic UCanAccess error code.
+     *
+     * @param reason   the message
+     * @param sqlState the SQLState
+     * @deprecated a message with a format argument, e.g. {@code ("Table %s", name)}, silently selects this
+     *             constructor and takes the argument as SQLState; use {@link #UcanaccessSQLException(String, SqlState)}
+     */
+    @Deprecated(since = "5.5.0", forRemoval = true)
     public UcanaccessSQLException(String reason, String sqlState) {
         super(reason, sqlState, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, null);
     }
@@ -62,7 +75,7 @@ public class UcanaccessSQLException extends SQLException {
      * @since 5.5.0
      */
     public UcanaccessSQLException(String reason, SqlState sqlState) {
-        this(reason, sqlState.getCode());
+        this(reason, sqlState.getCode(), IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, null);
     }
 
     /**
@@ -74,7 +87,7 @@ public class UcanaccessSQLException extends SQLException {
      * @since 5.5.0
      */
     public UcanaccessSQLException(String reason, SqlState sqlState, Throwable cause) {
-        this(reason, sqlState.getCode(), cause);
+        this(reason, sqlState.getCode(), IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, cause);
     }
 
     /**

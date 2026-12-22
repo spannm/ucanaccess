@@ -11,6 +11,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.IOException;
+import java.lang.reflect.Constructor;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.stream.Stream;
@@ -32,6 +33,7 @@ class SqlStateTest extends AbstractBaseTest {
             Arguments.of(new UcanaccessSQLException("failed"), SqlState.GENERAL_ERROR),
             Arguments.of(new UcanaccessSQLException("failed", new IOException()), SqlState.GENERAL_ERROR),
             Arguments.of(new UcanaccessSQLException(new IOException()), SqlState.GENERAL_ERROR),
+            Arguments.of(new UcanaccessSQLException("failed", SqlState.UNABLE_TO_CONNECT, new IOException()), SqlState.UNABLE_TO_CONNECT),
             Arguments.of(new UcanaccessSQLException(new IOException(), SqlState.UNABLE_TO_CONNECT), SqlState.UNABLE_TO_CONNECT),
             Arguments.of(UcanaccessSQLException.wrap(new IOException()), SqlState.GENERAL_ERROR),
             Arguments.of(new AuthenticationException(), SqlState.INVALID_AUTHORIZATION),
@@ -54,6 +56,15 @@ class SqlStateTest extends AbstractBaseTest {
         assertThat(UcanaccessSQLException.wrap(new SQLException("dup", "23505", -104))).hasSqlState("23505").hasErrorCode(-104);
         assertThat(new UcanaccessSQLException(new SQLException("dup", "23505", -104), SqlState.UNABLE_TO_CONNECT))
             .hasSqlState("23505").hasErrorCode(-104);
+    }
+
+    /**
+     * A format constructor {@code (String, Object...)} was overruled by {@code (String reason, String sqlState)} for a
+     * single argument, which then became the SQLState.
+     */
+    @Test
+    void constructors_none_takeVarargs() {
+        assertThat(Arrays.stream(UcanaccessSQLException.class.getConstructors()).filter(Constructor::isVarArgs)).isEmpty();
     }
 
     /**
