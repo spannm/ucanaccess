@@ -72,6 +72,26 @@ class BlobOleLazyLoadingTest extends UcanaccessBaseFileTest {
         }
     }
 
+    /**
+     * {@code getObject} with a type returned the raw HSQLDB blob and the serialized blob key instead of the embedded file.
+     */
+    @Test
+    void getObjectWithType_olePackage_sameDataAsGetBytes() throws SQLException {
+        init();
+
+        try (UcanaccessStatement st = ucanaccess.createStatement();
+             ResultSet rs = st.executeQuery("SELECT Ole FROM OleTable ORDER BY ID")) {
+            rs.next();
+            byte[] expected = rs.getBytes(1);
+            assertThat(expected).hasSize(32718);
+            assertThat(rs.getObject(1, byte[].class)).isEqualTo(expected);
+            assertThat(rs.getObject("Ole", byte[].class)).isEqualTo(expected);
+            assertThat(rs.getObject(1, Blob.class)).isInstanceOf(UcanaccessBlob.class);
+            assertThat(rs.getObject("Ole", Blob.class).length()).isEqualTo(expected.length);
+            assertThat(rs.getObject(1, Object.class)).isInstanceOf(UcanaccessBlob.class);
+        }
+    }
+
     @Test
     void setBinaryStream_olePackage_changesBlob() throws SQLException, IOException {
         init();

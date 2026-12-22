@@ -633,9 +633,21 @@ public class UcanaccessResultSet implements ResultSet {
         }
     }
 
+    /**
+     * Returns the value converted to the given type. OLE columns give the embedded file for {@code byte[]} and a
+     * {@code UcanaccessBlob} for {@code Blob} or {@code Object}, like {@link #getBytes(int)} and {@link #getObject(int)}.
+     */
     @Override
     public <T> T getObject(int columnIndex, Class<T> type) throws SQLException {
         try {
+            if (type == byte[].class) {
+                return type.cast(getBytes(columnIndex));
+            } else if (type != null && type.isAssignableFrom(UcanaccessBlob.class)) {
+                Object obj = getObject(columnIndex);
+                if (obj == null || type.isInstance(obj)) {
+                    return type.cast(obj);
+                }
+            }
             return wrapped.getObject(columnIndex, type);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -668,9 +680,20 @@ public class UcanaccessResultSet implements ResultSet {
         }
     }
 
+    /**
+     * Returns the value converted to the given type, see {@link #getObject(int, Class)}.
+     */
     @Override
     public <T> T getObject(String columnLabel, Class<T> type) throws SQLException {
         try {
+            if (type == byte[].class) {
+                return type.cast(getBytes(columnLabel));
+            } else if (type != null && type.isAssignableFrom(UcanaccessBlob.class)) {
+                Object obj = getObject(columnLabel);
+                if (obj == null || type.isInstance(obj)) {
+                    return type.cast(obj);
+                }
+            }
             return wrapped.getObject(checkEscaped(columnLabel), type);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
