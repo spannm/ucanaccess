@@ -12,6 +12,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.math.BigDecimal;
 import java.sql.ResultSet;
@@ -25,6 +26,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.Objects;
 
+@SuppressWarnings("checkstyle:MethodName")
 class FunctionsTest extends UcanaccessBaseTest {
 
     private static Locale locale;
@@ -301,6 +303,25 @@ class FunctionsTest extends UcanaccessBaseTest {
         checkQuery("SELECT IIf(true, false, true) FROM t_funcs", singleRec(false));
         checkQuery("SELECT IIf('pippo'=null, 'capra', 'd''una capra') FROM t_funcs", singleRec("d'una capra"));
         checkQuery("SELECT IIf(1>0, 1, 'n'), IIf(1<0, 1, 'n'), IIf(1>0, 'n', 2.5) FROM t_funcs", singleRec("1", "n", "n"));
+    }
+
+    /**
+     * HSQLDB only accepts a comparison after a simple operand in a function argument, so conditions with arithmetic,
+     * AND/OR or an aggregate expression failed with "unexpected token". IIf(Null, ...) still takes the false part.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @CsvSource(delimiter = '|', value = {
+        "SELECT IIf(1 + 1 > 1, 'y', 'n') FROM t_funcs",
+        "SELECT IIf(Len('ab') > 1 AND Len('ab') < 3, 'y', 'n') FROM t_funcs",
+        "SELECT IIf(1 > 2 OR 2 > 1, 'y', 'n') FROM t_funcs",
+        "SELECT IIf(Count(*) - Count(descr) = 0, 'y', 'n') FROM t_funcs",
+        "SELECT IIf(IIf(3 - 1 > 1, 1, 0) = 1, 'y', 'n') FROM t_funcs",
+        "SELECT IIf(1 + 1 IS NULL, 'n', 'y') FROM t_funcs",
+        "SELECT IIf(Len(Null) + 1 > 1, 'n', 'y') FROM t_funcs"
+    })
+    void iif_complexCondition_evaluated(String sql) throws SQLException {
+        init(AccessVersion.V2016);
+        checkQuery(sql, singleRec("y"));
     }
 
     @ParameterizedTest(name = "[{index}] {0}")

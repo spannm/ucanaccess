@@ -404,6 +404,22 @@ class SQLConverterTest extends AbstractBaseTest {
 
     @ParameterizedTest(name = "[{index}] {0} => {1}")
     @CsvSource(delimiter = '|', quoteCharacter = '~', value = {
+        "SELECT IIf(a + 1 > 2, 1, 0) FROM t          | SELECT IIf(CASE WHEN a + 1 > 2 THEN TRUE ELSE FALSE END, 1, 0) FROM t",
+        "SELECT iif( a > 1 AND b < 2 , 'x', 'y') FROM t | SELECT iif( CASE WHEN a > 1 AND b < 2 THEN TRUE ELSE FALSE END , 'x', 'y') FROM t",
+        "SELECT IIf(x IS NULL, 1, 0) FROM t           | SELECT IIf(CASE WHEN x IS NULL THEN TRUE ELSE FALSE END, 1, 0) FROM t",
+        "SELECT IIf(IIf(a - 1 > 0, 1, 0) = 1, 2, 3) FROM t | SELECT IIf(CASE WHEN IIf(CASE WHEN a - 1 > 0 THEN TRUE ELSE FALSE END, 1, 0) = 1 THEN TRUE ELSE FALSE END, 2, 3) FROM t",
+        "SELECT IIf(x = 'a,b', 1, 0) FROM t           | SELECT IIf(CASE WHEN x = 'a,b' THEN TRUE ELSE FALSE END, 1, 0) FROM t",
+        "SELECT IIf(5, 1, 2), IIf(Len(x), 1, 2), IIf(f(a = b), 1, 2) FROM t | SELECT IIf(5, 1, 2), IIf(Len(x), 1, 2), IIf(f(a = b), 1, 2) FROM t",
+        "SELECT IIf(\"ORDER\", 1, 2), IIf(island, 1, 2) FROM t | SELECT IIf(\"ORDER\", 1, 2), IIf(island, 1, 2) FROM t",
+        "SELECT 'IIf(a > 2, 1, 0)', \"IIf(a\", MyIIf(a > 1, 1) FROM t | SELECT 'IIf(a > 2, 1, 0)', \"IIf(a\", MyIIf(a > 1, 1) FROM t",
+        "SELECT IIf(a > 1) FROM t                     | SELECT IIf(a > 1) FROM t"
+    })
+    void wrapIifConditions_logicalCondition_caseExpression(String sql, String expected) {
+        assertThat(SQLConverter.wrapIifConditions(sql)).isEqualTo(expected);
+    }
+
+    @ParameterizedTest(name = "[{index}] {0} => {1}")
+    @CsvSource(delimiter = '|', quoteCharacter = '~', value = {
         "SELECT [o'k] FROM t                   | SELECT [OK] FROM t",
         "SELECT [say \"hi\"] FROM t             | SELECT [SAY HI] FROM t",
         "SELECT '[a''b]', \"[c'd]\" FROM t       | SELECT '[a''b]', \"[c'd]\" FROM t",

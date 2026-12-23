@@ -147,6 +147,9 @@ public final class SQLConverter {
         "UNION", "INTERSECT", "EXCEPT");
     /** Functions that return a time of day, which Access adds to a date like a number. */
     private static final List<String>        TIME_FUNCTIONS                 = List.of("TimeSerial", "TimeValue", "Time");
+    /** Operators that make an IIf condition logical, see {@link #wrapIifConditions(String)}. */
+    private static final List<String>        LOGICAL_OPERATORS              = List.of("AND", "OR", "NOT", "IS", "IN", "BETWEEN",
+        "LIKE");
     /** Access time literals become timestamps on this day, see {@link #convertDateLiterals(String)}. */
     private static final String              TIME_LITERAL_START             = "Timestamp'" + BIG_BANG + " ";
     // shared by all connections and filled while loading databases and converting statements, so they must be
@@ -539,6 +542,7 @@ public final class SQLConverter {
         }
         // after the domain functions, which split dynamic criteria at &
         sql = translateAccessConcatenation(sql);
+        sql = wrapIifConditions(sql);
         sql = addFromDual(sql);
         sql = sql.trim();
 
@@ -1207,6 +1211,118 @@ public final class SQLConverter {
             sql = operation.matcher(sql).replaceAll(replacement);
         } while (!sql.equals(previous));
         return sql;
+    }
+
+    /**
+     * Turns a logical condition of IIf into a CASE expression. HSQLDB parses a function argument as a value expression
+     * and accepts a comparison only after a simple operand, so {@code IIf(a + 1 > 2, 'x', 'y')} or a condition with
+     * {@code AND} fails with "unexpected token", even in parentheses, while Access accepts any condition. The
+     * condition becomes {@code CASE WHEN a + 1 > 2 THEN TRUE ELSE FALSE END}, which is {@code FALSE} for
+     * {@code NULL} like IIf. A condition without comparison or logical operator, like a number, is left as it is.
+     *
+     * @param sql SQL string with text literals in single quotes and identifiers in double quotes
+     * @return SQL string with logical IIf conditions as CASE expressions
+     */
+    static String wrapIifConditions(String sql) {
+        if (sql == null || !sql.toUpperCase(Locale.ROOT).contains("IIF")) {
+            return sql;
+        }
+        String s = sql;
+        boolean[] quoted = quotedPositions(s);
+        // from right to left, so that nested calls are wrapped before the calls around them
+        for (int pos = s.length() - 3; pos >= 0; pos--) {
+            if (quoted[pos] || !isKeywordAt(s, pos, "IIf")) {
+                continue;
+            }
+            int open = pos + 3;
+            while (open < s.length() && Character.isWhitespace(s.charAt(open))) {
+                open++;
+            }
+            if (open >= s.length() || s.charAt(open) != '(') {
+                continue;
+            }
+            int comma = firstArgumentEnd(s, quoted, open);
+            if (comma < 0) {
+                continue;
+            }
+            int start = open + 1;
+            int end = comma;
+            while (start < end && Character.isWhitespace(s.charAt(start))) {
+                start++;
+            }
+            while (end > start && Character.isWhitespace(s.charAt(end - 1))) {
+                end--;
+            }
+            if (isLogicalCondition(s, quoted, start, end)) {
+                s = s.substring(0, start) + "CASE WHEN " + s.substring(start, end) + " THEN TRUE ELSE FALSE END"
+                    + s.substring(end);
+                quoted = quotedPositions(s);
+            }
+        }
+        return s;
+    }
+
+    /**
+     * Tells whether the given part of an SQL string contains a comparison or a logical operator outside parentheses
+     * and quotes.
+     *
+     * @param sql    SQL string
+     * @param quoted quoted positions, see {@link #quotedPositions(String)}
+     * @param start  start of the part
+     * @param end    end of the part, exclusive
+     * @return {@code true} if the part is a logical condition
+     */
+    private static boolean isLogicalCondition(String sql, boolean[] quoted, int start, int end) {
+        int depth = 0;
+        for (int i = start; i < end; i++) {
+            if (quoted[i]) {
+                continue;
+            }
+            char c = sql.charAt(i);
+            if (c == '(') {
+                depth++;
+            } else if (c == ')') {
+                depth--;
+            } else if (depth == 0 && (c == '=' || c == '<' || c == '>' || isLogicalOperatorAt(sql, i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Tells whether one of the {@link #LOGICAL_OPERATORS} starts at the given position.
+     */
+    private static boolean isLogicalOperatorAt(String sql, int pos) {
+        return LOGICAL_OPERATORS.stream().anyMatch(op -> isKeywordAt(sql, pos, op));
+    }
+
+    /**
+     * Finds the comma that ends the first argument of the function call whose opening parenthesis is given.
+     *
+     * @param sql    SQL string
+     * @param quoted quoted positions, see {@link #quotedPositions(String)}
+     * @param open   position of the opening parenthesis of the call
+     * @return position of the comma, {@code -1} if the call has only one argument or is not closed
+     */
+    private static int firstArgumentEnd(String sql, boolean[] quoted, int open) {
+        int depth = 0;
+        for (int i = open + 1; i < sql.length(); i++) {
+            if (quoted[i]) {
+                continue;
+            }
+            char c = sql.charAt(i);
+            if (c == '(') {
+                depth++;
+            } else if (c == ')') {
+                if (depth-- == 0) {
+                    return -1;
+                }
+            } else if (c == ',' && depth == 0) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /**
