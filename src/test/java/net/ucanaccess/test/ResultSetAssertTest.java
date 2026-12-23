@@ -37,7 +37,8 @@ class ResultSetAssertTest extends UcanaccessBaseTest {
     void hasColumnLabels_otherOrder_fails() throws SQLException {
         init();
         try (Statement st = ucanaccess.createStatement(); ResultSet rs = st.executeQuery(SELECT)) {
-            assertThatThrownBy(() -> assertThat(rs).hasColumnLabels("txt", "id"))
+            ResultSetAssert rsAssert = assertThat(rs);
+            assertThatThrownBy(() -> rsAssert.hasColumnLabels("txt", "id"))
                 .isInstanceOf(AssertionError.class)
                 .hasMessageContaining("column labels");
         }
@@ -56,7 +57,8 @@ class ResultSetAssertTest extends UcanaccessBaseTest {
     void isEmpty_rows_fails() throws SQLException {
         init();
         try (Statement st = ucanaccess.createStatement(); ResultSet rs = st.executeQuery(SELECT)) {
-            assertThatThrownBy(() -> assertThat(rs).isEmpty())
+            ResultSetAssert rsAssert = assertThat(rs);
+            assertThatThrownBy(() -> rsAssert.isEmpty())
                 .isInstanceOf(AssertionError.class)
                 .hasMessageContaining("Expecting result set to be empty");
         }
@@ -74,7 +76,8 @@ class ResultSetAssertTest extends UcanaccessBaseTest {
     void column_unknownLabel_throwsIllegalState() throws SQLException {
         init();
         try (Statement st = ucanaccess.createStatement(); ResultSet rs = st.executeQuery(SELECT)) {
-            assertThatThrownBy(() -> assertThat(rs).column("nope"))
+            ResultSetAssert rsAssert = assertThat(rs);
+            assertThatThrownBy(() -> rsAssert.column("nope"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasCauseInstanceOf(SQLException.class);
         }

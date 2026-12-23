@@ -110,7 +110,9 @@ public class BlobKey implements Serializable {
         while (clazz.isArray()) {
             clazz = clazz.getComponentType();
         }
-        boolean allowed = clazz.isPrimitive() || ALLOWED_CLASSES.contains(clazz) || "java.time.Ser".equals(clazz.getName());
+        // java.time.Ser is package-private, so it can only be compared by name
+        boolean allowed = clazz.isPrimitive() || ALLOWED_CLASSES.contains(clazz)
+            || "java.time.Ser".equals(clazz.getName()); // NOSONAR S1872
         return allowed ? ObjectInputFilter.Status.ALLOWED : ObjectInputFilter.Status.REJECTED;
     }
 

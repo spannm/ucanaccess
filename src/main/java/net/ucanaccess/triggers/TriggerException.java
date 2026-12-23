@@ -46,7 +46,7 @@ public class TriggerException extends HsqlException {
      * @param cause the original exception
      */
     public TriggerException(String msg, Throwable cause) {
-        super(cause, Objects.requireNonNullElse(msg, GENERAL_MESSAGE), getSqlState(cause), getErrorCode(cause));
+        super(cause, Objects.requireNonNullElse(msg, GENERAL_MESSAGE), findSqlState(cause), findErrorCode(cause));
     }
 
     /**
@@ -55,7 +55,7 @@ public class TriggerException extends HsqlException {
      * @param cause the cause
      * @return the SQLState
      */
-    private static String getSqlState(Throwable cause) {
+    private static String findSqlState(Throwable cause) {
         return cause instanceof SQLException && ((SQLException) cause).getSQLState() != null
             ? ((SQLException) cause).getSQLState() : GENERAL_SQL_STATE;
     }
@@ -66,7 +66,7 @@ public class TriggerException extends HsqlException {
      * @param cause the cause
      * @return the error code
      */
-    private static int getErrorCode(Throwable cause) {
+    private static int findErrorCode(Throwable cause) {
         return cause instanceof SQLException && ((SQLException) cause).getSQLState() != null
             ? ((SQLException) cause).getErrorCode() : GENERAL_ERROR_CODE;
     }

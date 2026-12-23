@@ -4,8 +4,9 @@ import static net.ucanaccess.type.SqlConstants.ORIGINAL_TYPE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.github.spannm.jackcess.Column;
 import io.github.spannm.jackcess.Database;
-import io.github.spannm.jackcess.Index.Column;
+import io.github.spannm.jackcess.Index;
 import io.github.spannm.jackcess.PropertyMap;
 import io.github.spannm.jackcess.Table;
 import net.ucanaccess.exception.UcanaccessSQLException;
@@ -216,7 +217,7 @@ class CreateTableTest extends UcanaccessBaseTest {
             Database db = ucanaccess.getDbIO();
             Table tb = db.getTable("Babe");
             Table tbr = db.getTable("Parent");
-            assertThat(tb.getForeignKeyIndex(tbr).getColumns().stream().map(Column::getName)).contains("y");
+            assertThat(tb.getForeignKeyIndex(tbr).getColumns().stream().map(Index.Column::getName)).contains("y");
             executeStatements(st,
                 "CREATE TABLE [1 Parent]( [x 0] long , y long, PRIMARY KEY([x 0],y))",
                 "CREATE TABLE [1 Babe]( k LONG , y LONG, [0 z] LONG, PRIMARY KEY(k,y), FOREIGN KEY (y,[0 z] ) REFERENCES [1 Parent] ( [x 0] , y) )");
@@ -318,7 +319,7 @@ class CreateTableTest extends UcanaccessBaseTest {
             "INSERT INTO apos_tbl (id, [new'col], [it's]) VALUES (1, 2, 'x')");
         checkQuery("SELECT [new'col], [it's] FROM apos_tbl", singleRec(2, "x"));
         assertThat(ucanaccess.getDbIO().getTable("apos_tbl").getColumns())
-            .extracting(c -> c.getName())
+            .extracting(Column::getName)
             .containsExactly("id", "new'col", "it's");
     }
 
@@ -338,7 +339,7 @@ class CreateTableTest extends UcanaccessBaseTest {
         checkQuery("SELECT [memo-data], [my text], [currency x], [yesno flag] FROM type_names",
             singleRec("m", "long text", new BigDecimal("1.5000"), true));
         assertThat(ucanaccess.getDbIO().getTable("type_names").getColumns())
-            .extracting(c -> c.getName())
+            .extracting(Column::getName)
             .containsExactly("id", "memo-data", "my text", "currency x", "yesno flag");
     }
 

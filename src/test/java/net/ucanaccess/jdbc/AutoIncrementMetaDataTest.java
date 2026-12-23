@@ -83,7 +83,7 @@ class AutoIncrementMetaDataTest {
     }
 
     /** Opens a UCanAccess connection to the given database. */
-    private static Connection connect(File dbFile) throws SQLException {
+    private static Connection connect(File dbFile) {
         return new UcanaccessConnectionBuilder()
             .withDbPath(dbFile)
             .withoutUserPass()

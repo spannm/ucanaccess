@@ -364,9 +364,13 @@ public class UcanaccessStatement implements Statement {
     public ResultSet getGeneratedKeys() throws UcanaccessSQLException {
         checkOpen();
         closeGeneratedKeys();
-        String sql = generatedKey == null ? "SELECT 0 AS GENERATED_KEY FROM DUAL WHERE 1=2"
-            : String.format("SELECT %s AS GENERATED_KEY FROM DUAL",
-                generatedKey instanceof String ? "'" + generatedKey + "'" : generatedKey);
+        String sql;
+        if (generatedKey == null) {
+            sql = "SELECT 0 AS GENERATED_KEY FROM DUAL WHERE 1=2";
+        } else {
+            Object literal = generatedKey instanceof String ? "'" + generatedKey + "'" : generatedKey;
+            sql = String.format("SELECT %s AS GENERATED_KEY FROM DUAL", literal);
+        }
         return tryCatch(() -> {
             checkLastModified();
             // HSQLDB keeps the result set open after its statement is closed
