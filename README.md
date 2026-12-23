@@ -150,6 +150,13 @@ try (Connection conn = DriverManager.getConnection(url)) {
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/terminal-2-dark.svg"><img src=".github/icons/terminal-2.svg" height="20" alt=""></picture> Console
 
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/demo/console-demo-dark.svg">
+    <img src=".github/demo/console-demo.svg" width="846" alt="Animated UCanAccess console session: listing tables, running Access SQL and exporting CSV">
+  </picture>
+</div>
+
 UCanAccess comes with a small interactive SQL console. It is the quickest way to look into an Access database
 without writing any code. Download the
 [uber jar](https://repo1.maven.org/maven2/io/github/spannm/ucanaccess/5.4.0/ucanaccess-5.4.0-uber.jar), which

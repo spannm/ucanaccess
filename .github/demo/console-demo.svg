@@ -1,0 +1,240 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 458" width="846" height="458" role="img" aria-label="Animated UCanAccess console session: listing tables, running Access SQL and exporting CSV">
+<title>Animated UCanAccess console session: listing tables, running Access SQL and exporting CSV</title>
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:14px;fill:#1f2328;white-space:pre}
+@keyframes l0{0%,1.605%{opacity:0}1.615%,100%{opacity:1}}
+.l0{animation:l0 37385ms infinite}
+@keyframes c0{0%,3.477%{transform:scaleX(1);animation-timing-function:steps(46,end)}9.014%,100%{transform:scaleX(0)}}
+.c0{animation:c0 37385ms infinite}
+.c0{transform-box:fill-box;transform-origin:right}
+@keyframes u0{0%,1.605%{opacity:0;transform:translateX(0)}1.615%,3.477%{opacity:1;transform:translateX(0);animation-timing-function:steps(46,end)}9.014%,9.951%{opacity:1;transform:translateX(386.4px)}9.961%,100%{opacity:0;transform:translateX(386.4px)}}
+.u0{animation:u0 37385ms infinite}
+@keyframes l1{0%,9.951%{opacity:0}9.961%,100%{opacity:1}}
+.l1{animation:l1 37385ms infinite}
+@keyframes l2{0%,10.044%{opacity:0}10.054%,100%{opacity:1}}
+.l2{animation:l2 37385ms infinite}
+@keyframes l3{0%,10.138%{opacity:0}10.148%,100%{opacity:1}}
+.l3{animation:l3 37385ms infinite}
+@keyframes l4{0%,10.231%{opacity:0}10.241%,100%{opacity:1}}
+.l4{animation:l4 37385ms infinite}
+@keyframes l5{0%,10.325%{opacity:0}10.335%,100%{opacity:1}}
+.l5{animation:l5 37385ms infinite}
+@keyframes l6{0%,10.419%{opacity:0}10.429%,100%{opacity:1}}
+.l6{animation:l6 37385ms infinite}
+@keyframes l7{0%,10.512%{opacity:0}10.522%,100%{opacity:1}}
+.l7{animation:l7 37385ms infinite}
+@keyframes l8{0%,10.606%{opacity:0}10.616%,100%{opacity:1}}
+.l8{animation:l8 37385ms infinite}
+@keyframes c8{0%,12.478%{transform:scaleX(1);animation-timing-function:steps(7,end)}13.321%,100%{transform:scaleX(0)}}
+.c8{animation:c8 37385ms infinite}
+.c8{transform-box:fill-box;transform-origin:right}
+@keyframes u8{0%,10.606%{opacity:0;transform:translateX(0)}10.616%,12.478%{opacity:1;transform:translateX(0);animation-timing-function:steps(7,end)}13.321%,14.257%{opacity:1;transform:translateX(58.8px)}14.267%,100%{opacity:0;transform:translateX(58.8px)}}
+.u8{animation:u8 37385ms infinite}
+@keyframes l9{0%,14.257%{opacity:0}14.267%,100%{opacity:1}}
+.l9{animation:l9 37385ms infinite}
+@keyframes l10{0%,14.351%{opacity:0}14.361%,100%{opacity:1}}
+.l10{animation:l10 37385ms infinite}
+@keyframes l11{0%,14.444%{opacity:0}14.454%,100%{opacity:1}}
+.l11{animation:l11 37385ms infinite}
+@keyframes l12{0%,14.538%{opacity:0}14.548%,100%{opacity:1}}
+.l12{animation:l12 37385ms infinite}
+@keyframes l13{0%,14.632%{opacity:0}14.642%,100%{opacity:1}}
+.l13{animation:l13 37385ms infinite}
+@keyframes l14{0%,14.725%{opacity:0}14.735%,100%{opacity:1}}
+.l14{animation:l14 37385ms infinite}
+@keyframes l15{0%,14.819%{opacity:0}14.829%,100%{opacity:1}}
+.l15{animation:l15 37385ms infinite}
+@keyframes l16{0%,14.912%{opacity:0}14.922%,100%{opacity:1}}
+.l16{animation:l16 37385ms infinite}
+@keyframes l17{0%,15.006%{opacity:0}15.016%,100%{opacity:1}}
+.l17{animation:l17 37385ms infinite}
+@keyframes l18{0%,15.100%{opacity:0}15.110%,100%{opacity:1}}
+.l18{animation:l18 37385ms infinite}
+@keyframes c18{0%,16.972%{transform:scaleX(1);animation-timing-function:steps(79,end)}26.481%,100%{transform:scaleX(0)}}
+.c18{animation:c18 37385ms infinite}
+.c18{transform-box:fill-box;transform-origin:right}
+@keyframes u18{0%,15.100%{opacity:0;transform:translateX(0)}15.110%,16.972%{opacity:1;transform:translateX(0);animation-timing-function:steps(79,end)}26.481%,27.417%{opacity:1;transform:translateX(663.6px)}27.427%,100%{opacity:0;transform:translateX(663.6px)}}
+.u18{animation:u18 37385ms infinite}
+@keyframes l19{0%,27.417%{opacity:0}27.427%,100%{opacity:1}}
+.l19{animation:l19 37385ms infinite}
+@keyframes c19{0%,27.738%{transform:scaleX(1);animation-timing-function:steps(65,end)}35.562%,100%{transform:scaleX(0)}}
+.c19{animation:c19 37385ms infinite}
+.c19{transform-box:fill-box;transform-origin:right}
+@keyframes u19{0%,27.417%{opacity:0;transform:translateX(0)}27.427%,27.738%{opacity:1;transform:translateX(0);animation-timing-function:steps(65,end)}35.562%,36.499%{opacity:1;transform:translateX(546.0px)}36.509%,100%{opacity:0;transform:translateX(546.0px)}}
+.u19{animation:u19 37385ms infinite}
+@keyframes l20{0%,36.499%{opacity:0}36.509%,100%{opacity:1}}
+.l20{animation:l20 37385ms infinite}
+@keyframes c20{0%,36.820%{transform:scaleX(1);animation-timing-function:steps(65,end)}44.644%,100%{transform:scaleX(0)}}
+.c20{animation:c20 37385ms infinite}
+.c20{transform-box:fill-box;transform-origin:right}
+@keyframes u20{0%,36.499%{opacity:0;transform:translateX(0)}36.509%,36.820%{opacity:1;transform:translateX(0);animation-timing-function:steps(65,end)}44.644%,45.580%{opacity:1;transform:translateX(546.0px)}45.590%,100%{opacity:0;transform:translateX(546.0px)}}
+.u20{animation:u20 37385ms infinite}
+@keyframes l21{0%,45.580%{opacity:0}45.590%,100%{opacity:1}}
+.l21{animation:l21 37385ms infinite}
+@keyframes c21{0%,45.901%{transform:scaleX(1);animation-timing-function:steps(66,end)}53.845%,100%{transform:scaleX(0)}}
+.c21{animation:c21 37385ms infinite}
+.c21{transform-box:fill-box;transform-origin:right}
+@keyframes u21{0%,45.580%{opacity:0;transform:translateX(0)}45.590%,45.901%{opacity:1;transform:translateX(0);animation-timing-function:steps(66,end)}53.845%,54.781%{opacity:1;transform:translateX(554.4px)}54.791%,100%{opacity:0;transform:translateX(554.4px)}}
+.u21{animation:u21 37385ms infinite}
+@keyframes l22{0%,54.781%{opacity:0}54.791%,100%{opacity:1}}
+.l22{animation:l22 37385ms infinite}
+@keyframes l23{0%,54.875%{opacity:0}54.885%,100%{opacity:1}}
+.l23{animation:l23 37385ms infinite}
+@keyframes l24{0%,54.969%{opacity:0}54.979%,100%{opacity:1}}
+.l24{animation:l24 37385ms infinite}
+@keyframes l25{0%,55.062%{opacity:0}55.072%,100%{opacity:1}}
+.l25{animation:l25 37385ms infinite}
+@keyframes l26{0%,55.156%{opacity:0}55.166%,100%{opacity:1}}
+.l26{animation:l26 37385ms infinite}
+@keyframes l27{0%,55.249%{opacity:0}55.259%,100%{opacity:1}}
+.l27{animation:l27 37385ms infinite}
+@keyframes l28{0%,55.343%{opacity:0}55.353%,100%{opacity:1}}
+.l28{animation:l28 37385ms infinite}
+@keyframes l29{0%,55.437%{opacity:0}55.447%,100%{opacity:1}}
+.l29{animation:l29 37385ms infinite}
+@keyframes l30{0%,55.530%{opacity:0}55.540%,100%{opacity:1}}
+.l30{animation:l30 37385ms infinite}
+@keyframes l31{0%,55.624%{opacity:0}55.634%,100%{opacity:1}}
+.l31{animation:l31 37385ms infinite}
+@keyframes l32{0%,55.718%{opacity:0}55.728%,100%{opacity:1}}
+.l32{animation:l32 37385ms infinite}
+@keyframes l33{0%,55.811%{opacity:0}55.821%,100%{opacity:1}}
+.l33{animation:l33 37385ms infinite}
+@keyframes l34{0%,55.905%{opacity:0}55.915%,100%{opacity:1}}
+.l34{animation:l34 37385ms infinite}
+@keyframes l35{0%,55.998%{opacity:0}56.008%,100%{opacity:1}}
+.l35{animation:l35 37385ms infinite}
+@keyframes c35{0%,57.871%{transform:scaleX(1);animation-timing-function:steps(62,end)}65.334%,100%{transform:scaleX(0)}}
+.c35{animation:c35 37385ms infinite}
+.c35{transform-box:fill-box;transform-origin:right}
+@keyframes u35{0%,55.998%{opacity:0;transform:translateX(0)}56.008%,57.871%{opacity:1;transform:translateX(0);animation-timing-function:steps(62,end)}65.334%,66.270%{opacity:1;transform:translateX(520.8px)}66.280%,100%{opacity:0;transform:translateX(520.8px)}}
+.u35{animation:u35 37385ms infinite}
+@keyframes l36{0%,66.270%{opacity:0}66.280%,100%{opacity:1}}
+.l36{animation:l36 37385ms infinite}
+@keyframes c36{0%,66.591%{transform:scaleX(1);animation-timing-function:steps(94,end)}77.906%,100%{transform:scaleX(0)}}
+.c36{animation:c36 37385ms infinite}
+.c36{transform-box:fill-box;transform-origin:right}
+@keyframes u36{0%,66.270%{opacity:0;transform:translateX(0)}66.280%,66.591%{opacity:1;transform:translateX(0);animation-timing-function:steps(94,end)}77.906%,78.842%{opacity:1;transform:translateX(789.6px)}78.852%,100%{opacity:0;transform:translateX(789.6px)}}
+.u36{animation:u36 37385ms infinite}
+@keyframes l37{0%,78.842%{opacity:0}78.852%,100%{opacity:1}}
+.l37{animation:l37 37385ms infinite}
+@keyframes l38{0%,78.935%{opacity:0}78.945%,100%{opacity:1}}
+.l38{animation:l38 37385ms infinite}
+@keyframes l39{0%,79.029%{opacity:0}79.039%,100%{opacity:1}}
+.l39{animation:l39 37385ms infinite}
+@keyframes l40{0%,79.123%{opacity:0}79.133%,100%{opacity:1}}
+.l40{animation:l40 37385ms infinite}
+@keyframes l41{0%,79.216%{opacity:0}79.226%,100%{opacity:1}}
+.l41{animation:l41 37385ms infinite}
+@keyframes l42{0%,79.310%{opacity:0}79.320%,100%{opacity:1}}
+.l42{animation:l42 37385ms infinite}
+@keyframes l43{0%,79.404%{opacity:0}79.414%,100%{opacity:1}}
+.l43{animation:l43 37385ms infinite}
+@keyframes l44{0%,79.497%{opacity:0}79.507%,100%{opacity:1}}
+.l44{animation:l44 37385ms infinite}
+@keyframes l45{0%,79.591%{opacity:0}79.601%,100%{opacity:1}}
+.l45{animation:l45 37385ms infinite}
+@keyframes c45{0%,81.463%{transform:scaleX(1);animation-timing-function:steps(24,end)}84.352%,100%{transform:scaleX(0)}}
+.c45{animation:c45 37385ms infinite}
+.c45{transform-box:fill-box;transform-origin:right}
+@keyframes u45{0%,79.591%{opacity:0;transform:translateX(0)}79.601%,81.463%{opacity:1;transform:translateX(0);animation-timing-function:steps(24,end)}84.352%,85.288%{opacity:1;transform:translateX(201.6px)}85.298%,100%{opacity:0;transform:translateX(201.6px)}}
+.u45{animation:u45 37385ms infinite}
+@keyframes l46{0%,85.288%{opacity:0}85.298%,100%{opacity:1}}
+.l46{animation:l46 37385ms infinite}
+@keyframes l47{0%,85.382%{opacity:0}85.392%,100%{opacity:1}}
+.l47{animation:l47 37385ms infinite}
+@keyframes l48{0%,85.475%{opacity:0}85.485%,100%{opacity:1}}
+.l48{animation:l48 37385ms infinite}
+@keyframes c48{0%,87.348%{transform:scaleX(1);animation-timing-function:steps(4,end)}87.829%,100%{transform:scaleX(0)}}
+.c48{animation:c48 37385ms infinite}
+.c48{transform-box:fill-box;transform-origin:right}
+@keyframes u48{0%,85.475%{opacity:0;transform:translateX(0)}85.485%,87.348%{opacity:1;transform:translateX(0);animation-timing-function:steps(4,end)}87.829%,88.766%{opacity:1;transform:translateX(33.6px)}88.776%,100%{opacity:0;transform:translateX(33.6px)}}
+.u48{animation:u48 37385ms infinite}
+@keyframes l49{0%,88.766%{opacity:0}88.776%,100%{opacity:1}}
+.l49{animation:l49 37385ms infinite}
+@keyframes u49{0%,88.766%{opacity:0;transform:translateX(0)}88.776%,90.638%{opacity:1;transform:translateX(0);animation-timing-function:steps(1,end)}90.638%,100.000%{opacity:1;transform:translateX(0.0px)}}
+.u49{animation:u49 37385ms infinite}
+@keyframes scroll{0%{transform:translateY(0)}54.781%{transform:translateY(-0px)}54.791%{transform:translateY(-18px)}54.875%{transform:translateY(-18px)}54.885%{transform:translateY(-36px)}54.969%{transform:translateY(-36px)}54.979%{transform:translateY(-54px)}55.062%{transform:translateY(-54px)}55.072%{transform:translateY(-72px)}55.156%{transform:translateY(-72px)}55.166%{transform:translateY(-90px)}55.249%{transform:translateY(-90px)}55.259%{transform:translateY(-108px)}55.343%{transform:translateY(-108px)}55.353%{transform:translateY(-126px)}55.437%{transform:translateY(-126px)}55.447%{transform:translateY(-144px)}55.530%{transform:translateY(-144px)}55.540%{transform:translateY(-162px)}55.624%{transform:translateY(-162px)}55.634%{transform:translateY(-180px)}55.718%{transform:translateY(-180px)}55.728%{transform:translateY(-198px)}55.811%{transform:translateY(-198px)}55.821%{transform:translateY(-216px)}55.905%{transform:translateY(-216px)}55.915%{transform:translateY(-234px)}55.998%{transform:translateY(-234px)}56.008%{transform:translateY(-252px)}66.270%{transform:translateY(-252px)}66.280%{transform:translateY(-270px)}78.842%{transform:translateY(-270px)}78.852%{transform:translateY(-288px)}78.935%{transform:translateY(-288px)}78.945%{transform:translateY(-306px)}79.029%{transform:translateY(-306px)}79.039%{transform:translateY(-324px)}79.123%{transform:translateY(-324px)}79.133%{transform:translateY(-342px)}79.216%{transform:translateY(-342px)}79.226%{transform:translateY(-360px)}79.310%{transform:translateY(-360px)}79.320%{transform:translateY(-378px)}79.404%{transform:translateY(-378px)}79.414%{transform:translateY(-396px)}79.497%{transform:translateY(-396px)}79.507%{transform:translateY(-414px)}79.591%{transform:translateY(-414px)}79.601%{transform:translateY(-432px)}85.288%{transform:translateY(-432px)}85.298%{transform:translateY(-450px)}85.382%{transform:translateY(-450px)}85.392%{transform:translateY(-468px)}85.475%{transform:translateY(-468px)}85.485%{transform:translateY(-486px)}88.766%{transform:translateY(-486px)}88.776%{transform:translateY(-504px)}100%{transform:translateY(-504px)}}
+.scroll{animation:scroll 37385ms infinite}
+@keyframes fade{0%,98.395%{opacity:1}100%{opacity:0}}
+.fade{animation:fade 37385ms infinite}
+@keyframes blink{0%,49%{opacity:.7}50%,100%{opacity:0}}
+.blink{animation:blink 1s step-end infinite}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-iteration-count:1!important;animation-delay:-1ms!important}}
+</style>
+<defs><clipPath id="screen"><rect x="0" y="34" width="846" height="418"/></clipPath></defs>
+<rect x="0.5" y="0.5" width="845" height="457" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+<path d="M0.5 34V10.5a10 10 0 0 1 10-10H835.9a10 10 0 0 1 10 10V34Z" fill="#eaeef2" stroke="#d0d7de"/>
+<circle cx="26" cy="17.0" r="6" fill="#d0d7de"/><circle cx="46" cy="17.0" r="6" fill="#d0d7de"/><circle cx="66" cy="17.0" r="6" fill="#d0d7de"/>
+<text x="423" y="22.0" text-anchor="middle" fill="#6e7781" style="font-size:13px">UCanAccess console</text>
+<g clip-path="url(#screen)"><g class="fade"><g class="scroll" xml:space="preserve">
+<text class="l0" x="20" y="63" textLength="8.4" lengthAdjust="spacing" fill="#6e7781" font-weight="bold">$</text>
+<text class="l0" x="36.8" y="63" textLength="386.4" lengthAdjust="spacing">java -jar ucanaccess-5.5.0-uber.jar Bugs.accdb</text>
+<rect class="l0 c0" x="36.8" y="50" width="387.4" height="18" fill="#f6f8fa"/>
+<g class="u0"><rect class="blink" x="36.8" y="51" width="8.4" height="16" fill="#1f2328" opacity="0.7"/></g>
+<text class="l1" x="20" y="81" textLength="134.4" lengthAdjust="spacing"><tspan fill="#c4621c" font-weight="bold">UCanAccess 5.5.0</tspan></text>
+<text class="l2" x="20" y="99" textLength="495.6" lengthAdjust="spacing">Connected to /home/me/data/Bugs.accdb (Access 2016, 404 KB)</text>
+<text class="l3" x="20" y="117" textLength="428.4" lengthAdjust="spacing">2 tables, 0 queries, 0 procedures, loaded in 634 ms</text>
+<text class="l5" x="20" y="153" textLength="806.4" lengthAdjust="spacing">End statements with ';'. Type 'quit' to exit, 'tables;' to list the tables and queries, 'export </text>
+<text class="l6" x="20" y="171" textLength="201.6" lengthAdjust="spacing">--help;' for CSV export.</text>
+<text class="l8" x="20" y="207" textLength="92.4" lengthAdjust="spacing" fill="#1a7fa8" font-weight="bold">UCanAccess&gt;</text>
+<text class="l8" x="120.8" y="207" textLength="58.8" lengthAdjust="spacing">tables;</text>
+<rect class="l8 c8" x="120.8" y="194" width="59.8" height="18" fill="#f6f8fa"/>
+<g class="u8"><rect class="blink" x="120.8" y="195" width="8.4" height="16" fill="#1f2328" opacity="0.7"/></g>
+<text class="l10" x="20" y="243" textLength="193.2" lengthAdjust="spacing">  <tspan fill="#6e7781">┌───────────┬───────┐</tspan></text>
+<text class="l11" x="20" y="261" textLength="193.2" lengthAdjust="spacing">  <tspan fill="#6e7781">│</tspan><tspan fill="#c4621c"> Name      </tspan><tspan fill="#6e7781">│</tspan><tspan fill="#c4621c"> Type  </tspan><tspan fill="#6e7781">│</tspan></text>
+<text class="l12" x="20" y="279" textLength="193.2" lengthAdjust="spacing">  <tspan fill="#6e7781">╞═══════════╪═══════╡</tspan></text>
+<text class="l13" x="20" y="297" textLength="193.2" lengthAdjust="spacing">  <tspan fill="#6e7781">│</tspan> Bugs      <tspan fill="#6e7781">│</tspan> table <tspan fill="#6e7781">│</tspan></text>
+<text class="l14" x="20" y="315" textLength="193.2" lengthAdjust="spacing">  <tspan fill="#6e7781">│</tspan> Companies <tspan fill="#6e7781">│</tspan> table <tspan fill="#6e7781">│</tspan></text>
+<text class="l15" x="20" y="333" textLength="193.2" lengthAdjust="spacing">  <tspan fill="#6e7781">└───────────┴───────┘</tspan></text>
+<text class="l16" x="20" y="351" textLength="84.0" lengthAdjust="spacing"><tspan fill="#6e7781">  (2 rows)</tspan></text>
+<text class="l18" x="20" y="387" textLength="92.4" lengthAdjust="spacing" fill="#1a7fa8" font-weight="bold">UCanAccess&gt;</text>
+<text class="l18" x="120.8" y="387" textLength="663.6" lengthAdjust="spacing">SELECT c.Name, c.City, Count(*) AS Bugs, Count(*) - Count(b.Fixed) AS OpenBugs,</text>
+<rect class="l18 c18" x="120.8" y="374" width="664.6" height="18" fill="#f6f8fa"/>
+<g class="u18"><rect class="blink" x="120.8" y="375" width="8.4" height="16" fill="#1f2328" opacity="0.7"/></g>
+<text class="l19" x="20.0" y="405" textLength="546.0" lengthAdjust="spacing">  IIf(Count(*) - Count(b.Fixed) &gt; 2, "on fire", "fine") AS Status</text>
+<rect class="l19 c19" x="20.0" y="392" width="547.0" height="18" fill="#f6f8fa"/>
+<g class="u19"><rect class="blink" x="20.0" y="393" width="8.4" height="16" fill="#1f2328" opacity="0.7"/></g>
+<text class="l20" x="20.0" y="423" textLength="546.0" lengthAdjust="spacing">  FROM Companies c INNER JOIN Bugs b ON c.CompanyID = b.CompanyID</text>
+<rect class="l20 c20" x="20.0" y="410" width="547.0" height="18" fill="#f6f8fa"/>
+<g class="u20"><rect class="blink" x="20.0" y="411" width="8.4" height="16" fill="#1f2328" opacity="0.7"/></g>
+<text class="l21" x="20.0" y="441" textLength="554.4" lengthAdjust="spacing">  GROUP BY c.Name, c.City ORDER BY Count(*) - Count(b.Fixed) DESC;</text>
+<rect class="l21 c21" x="20.0" y="428" width="555.4" height="18" fill="#f6f8fa"/>
+<g class="u21"><rect class="blink" x="20.0" y="429" width="8.4" height="16" fill="#1f2328" opacity="0.7"/></g>
+<text class="l23" x="20" y="477" textLength="512.4" lengthAdjust="spacing">  <tspan fill="#6e7781">┌─────────────────┬───────────┬──────┬──────────┬─────────┐</tspan></text>
+<text class="l24" x="20" y="495" textLength="512.4" lengthAdjust="spacing">  <tspan fill="#6e7781">│</tspan><tspan fill="#c4621c"> Name            </tspan><tspan fill="#6e7781">│</tspan><tspan fill="#c4621c"> City      </tspan><tspan fill="#6e7781">│</tspan><tspan fill="#c4621c"> Bugs </tspan><tspan fill="#6e7781">│</tspan><tspan fill="#c4621c"> OpenBugs </tspan><tspan fill="#6e7781">│</tspan><tspan fill="#c4621c"> Status  </tspan><tspan fill="#6e7781">│</tspan></text>
+<text class="l25" x="20" y="513" textLength="512.4" lengthAdjust="spacing">  <tspan fill="#6e7781">╞═════════════════╪═══════════╪══════╪══════════╪═════════╡</tspan></text>
+<text class="l26" x="20" y="531" textLength="512.4" lengthAdjust="spacing">  <tspan fill="#6e7781">│</tspan> Legacy &amp; Sons   <tspan fill="#6e7781">│</tspan> New York  <tspan fill="#6e7781">│</tspan>    3 <tspan fill="#6e7781">│</tspan>        3 <tspan fill="#6e7781">│</tspan> on fire <tspan fill="#6e7781">│</tspan></text>
+<text class="l27" x="20" y="549" textLength="512.4" lengthAdjust="spacing">  <tspan fill="#6e7781">│</tspan> Throwable Labs  <tspan fill="#6e7781">│</tspan> Munich    <tspan fill="#6e7781">│</tspan>    3 <tspan fill="#6e7781">│</tspan>        2 <tspan fill="#6e7781">│</tspan> fine    <tspan fill="#6e7781">│</tspan></text>
+<text class="l28" x="20" y="567" textLength="512.4" lengthAdjust="spacing">  <tspan fill="#6e7781">│</tspan> Off By One Ltd  <tspan fill="#6e7781">│</tspan> Stockholm <tspan fill="#6e7781">│</tspan>    2 <tspan fill="#6e7781">│</tspan>        1 <tspan fill="#6e7781">│</tspan> fine    <tspan fill="#6e7781">│</tspan></text>
+<text class="l29" x="20" y="585" textLength="512.4" lengthAdjust="spacing">  <tspan fill="#6e7781">│</tspan> Spaghetti Works <tspan fill="#6e7781">│</tspan> The Hague <tspan fill="#6e7781">│</tspan>    2 <tspan fill="#6e7781">│</tspan>        1 <tspan fill="#6e7781">│</tspan> fine    <tspan fill="#6e7781">│</tspan></text>
+<text class="l30" x="20" y="603" textLength="512.4" lengthAdjust="spacing">  <tspan fill="#6e7781">│</tspan> Printing Inc.   <tspan fill="#6e7781">│</tspan> Istanbul  <tspan fill="#6e7781">│</tspan>    1 <tspan fill="#6e7781">│</tspan>        1 <tspan fill="#6e7781">│</tspan> fine    <tspan fill="#6e7781">│</tspan></text>
+<text class="l31" x="20" y="621" textLength="512.4" lengthAdjust="spacing">  <tspan fill="#6e7781">│</tspan> Tabs Not Spaces <tspan fill="#6e7781">│</tspan> Tokyo     <tspan fill="#6e7781">│</tspan>    1 <tspan fill="#6e7781">│</tspan>        0 <tspan fill="#6e7781">│</tspan> fine    <tspan fill="#6e7781">│</tspan></text>
+<text class="l32" x="20" y="639" textLength="512.4" lengthAdjust="spacing">  <tspan fill="#6e7781">└─────────────────┴───────────┴──────┴──────────┴─────────┘</tspan></text>
+<text class="l33" x="20" y="657" textLength="84.0" lengthAdjust="spacing"><tspan fill="#6e7781">  (6 rows)</tspan></text>
+<text class="l35" x="20" y="693" textLength="92.4" lengthAdjust="spacing" fill="#1a7fa8" font-weight="bold">UCanAccess&gt;</text>
+<text class="l35" x="120.8" y="693" textLength="520.8" lengthAdjust="spacing">SELECT TOP 1 Title, Format(Reported, "mmmm d, yyyy") AS Since,</text>
+<rect class="l35 c35" x="120.8" y="680" width="521.8" height="18" fill="#f6f8fa"/>
+<g class="u35"><rect class="blink" x="120.8" y="681" width="8.4" height="16" fill="#1f2328" opacity="0.7"/></g>
+<text class="l36" x="20.0" y="711" textLength="789.6" lengthAdjust="spacing">  DateDiff("d", Reported, Date()) AS DaysOpen FROM Bugs WHERE Fixed IS NULL ORDER BY Reported;</text>
+<rect class="l36 c36" x="20.0" y="698" width="790.6" height="18" fill="#f6f8fa"/>
+<g class="u36"><rect class="blink" x="20.0" y="699" width="8.4" height="16" fill="#1f2328" opacity="0.7"/></g>
+<text class="l38" x="20" y="747" textLength="369.6" lengthAdjust="spacing">  <tspan fill="#6e7781">┌─────────┬───────────────────┬──────────┐</tspan></text>
+<text class="l39" x="20" y="765" textLength="369.6" lengthAdjust="spacing">  <tspan fill="#6e7781">│</tspan><tspan fill="#c4621c"> Title   </tspan><tspan fill="#6e7781">│</tspan><tspan fill="#c4621c"> Since             </tspan><tspan fill="#6e7781">│</tspan><tspan fill="#c4621c"> DaysOpen </tspan><tspan fill="#6e7781">│</tspan></text>
+<text class="l40" x="20" y="783" textLength="369.6" lengthAdjust="spacing">  <tspan fill="#6e7781">╞═════════╪═══════════════════╪══════════╡</tspan></text>
+<text class="l41" x="20" y="801" textLength="369.6" lengthAdjust="spacing">  <tspan fill="#6e7781">│</tspan> Y2K bug <tspan fill="#6e7781">│</tspan> December 31, 1999 <tspan fill="#6e7781">│</tspan>     9854 <tspan fill="#6e7781">│</tspan></text>
+<text class="l42" x="20" y="819" textLength="369.6" lengthAdjust="spacing">  <tspan fill="#6e7781">└─────────┴───────────────────┴──────────┘</tspan></text>
+<text class="l43" x="20" y="837" textLength="75.6" lengthAdjust="spacing"><tspan fill="#6e7781">  (1 row)</tspan></text>
+<text class="l45" x="20" y="873" textLength="92.4" lengthAdjust="spacing" fill="#1a7fa8" font-weight="bold">UCanAccess&gt;</text>
+<text class="l45" x="120.8" y="873" textLength="201.6" lengthAdjust="spacing">export -t Bugs bugs.csv;</text>
+<rect class="l45 c45" x="120.8" y="860" width="202.6" height="18" fill="#f6f8fa"/>
+<g class="u45"><rect class="blink" x="120.8" y="861" width="8.4" height="16" fill="#1f2328" opacity="0.7"/></g>
+<text class="l46" x="20" y="891" textLength="336.0" lengthAdjust="spacing">Created CSV file: /home/me/data/bugs.csv</text>
+<text class="l48" x="20" y="927" textLength="92.4" lengthAdjust="spacing" fill="#1a7fa8" font-weight="bold">UCanAccess&gt;</text>
+<text class="l48" x="120.8" y="927" textLength="33.6" lengthAdjust="spacing">quit</text>
+<rect class="l48 c48" x="120.8" y="914" width="34.6" height="18" fill="#f6f8fa"/>
+<g class="u48"><rect class="blink" x="120.8" y="915" width="8.4" height="16" fill="#1f2328" opacity="0.7"/></g>
+<text class="l49" x="20" y="945" textLength="8.4" lengthAdjust="spacing" fill="#6e7781" font-weight="bold">$</text>
+<g class="u49"><rect class="blink" x="36.8" y="933" width="8.4" height="16" fill="#1f2328" opacity="0.7"/></g>
+</g></g></g>
+</svg>

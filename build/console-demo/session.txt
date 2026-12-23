@@ -1,0 +1,39 @@
+UCanAccess 5.4.1-SNAPSHOT
+Connected to /home/me/data/Bugs.accdb (Access 2016, 404 KB)
+2 tables, 0 queries, 0 procedures, loaded in 634 ms
+
+End statements with ';'. Type 'quit' to exit, 'tables;' to list the tables and queries, 'export --help;' for CSV export.
+
+UCanAccess> 
+  ┌───────────┬───────┐
+  │ Name      │ Type  │
+  ╞═══════════╪═══════╡
+  │ Bugs      │ table │
+  │ Companies │ table │
+  └───────────┴───────┘
+  (2 rows)
+
+UCanAccess> 
+  ┌─────────────────┬───────────┬──────┬──────────┬─────────┐
+  │ Name            │ City      │ Bugs │ OpenBugs │ Status  │
+  ╞═════════════════╪═══════════╪══════╪══════════╪═════════╡
+  │ Legacy & Sons   │ New York  │    3 │        3 │ on fire │
+  │ Throwable Labs  │ Munich    │    3 │        2 │ fine    │
+  │ Off By One Ltd  │ Stockholm │    2 │        1 │ fine    │
+  │ Spaghetti Works │ The Hague │    2 │        1 │ fine    │
+  │ Printing Inc.   │ Istanbul  │    1 │        1 │ fine    │
+  │ Tabs Not Spaces │ Tokyo     │    1 │        0 │ fine    │
+  └─────────────────┴───────────┴──────┴──────────┴─────────┘
+  (6 rows)
+
+UCanAccess> 
+  ┌─────────┬───────────────────┬──────────┐
+  │ Title   │ Since             │ DaysOpen │
+  ╞═════════╪═══════════════════╪══════════╡
+  │ Y2K bug │ December 31, 1999 │     9854 │
+  └─────────┴───────────────────┴──────────┘
+  (1 row)
+
+UCanAccess> Created CSV file: /home/me/data/bugs.csv
+
+UCanAccess> 
