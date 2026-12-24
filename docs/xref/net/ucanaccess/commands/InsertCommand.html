@@ -155,7 +155,7 @@
 <a class="jxr_linenumber" name="L147" href="#L147">147</a> <em class="jxr_javadoccomment">     * translate are left to Jackcess.</em>
 <a class="jxr_linenumber" name="L148" href="#L148">148</a> <em class="jxr_javadoccomment">     */</em>
 <a class="jxr_linenumber" name="L149" href="#L149">149</a>     <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">boolean</strong> hasNativeDefault(Column col) <strong class="jxr_keyword">throws</strong> SQLException {
-<a class="jxr_linenumber" name="L150" href="#L150">150</a>         <a name="UcanaccessConnection" href="../../../net/ucanaccess/jdbc/UcanaccessConnection.html#UcanaccessConnection">UcanaccessConnection</a> conn = UcanaccessConnection.getCtxConnection();
+<a class="jxr_linenumber" name="L150" href="#L150">150</a>         <a name="UcanaccessConnection" href="../../../net/ucanaccess/jdbc/UcanaccessConnection.html#UcanaccessConnection">UcanaccessConnection</a> conn = UcanaccessConnection.getBoundConnection();
 <a class="jxr_linenumber" name="L151" href="#L151">151</a>         <strong class="jxr_keyword">return</strong> conn != <strong class="jxr_keyword">null</strong> &amp;&amp; <strong class="jxr_keyword">new</strong> <a name="Metadata" href="../../../net/ucanaccess/converters/Metadata.html#Metadata">Metadata</a>(conn.getHSQLDBConnection()).hasNativeColumnDefault(col.getTable().getName(), col.getName());
 <a class="jxr_linenumber" name="L152" href="#L152">152</a>     }
 <a class="jxr_linenumber" name="L153" href="#L153">153</a> 

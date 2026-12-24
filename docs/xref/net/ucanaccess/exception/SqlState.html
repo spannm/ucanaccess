@@ -1,0 +1,78 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="" lang="">
+<head><meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<title>SqlState xref</title>
+<link type="text/css" rel="stylesheet" href="../../../stylesheet.css" />
+</head>
+<body>
+<div id="overview"><a href="../../../../apidocs/net/ucanaccess/exception/SqlState.html">View Javadoc</a></div><pre>
+<a class="jxr_linenumber" name="L1" href="#L1">1</a>   <strong class="jxr_keyword">package</strong> net.ucanaccess.exception;
+<a class="jxr_linenumber" name="L2" href="#L2">2</a>   
+<a class="jxr_linenumber" name="L3" href="#L3">3</a>   <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L4" href="#L4">4</a>   <em class="jxr_javadoccomment"> * The SQLStates that UCanAccess reports itself. Most come from ISO SQL, a few from SQL/CLI (classes {@code 01S},</em>
+<a class="jxr_linenumber" name="L5" href="#L5">5</a>   <em class="jxr_javadoccomment"> * {@code HY}), and where HSQLDB reports the same condition, its SQLState is used, so a client sees one SQLState no</em>
+<a class="jxr_linenumber" name="L6" href="#L6">6</a>   <em class="jxr_javadoccomment"> * matter which layer found the problem. SQLStates from HSQLDB are passed on unchanged.</em>
+<a class="jxr_linenumber" name="L7" href="#L7">7</a>   <em class="jxr_javadoccomment"> *</em>
+<a class="jxr_linenumber" name="L8" href="#L8">8</a>   <em class="jxr_javadoccomment"> * @since 5.5.0</em>
+<a class="jxr_linenumber" name="L9" href="#L9">9</a>   <em class="jxr_javadoccomment"> */</em>
+<a class="jxr_linenumber" name="L10" href="#L10">10</a>  <strong class="jxr_keyword">public</strong> enum <a name="SqlState" href="../../../net/ucanaccess/exception/SqlState.html#SqlState">SqlState</a> {
+<a class="jxr_linenumber" name="L11" href="#L11">11</a>  
+<a class="jxr_linenumber" name="L12" href="#L12">12</a>      <em class="jxr_javadoccomment">/** Class 01, warning. */</em>
+<a class="jxr_linenumber" name="L13" href="#L13">13</a>      WARNING(<span class="jxr_string">"01000"</span>),
+<a class="jxr_linenumber" name="L14" href="#L14">14</a>      <em class="jxr_javadoccomment">/** Class 01, warning: an option value was changed to a supported one (SQL/CLI). */</em>
+<a class="jxr_linenumber" name="L15" href="#L15">15</a>      OPTION_VALUE_CHANGED(<span class="jxr_string">"01S02"</span>),
+<a class="jxr_linenumber" name="L16" href="#L16">16</a>      <em class="jxr_javadoccomment">/** Class 07, dynamic SQL error: the statement is closed (as reported by HSQLDB). */</em>
+<a class="jxr_linenumber" name="L17" href="#L17">17</a>      STATEMENT_CLOSED(<span class="jxr_string">"07501"</span>),
+<a class="jxr_linenumber" name="L18" href="#L18">18</a>      <em class="jxr_javadoccomment">/** Class 08, connection exception: no connection can be established. */</em>
+<a class="jxr_linenumber" name="L19" href="#L19">19</a>      UNABLE_TO_CONNECT(<span class="jxr_string">"08001"</span>),
+<a class="jxr_linenumber" name="L20" href="#L20">20</a>      <em class="jxr_javadoccomment">/** Class 08, connection exception: the connection is closed. */</em>
+<a class="jxr_linenumber" name="L21" href="#L21">21</a>      CONNECTION_DOES_NOT_EXIST(<span class="jxr_string">"08003"</span>),
+<a class="jxr_linenumber" name="L22" href="#L22">22</a>      <em class="jxr_javadoccomment">/** Class 0A, feature not supported. */</em>
+<a class="jxr_linenumber" name="L23" href="#L23">23</a>      FEATURE_NOT_SUPPORTED(<span class="jxr_string">"0A000"</span>),
+<a class="jxr_linenumber" name="L24" href="#L24">24</a>      <em class="jxr_javadoccomment">/** Class 0F, locator exception: the locator, e.g. a freed blob, is not valid. */</em>
+<a class="jxr_linenumber" name="L25" href="#L25">25</a>      INVALID_LOCATOR(<span class="jxr_string">"0F001"</span>),
+<a class="jxr_linenumber" name="L26" href="#L26">26</a>      <em class="jxr_javadoccomment">/** Class 22, data exception: a numeric value is out of range. */</em>
+<a class="jxr_linenumber" name="L27" href="#L27">27</a>      NUMERIC_VALUE_OUT_OF_RANGE(<span class="jxr_string">"22003"</span>),
+<a class="jxr_linenumber" name="L28" href="#L28">28</a>      <em class="jxr_javadoccomment">/** Class 22, data exception: invalid parameter value. */</em>
+<a class="jxr_linenumber" name="L29" href="#L29">29</a>      INVALID_PARAMETER_VALUE(<span class="jxr_string">"22023"</span>),
+<a class="jxr_linenumber" name="L30" href="#L30">30</a>      <em class="jxr_javadoccomment">/** Class 23, integrity constraint violation: NOT NULL check constraint (as reported by HSQLDB). */</em>
+<a class="jxr_linenumber" name="L31" href="#L31">31</a>      NOT_NULL_VIOLATION(<span class="jxr_string">"23502"</span>),
+<a class="jxr_linenumber" name="L32" href="#L32">32</a>      <em class="jxr_javadoccomment">/** Class 25, invalid transaction state: read-only SQL-transaction. */</em>
+<a class="jxr_linenumber" name="L33" href="#L33">33</a>      READ_ONLY_TRANSACTION(<span class="jxr_string">"25006"</span>),
+<a class="jxr_linenumber" name="L34" href="#L34">34</a>      <em class="jxr_javadoccomment">/** Class 28, invalid authorization specification. */</em>
+<a class="jxr_linenumber" name="L35" href="#L35">35</a>      INVALID_AUTHORIZATION(<span class="jxr_string">"28000"</span>),
+<a class="jxr_linenumber" name="L36" href="#L36">36</a>      <em class="jxr_javadoccomment">/** Class 3B, savepoint exception: the savepoint is not valid in this transaction. */</em>
+<a class="jxr_linenumber" name="L37" href="#L37">37</a>      INVALID_SAVEPOINT(<span class="jxr_string">"3B001"</span>),
+<a class="jxr_linenumber" name="L38" href="#L38">38</a>      <em class="jxr_javadoccomment">/** Class 42, syntax error or access rule violation. */</em>
+<a class="jxr_linenumber" name="L39" href="#L39">39</a>      SYNTAX_ERROR_OR_ACCESS_RULE_VIOLATION(<span class="jxr_string">"42000"</span>),
+<a class="jxr_linenumber" name="L40" href="#L40">40</a>      <em class="jxr_javadoccomment">/** Class 42, object not found (as reported by HSQLDB). */</em>
+<a class="jxr_linenumber" name="L41" href="#L41">41</a>      OBJECT_NOT_FOUND(<span class="jxr_string">"42501"</span>),
+<a class="jxr_linenumber" name="L42" href="#L42">42</a>      <em class="jxr_javadoccomment">/** Class HY, general error without a more specific SQLState (SQL/CLI). */</em>
+<a class="jxr_linenumber" name="L43" href="#L43">43</a>      GENERAL_ERROR(<span class="jxr_string">"HY000"</span>);
+<a class="jxr_linenumber" name="L44" href="#L44">44</a>  
+<a class="jxr_linenumber" name="L45" href="#L45">45</a>      <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">final</strong> String code;
+<a class="jxr_linenumber" name="L46" href="#L46">46</a>  
+<a class="jxr_linenumber" name="L47" href="#L47">47</a>      <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L48" href="#L48">48</a>  <em class="jxr_javadoccomment">     * Creates a SQLState with its five-character code.</em>
+<a class="jxr_linenumber" name="L49" href="#L49">49</a>  <em class="jxr_javadoccomment">     *</em>
+<a class="jxr_linenumber" name="L50" href="#L50">50</a>  <em class="jxr_javadoccomment">     * @param code the code</em>
+<a class="jxr_linenumber" name="L51" href="#L51">51</a>  <em class="jxr_javadoccomment">     */</em>
+<a class="jxr_linenumber" name="L52" href="#L52">52</a>      <a name="SqlState" href="../../../net/ucanaccess/exception/SqlState.html#SqlState">SqlState</a>(String code) {
+<a class="jxr_linenumber" name="L53" href="#L53">53</a>          <strong class="jxr_keyword">this</strong>.code = code;
+<a class="jxr_linenumber" name="L54" href="#L54">54</a>      }
+<a class="jxr_linenumber" name="L55" href="#L55">55</a>  
+<a class="jxr_linenumber" name="L56" href="#L56">56</a>      <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L57" href="#L57">57</a>  <em class="jxr_javadoccomment">     * Returns the five-character code as {@code SQLException.getSQLState()} reports it.</em>
+<a class="jxr_linenumber" name="L58" href="#L58">58</a>  <em class="jxr_javadoccomment">     *</em>
+<a class="jxr_linenumber" name="L59" href="#L59">59</a>  <em class="jxr_javadoccomment">     * @return the code</em>
+<a class="jxr_linenumber" name="L60" href="#L60">60</a>  <em class="jxr_javadoccomment">     */</em>
+<a class="jxr_linenumber" name="L61" href="#L61">61</a>      <strong class="jxr_keyword">public</strong> String getCode() {
+<a class="jxr_linenumber" name="L62" href="#L62">62</a>          <strong class="jxr_keyword">return</strong> code;
+<a class="jxr_linenumber" name="L63" href="#L63">63</a>      }
+<a class="jxr_linenumber" name="L64" href="#L64">64</a>  
+<a class="jxr_linenumber" name="L65" href="#L65">65</a>  }
+</pre>
+<hr/>
+<div id="footer">© 2012–2026 <a href="https://github.com/spannm/ucanaccess">UCanAccess</a></div>
+</body>
+</html>

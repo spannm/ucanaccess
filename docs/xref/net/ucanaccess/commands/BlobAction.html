@@ -61,7 +61,7 @@
 <a class="jxr_linenumber" name="L53" href="#L53">53</a>      @SuppressWarnings(<span class="jxr_string">"java:S2077"</span>) <em class="jxr_comment">// identifiers come from database metadata and are escaped, values are bound as parameters</em>
 <a class="jxr_linenumber" name="L54" href="#L54">54</a>      <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">void</strong> doAction(<a name="ICommand" href="../../../net/ucanaccess/commands/ICommand.html#ICommand">ICommand</a> toChange) <strong class="jxr_keyword">throws</strong> SQLException {
 <a class="jxr_linenumber" name="L55" href="#L55">55</a>          <strong class="jxr_keyword">if</strong> (containsBlob) {
-<a class="jxr_linenumber" name="L56" href="#L56">56</a>              <a name="UcanaccessConnection" href="../../../net/ucanaccess/jdbc/UcanaccessConnection.html#UcanaccessConnection">UcanaccessConnection</a> conn = UcanaccessConnection.requireCtxConnection();
+<a class="jxr_linenumber" name="L56" href="#L56">56</a>              <a name="UcanaccessConnection" href="../../../net/ucanaccess/jdbc/UcanaccessConnection.html#UcanaccessConnection">UcanaccessConnection</a> conn = UcanaccessConnection.requireBoundConnection();
 <a class="jxr_linenumber" name="L57" href="#L57">57</a>              Connection connHsqldb = conn.getHSQLDBConnection();
 <a class="jxr_linenumber" name="L58" href="#L58">58</a>  
 <a class="jxr_linenumber" name="L59" href="#L59">59</a>              <strong class="jxr_keyword">for</strong> (<a name="BlobKey" href="../../../net/ucanaccess/jdbc/BlobKey.html#BlobKey">BlobKey</a> bkey : keys) {

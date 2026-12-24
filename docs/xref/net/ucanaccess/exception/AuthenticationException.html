@@ -12,7 +12,7 @@
 <a class="jxr_linenumber" name="L4" href="#L4">4</a>       <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">long</strong> serialVersionUID = 1L;
 <a class="jxr_linenumber" name="L5" href="#L5">5</a>   
 <a class="jxr_linenumber" name="L6" href="#L6">6</a>       <strong class="jxr_keyword">public</strong> <a name="AuthenticationException" href="../../../net/ucanaccess/exception/AuthenticationException.html#AuthenticationException">AuthenticationException</a>() {
-<a class="jxr_linenumber" name="L7" href="#L7">7</a>           <strong class="jxr_keyword">super</strong>(<span class="jxr_string">"Authentication failed"</span>);
+<a class="jxr_linenumber" name="L7" href="#L7">7</a>           <strong class="jxr_keyword">super</strong>(<span class="jxr_string">"Authentication failed"</span>, SqlState.INVALID_AUTHORIZATION);
 <a class="jxr_linenumber" name="L8" href="#L8">8</a>       }
 <a class="jxr_linenumber" name="L9" href="#L9">9</a>   }
 </pre>

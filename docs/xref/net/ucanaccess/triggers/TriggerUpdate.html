@@ -24,11 +24,11 @@
 <a class="jxr_linenumber" name="L16" href="#L16">16</a>      @Override
 <a class="jxr_linenumber" name="L17" href="#L17">17</a>      <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">void</strong> fire(<strong class="jxr_keyword">int</strong> type, String name, String tableName, Object[] oldR, Object[] newR) {
 <a class="jxr_linenumber" name="L18" href="#L18">18</a>          checkContext();
-<a class="jxr_linenumber" name="L19" href="#L19">19</a>          <a name="UcanaccessConnection" href="../../../net/ucanaccess/jdbc/UcanaccessConnection.html#UcanaccessConnection">UcanaccessConnection</a> conn = UcanaccessConnection.requireCtxConnection();
+<a class="jxr_linenumber" name="L19" href="#L19">19</a>          <a name="UcanaccessConnection" href="../../../net/ucanaccess/jdbc/UcanaccessConnection.html#UcanaccessConnection">UcanaccessConnection</a> conn = UcanaccessConnection.requireBoundConnection();
 <a class="jxr_linenumber" name="L20" href="#L20">20</a>          <strong class="jxr_keyword">if</strong> (conn.isFeedbackState()) {
 <a class="jxr_linenumber" name="L21" href="#L21">21</a>              <strong class="jxr_keyword">return</strong>;
 <a class="jxr_linenumber" name="L22" href="#L22">22</a>          }
-<a class="jxr_linenumber" name="L23" href="#L23">23</a>          String execId = UcanaccessConnection.getCtxExcId();
+<a class="jxr_linenumber" name="L23" href="#L23">23</a>          String execId = UcanaccessConnection.getBoundExecId();
 <a class="jxr_linenumber" name="L24" href="#L24">24</a>  
 <a class="jxr_linenumber" name="L25" href="#L25">25</a>          Try.catching(() -&gt; {
 <a class="jxr_linenumber" name="L26" href="#L26">26</a>              Table t = getTable(tableName, conn);
@@ -64,7 +64,7 @@
 <a class="jxr_linenumber" name="L56" href="#L56">56</a>              Object value = values[i];
 <a class="jxr_linenumber" name="L57" href="#L57">57</a>              <strong class="jxr_keyword">if</strong> (value instanceof BlobData) {
 <a class="jxr_linenumber" name="L58" href="#L58">58</a>                  BlobData bd = (BlobData) value;
-<a class="jxr_linenumber" name="L59" href="#L59">59</a>                  JDBCConnection hsqlConn = (JDBCConnection) UcanaccessConnection.requireCtxConnection()
+<a class="jxr_linenumber" name="L59" href="#L59">59</a>                  JDBCConnection hsqlConn = (JDBCConnection) UcanaccessConnection.requireBoundConnection()
 <a class="jxr_linenumber" name="L60" href="#L60">60</a>                          .getHSQLDBConnection();
 <a class="jxr_linenumber" name="L61" href="#L61">61</a>                  SessionInterface si = hsqlConn.getSession();
 <a class="jxr_linenumber" name="L62" href="#L62">62</a>                  <strong class="jxr_keyword">long</strong> length = bd.length(si);
@@ -76,7 +76,7 @@
 <a class="jxr_linenumber" name="L68" href="#L68">68</a>                      <strong class="jxr_keyword">if</strong> (bk == <strong class="jxr_keyword">null</strong>) {
 <a class="jxr_linenumber" name="L69" href="#L69">69</a>                          values[i] = bt;
 <a class="jxr_linenumber" name="L70" href="#L70">70</a>                      } <strong class="jxr_keyword">else</strong> {
-<a class="jxr_linenumber" name="L71" href="#L71">71</a>                          values[i] = bk.getOleBlob(UcanaccessConnection.requireCtxConnection().getDbIO());
+<a class="jxr_linenumber" name="L71" href="#L71">71</a>                          values[i] = bk.getOleBlob(UcanaccessConnection.requireBoundConnection().getDbIO());
 <a class="jxr_linenumber" name="L72" href="#L72">72</a>                      }
 <a class="jxr_linenumber" name="L73" href="#L73">73</a>                  }
 <a class="jxr_linenumber" name="L74" href="#L74">74</a>  
