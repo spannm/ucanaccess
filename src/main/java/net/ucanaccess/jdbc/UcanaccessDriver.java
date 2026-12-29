@@ -102,7 +102,7 @@ public final class UcanaccessDriver implements Driver {
                     if ((useCustomOpener || encryptedDb
                         || (knownProps.containsKey(encrypt) && Boolean.parseBoolean(knownProps.get(encrypt))))
                         && ((knownProps.containsKey(memory) && !Boolean.parseBoolean(knownProps.get(memory)))
-                            || knownProps.containsKey(keepMirror))) {
+                            || knownProps.containsKey(keepMirror) || knownProps.containsKey(mirrorFolder))) {
                         dbRef.setEncryptHSQLDB(true);
                     }
 

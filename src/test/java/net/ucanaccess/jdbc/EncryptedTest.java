@@ -9,6 +9,7 @@ import net.ucanaccess.test.UcanaccessBaseFileTest;
 import net.ucanaccess.type.AccessVersion;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -35,13 +36,34 @@ class EncryptedTest extends UcanaccessBaseFileTest {
         }
     }
 
-    @Test
-    void connect_memoryFalse_encryptsMirror() throws Exception {
+    /**
+     * Every property that puts the mirror on disk must encrypt it, else the decrypted data could be read there.
+     */
+    @ParameterizedTest(name = "[{index}] {0}={1}")
+    @CsvSource({"memory, false", "mirrorFolder, java.io.tmpdir"})
+    void connect_mirrorOnDisk_encryptsMirror(Property property, String value) throws Exception {
         String dbPath = getAccessTempPath();
         try (UcanaccessConnection conn = buildConnection().withDbPath(dbPath).withPassword("Test123")
-            .withProp(Property.memory, false).build()) {
+            .withProp(property, value).build()) {
             DBReference ref = DBReferenceSingleton.getInstance().getReference(new File(dbPath));
             assertThat(ref.getDbIO()).isSameAs(conn.getDbIO());
+            assertThat(ref.isInMemory()).isFalse();
+            assertThat(ref.isEncryptHSQLDB()).isTrue();
+        }
+    }
+
+    /**
+     * The mirror of a database without encryption is encrypted on request.
+     */
+    @ParameterizedTest(name = "[{index}] {0}={1}")
+    @CsvSource({"memory, false", "mirrorFolder, java.io.tmpdir"})
+    void connect_unencryptedWithEncrypt_encryptsMirror(Property property, String value) throws Exception {
+        String dbPath = createTempFileName(getClass().getSimpleName(), ".accdb").getAbsolutePath();
+        try (UcanaccessConnection conn = buildConnection().withDbPath(dbPath).withNewDatabaseVersion(AccessVersion.V2016)
+            .withProp(Property.encrypt, true).withProp(property, value).build()) {
+            DBReference ref = DBReferenceSingleton.getInstance().getReference(new File(dbPath));
+            assertThat(ref.getDbIO()).isSameAs(conn.getDbIO());
+            assertThat(ref.isInMemory()).isFalse();
             assertThat(ref.isEncryptHSQLDB()).isTrue();
         }
     }

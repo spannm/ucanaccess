@@ -64,7 +64,7 @@ public class Metadata {
             ColumnOrder.class, ColumnOrder.DATA, 10),
         concatNulls("If true, concatenating null with a text gives null, otherwise the text.",
             Boolean.class, false, 10),
-        encrypt("Encrypts the HSQLDB mirror files, used with memory=false.", Boolean.class, false, 10),
+        encrypt("Encrypts the HSQLDB mirror files, used with memory=false or mirrorFolder.", Boolean.class, false, 10),
         ignoreCase("Compares text case-insensitively.", Boolean.class, true, 10),
         immediatelyReleaseResources("Releases memory and files as soon as the last connection is closed.",
             Boolean.class, false, 10),
