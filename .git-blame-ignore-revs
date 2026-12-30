@@ -1,0 +1,5 @@
+# Commits that git blame should skip, GitHub reads this file automatically.
+# Local setup: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: format sources with the Eclipse formatter
+3355f8b5816532df552dce56e920a24fca23571b
