@@ -29,6 +29,8 @@ For security vulnerabilities, please follow [SECURITY.md](SECURITY.md) instead o
 
 This runs the build, unit tests, and static analysis (Checkstyle, PMD). Please make sure it passes locally before opening a pull request — the same checks run in CI.
 
+The build also checks the source layout against `build/eclipse-formatter.xml`. If it complains, run `./mvnw formatter:format`. Eclipse can import the profile directly.
+
 Note that UCanAccess builds on [Jackcess](https://github.com/spannm/jackcess) for the underlying Access file access. Bugs related to reading/writing the raw `.mdb`/`.accdb` file format (as opposed to JDBC/SQL behavior) often belong in that repository instead.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/code-dark.svg"><img src=".github/icons/code.svg" height="20" alt=""></picture> Making Changes

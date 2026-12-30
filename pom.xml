@@ -319,6 +319,14 @@
                             <directory>${project.basedir}/src/jmh/java</directory>
                         </directories>
                     </configuration>
+                    <executions>
+                        <execution>
+                            <id>formatter-validate</id>
+                            <goals>
+                                <goal>validate</goal>
+                            </goals>
+                        </execution>
+                    </executions>
                 </plugin>
 
                 <plugin>
@@ -604,6 +612,11 @@
             </plugin>
 
             <plugin>
+                <groupId>net.revelc.code.formatter</groupId>
+                <artifactId>formatter-maven-plugin</artifactId>
+            </plugin>
+
+            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>versions-maven-plugin</artifactId>
                 <version>${dep.plugin.versions.version}</version>
@@ -693,6 +706,7 @@
             <properties>
                 <!-- skip _compiling_ the tests, not just running them -->
                 <maven.test.skip>true</maven.test.skip>
+                <formatter.skip>true</formatter.skip>
 
                 <basepom.javadoc.skip>true</basepom.javadoc.skip>
                 <basepom.check.skip-extended>true</basepom.check.skip-extended>
