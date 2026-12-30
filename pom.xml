@@ -130,6 +130,7 @@
         <dep.plugin.versions.version>2.26.0</dep.plugin.versions.version>
         <dep.plugin.figlet.version>1.2.0</dep.plugin.figlet.version>
         <dep.plugin.exec.version>3.8.0</dep.plugin.exec.version>
+        <dep.plugin.formatter.version>2.29.0</dep.plugin.formatter.version>
         <dep.plugin.error-prone.version>2.54.0</dep.plugin.error-prone.version>
 
         <basepom.deploy.snapshot.url>https://central.sonatype.com/repository/maven-snapshots/</basepom.deploy.snapshot.url>
@@ -144,6 +145,7 @@
         <basepom.check.phase-checkstyle>test-compile</basepom.check.phase-checkstyle>
         <basepom.check.checkstyle-config-location>${project.rootDirectory}/build/checkstyle-rules.xml</basepom.check.checkstyle-config-location>
         <check.pmd.ruleset>${project.rootDirectory}/build/pmd-rules.xml</check.pmd.ruleset>
+        <check.formatter.config>${project.rootDirectory}/build/eclipse-formatter.xml</check.formatter.config>
         <basepom.check.skip-spotbugs>true</basepom.check.skip-spotbugs>
         <basepom.check.skip-license>true</basepom.check.skip-license>
         <basepom.check.skip-dependency>false</basepom.check.skip-dependency>
@@ -299,6 +301,24 @@
                             <version>${dep.checkstyle.version}</version>
                         </dependency>
                     </dependencies>
+                </plugin>
+
+                <plugin>
+                    <!-- https://code.revelc.net/formatter-maven-plugin/ -->
+                    <!-- format the sources by hand: mvn formatter:format -->
+                    <groupId>net.revelc.code.formatter</groupId>
+                    <artifactId>formatter-maven-plugin</artifactId>
+                    <version>${dep.plugin.formatter.version}</version>
+                    <configuration>
+                        <configFile>${check.formatter.config}</configFile>
+                        <encoding>${project.build.sourceEncoding}</encoding>
+                        <lineEnding>LF</lineEnding>
+                        <directories>
+                            <directory>${project.basedir}/src/main/java</directory>
+                            <directory>${project.basedir}/src/test/java</directory>
+                            <directory>${project.basedir}/src/jmh/java</directory>
+                        </directories>
+                    </configuration>
                 </plugin>
 
                 <plugin>
