@@ -235,7 +235,7 @@ class TableFormatTest extends AbstractBaseTest {
      * Formats a result set of an integer column ID and a text column NAME with the given rows and maximum table width.
      */
     private static String format(Border border, int maxRows, boolean hideEmptyColumns, int maxTableWidth, Object[]... rows)
-        throws SQLException {
+            throws SQLException {
         ResultSetMetaData meta = mock(ResultSetMetaData.class);
         when(meta.getColumnCount()).thenReturn(2);
         when(meta.getColumnLabel(1)).thenReturn("ID");

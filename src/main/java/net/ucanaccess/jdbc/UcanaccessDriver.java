@@ -30,9 +30,9 @@ import java.util.stream.Collectors;
 @SuppressWarnings("java:S4925") // loading the HSQLDB driver explicitly registers it where service loading does not
 public final class UcanaccessDriver implements Driver {
 
-    public static final String  URL_PREFIX = "jdbc:ucanaccess://";
+    public static final String URL_PREFIX = "jdbc:ucanaccess://";
 
-    private static final Logger LOGGER     = System.getLogger(UcanaccessDriver.class.getName());
+    private static final Logger LOGGER = System.getLogger(UcanaccessDriver.class.getName());
 
     static {
         try {

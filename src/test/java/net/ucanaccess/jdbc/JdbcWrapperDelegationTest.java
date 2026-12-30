@@ -125,32 +125,32 @@ class JdbcWrapperDelegationTest extends AbstractBaseTest {
     void testPreparedStatementDelegates() throws Exception {
         assertDelegation(PreparedStatement.class,
             d -> new UcanaccessPreparedStatement(new NormalizedSQL(), d, mock(UcanaccessConnection.class)), Set.of(
-            // HSQLDB ignores closeOnCompletion, UCanAccess keeps the setting itself
-            "closeOnCompletion", "isCloseOnCompletion",
-            // generated keys are tracked by UCanAccess
-            "getGeneratedKeys",
-            // returns the UCanAccess connection
-            "getConnection",
-            // statements are converted and executed through UCanAccess
-            "execute", "executeQuery", "executeUpdate",
-            // pass on values converted to the types expected by HSQLDB
-            "setFloat", "setTime", "setURL"));
+                // HSQLDB ignores closeOnCompletion, UCanAccess keeps the setting itself
+                "closeOnCompletion", "isCloseOnCompletion",
+                // generated keys are tracked by UCanAccess
+                "getGeneratedKeys",
+                // returns the UCanAccess connection
+                "getConnection",
+                // statements are converted and executed through UCanAccess
+                "execute", "executeQuery", "executeUpdate",
+                // pass on values converted to the types expected by HSQLDB
+                "setFloat", "setTime", "setURL"));
     }
 
     @Test
     void testCallableStatementDelegates() throws Exception {
         assertDelegation(CallableStatement.class,
             d -> new UcanaccessCallableStatement(new NormalizedSQL(), d, mock(UcanaccessConnection.class)), Set.of(
-            // HSQLDB ignores closeOnCompletion, UCanAccess keeps the setting itself
-            "closeOnCompletion", "isCloseOnCompletion",
-            // generated keys are tracked by UCanAccess
-            "getGeneratedKeys",
-            // returns the UCanAccess connection
-            "getConnection",
-            // statements are converted and executed through UCanAccess
-            "execute", "executeQuery", "executeUpdate",
-            // pass on values converted to the types expected by HSQLDB
-            "setFloat", "setTime", "setURL"));
+                // HSQLDB ignores closeOnCompletion, UCanAccess keeps the setting itself
+                "closeOnCompletion", "isCloseOnCompletion",
+                // generated keys are tracked by UCanAccess
+                "getGeneratedKeys",
+                // returns the UCanAccess connection
+                "getConnection",
+                // statements are converted and executed through UCanAccess
+                "execute", "executeQuery", "executeUpdate",
+                // pass on values converted to the types expected by HSQLDB
+                "setFloat", "setTime", "setURL"));
     }
 
     @Test

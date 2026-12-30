@@ -29,7 +29,7 @@ import java.util.Optional;
 public abstract class AbstractBaseTest extends Assertions {
 
     /** The java platform/system logger. */
-    private Logger   logger;
+    private Logger logger;
 
     /** Holds information about the current test. */
     private TestInfo lastTestInfo;

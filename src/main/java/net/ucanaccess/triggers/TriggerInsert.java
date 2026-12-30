@@ -17,7 +17,7 @@ public class TriggerInsert extends TriggerBase {
             Table t = getTable(tableName, conn);
             super.convertRowTypes(newRow, t);
             InsertCommand c4j = t == null ? new InsertCommand(tableName, conn.getDbIO(), newRow, execId)
-                    : new InsertCommand(t, newRow, execId);
+                : new InsertCommand(t, newRow, execId);
             conn.add(c4j);
         }).orThrow(ex -> new TriggerException(ex.getMessage(), ex));
     }

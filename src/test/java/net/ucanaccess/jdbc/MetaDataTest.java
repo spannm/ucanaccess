@@ -210,8 +210,8 @@ class MetaDataTest extends UcanaccessBaseTest {
         List<String> functionCols = List.of("FUNCTION_CAT", "FUNCTION_SCHEM");
         List<String> procedureCols = List.of("PROCEDURE_CAT", "PROCEDURE_SCHEM");
         try (ResultSet functions = dbmd.getFunctions(null, null, "IIF");
-            ResultSet functionColumns = dbmd.getFunctionColumns(null, null, "IIF", null);
-            ResultSet procedureColumns = dbmd.getProcedureColumns(null, null, "IIF", null)) {
+             ResultSet functionColumns = dbmd.getFunctionColumns(null, null, "IIF", null);
+             ResultSet procedureColumns = dbmd.getProcedureColumns(null, null, "IIF", null)) {
             assertCatalogAndSchema(functions, functionCols, expected);
             assertCatalogAndSchema(functionColumns, functionCols, expected);
             assertCatalogAndSchema(procedureColumns, procedureCols, expected);

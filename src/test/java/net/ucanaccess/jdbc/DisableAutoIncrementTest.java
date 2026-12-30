@@ -27,8 +27,8 @@ class DisableAutoIncrementTest extends UcanaccessBaseTest {
         init(accessVersion);
         try (UcanaccessStatement st = ucanaccess.createStatement()) {
             executeStatements(st,
-            "CREATE TABLE CT1 (id GUID PRIMARY KEY, descr TEXT)",
-            "INSERT INTO CT1 (descr) VALUES ('CIAO')");
+                "CREATE TABLE CT1 (id GUID PRIMARY KEY, descr TEXT)",
+                "INSERT INTO CT1 (descr) VALUES ('CIAO')");
 
             checkQuery("SELECT * FROM CT1");
         }

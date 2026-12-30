@@ -87,5 +87,5 @@ class PowerOperationsTest extends UcanaccessBaseTest {
         // mixed constant and column in POWER function
         checkQuery("SELECT POWER(num + 1, 2) FROM t_powerop WHERE num = -2.0", recs(rec(1))); // POWER(-2.0 + 1, 2) = POWER(-1, 2) = 1
         checkQuery("SELECT POWER(num * 2, exp_val) FROM t_powerop WHERE num = 4.5", recs(rec(81))); // POWER(4.5 * 2, 2.0) = POWER(9.0, 2.0) = 81.0
-   }
+    }
 }

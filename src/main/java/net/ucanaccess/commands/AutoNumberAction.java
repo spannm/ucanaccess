@@ -57,24 +57,24 @@ public class AutoNumberAction implements IFeedbackAction {
             return;
         }
         switch (toChange.getType()) {
-        case DELETE:
-        case UPDATE:
-            AbstractCursorCommand acm = (AbstractCursorCommand) toChange;
-            Map<String, Object> old = acm.getRowPattern();
-            for (Map.Entry<String, Object> entry : oldAutoValues.entrySet()) {
-                if (old.containsKey(entry.getKey()) && old.get(entry.getKey()).equals(entry.getValue())) {
-                    old.put(entry.getKey(), newAutoValues.get(entry.getKey()));
+            case DELETE:
+            case UPDATE:
+                AbstractCursorCommand acm = (AbstractCursorCommand) toChange;
+                Map<String, Object> old = acm.getRowPattern();
+                for (Map.Entry<String, Object> entry : oldAutoValues.entrySet()) {
+                    if (old.containsKey(entry.getKey()) && old.get(entry.getKey()).equals(entry.getValue())) {
+                        old.put(entry.getKey(), newAutoValues.get(entry.getKey()));
+                    }
                 }
-            }
-            break;
-        case COMPOSITE:
-            CompositeCommand cc = (CompositeCommand) toChange;
-            for (ICommand ic : cc.getComposite()) {
-                doAction(ic);
-            }
-            break;
-        default:
-            break;
+                break;
+            case COMPOSITE:
+                CompositeCommand cc = (CompositeCommand) toChange;
+                for (ICommand ic : cc.getComposite()) {
+                    doAction(ic);
+                }
+                break;
+            default:
+                break;
         }
     }
 }

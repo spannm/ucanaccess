@@ -48,7 +48,7 @@ class ResultSetAssertTest extends UcanaccessBaseTest {
     void isEmpty_noRows_passes() throws SQLException {
         init();
         try (Statement st = ucanaccess.createStatement();
-            ResultSet rs = st.executeQuery("SELECT id, txt FROM t_rs WHERE id > 9")) {
+             ResultSet rs = st.executeQuery("SELECT id, txt FROM t_rs WHERE id > 9")) {
             assertThat(rs).hasColumnLabels("id", "txt").isEmpty();
         }
     }

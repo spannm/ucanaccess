@@ -63,11 +63,11 @@ class ExceptionCodeTest extends UcanaccessBaseTest {
             .withDbPath("kuso_yaro")
             .withUser("")
             .build())
-                .isInstanceOf(UcanaccessSQLException.class)
-                .hasMessageContaining("given file does not exist")
-                .asInstanceOf(SQL_EXCEPTION)
-                .hasErrorCode(IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR)
-                .hasSqlState(SqlState.UNABLE_TO_CONNECT);
+            .isInstanceOf(UcanaccessSQLException.class)
+            .hasMessageContaining("given file does not exist")
+            .asInstanceOf(SQL_EXCEPTION)
+            .hasErrorCode(IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR)
+            .hasSqlState(SqlState.UNABLE_TO_CONNECT);
     }
 
     /**

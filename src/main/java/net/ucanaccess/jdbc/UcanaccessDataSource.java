@@ -25,18 +25,18 @@ import javax.sql.DataSource;
 
 @SuppressWarnings({"PMD.UnnecessaryFullyQualifiedName", "serial"})
 public class UcanaccessDataSource implements Serializable, Referenceable, DataSource {
-    private static final long           serialVersionUID = -5622403376078548785L;
+    private static final long serialVersionUID = -5622403376078548785L;
     /** Name of the reference address holding the database path, which is not a connection property. */
-    static final String                 ACCESS_PATH      = "accessPath";
+    static final String       ACCESS_PATH      = "accessPath";
 
-    private String                      accessPath;
-    private int                         loginTimeout     = 0;
+    private String                accessPath;
+    private int                   loginTimeout = 0;
     /** JDBC starts without a log writer, which disables logging. */
-    private transient PrintWriter       logWriter;
+    private transient PrintWriter logWriter;
     // declared as Map, but always an EnumMap, which is serializable
-    private final Map<Property, String> userPass         = new EnumMap<>(Property.class);
+    private final Map<Property, String> userPass = new EnumMap<>(Property.class);
 
-    private final Map<Property, String> props            = new EnumMap<>(Property.class);
+    private final Map<Property, String> props = new EnumMap<>(Property.class);
 
     public UcanaccessDataSource() {
         // default constructor required for bean-style configuration

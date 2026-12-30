@@ -6,7 +6,7 @@ import java.util.Map;
 
 public class UnsupportedValue extends ComplexBase {
 
-    private static final long   serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
     // populated from Jackcess's own (serializable) raw value map; values are always JDBC-compatible types
     @SuppressWarnings({"serial", "java:S1948"})
     private Map<String, Object> values;

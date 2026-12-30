@@ -124,7 +124,7 @@ public class UpdateCommand extends AbstractCursorCommand {
         Persist2Jet p2a = new Persist2Jet();
 
         UpdateCommand urev = new UpdateCommand(table, p2a.getRowPattern(modifiedRow, table),
-                p2a.getValues(getRowPattern()), execId);
+            p2a.getValues(getRowPattern()), execId);
         urev.isRollbacking = true;
         return urev.persist();
     }
@@ -141,7 +141,7 @@ public class UpdateCommand extends AbstractCursorCommand {
                     Attachment[] atcs = (Attachment[]) modifiedRow[j];
                     for (Attachment atc : atcs) {
                         rowFk.addAttachment(atc.getUrl(), atc.getName(), atc.getType(), atc.getData(),
-                                atc.getTimeStamp(), atc.getFlags());
+                            atc.getTimeStamp(), atc.getFlags());
 
                     }
                 } else if (modifiedRow[j] instanceof SingleValue[]) {
@@ -162,7 +162,7 @@ public class UpdateCommand extends AbstractCursorCommand {
                         LocalDateTime upTime = isRollbacking ? LocalDateTime.now(ZoneId.systemDefault()) : v.getModifiedDate();
 
                         if ((vn != null && vo == null) || (vo != null && vn == null)
-                                || (vo != null && vn != null && !vo.equals(vn))) {
+                            || (vo != null && vn != null && !vo.equals(vn))) {
                             rowFk.addVersion(vn, upTime);
                         }
                     }

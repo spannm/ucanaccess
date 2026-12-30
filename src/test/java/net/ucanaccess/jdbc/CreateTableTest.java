@@ -131,7 +131,7 @@ class CreateTableTest extends UcanaccessBaseTest {
     private void notNullBug() throws SQLException, IOException {
         try (UcanaccessStatement st = ucanaccess.createStatement()) {
             st.execute("CREATE TABLE nnb(c COUNTER PRIMARY KEY, " + "number DECIMAL(23,5) DEFAULT -4.6 NOT NULL, "
-                    + "txt1 TEXT(23) NOT NULL, blank TEXT, dt DATE NOT NULL, txt2 TEXT, txt3 TEXT NOT NULL)");
+                + "txt1 TEXT(23) NOT NULL, blank TEXT, dt DATE NOT NULL, txt2 TEXT, txt3 TEXT NOT NULL)");
 
             assertNotNull("nnb", "number", true);
             assertNotNull("nnb", "txt1", true);
@@ -230,11 +230,11 @@ class CreateTableTest extends UcanaccessBaseTest {
         init(accessVersion);
 
         try (PreparedStatement ps0 = ucanaccess.prepareStatement("CREATE TABLE PS0 (PS AUTOINCREMENT PRIMARY KEY)");
-            PreparedStatement ps1 = ucanaccess.prepareStatement("CREATE TABLE PS1 (PS AUTOINCREMENT PRIMARY KEY)", 0);
-            PreparedStatement ps2 = ucanaccess.prepareStatement("CREATE TABLE PS2 (PS AUTOINCREMENT PRIMARY KEY)",
-                ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
-            PreparedStatement ps3 = ucanaccess.prepareStatement("CREATE TABLE PS3 (PS AUTOINCREMENT PRIMARY KEY)",
-                ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY, ResultSet.HOLD_CURSORS_OVER_COMMIT)) {
+             PreparedStatement ps1 = ucanaccess.prepareStatement("CREATE TABLE PS1 (PS AUTOINCREMENT PRIMARY KEY)", 0);
+             PreparedStatement ps2 = ucanaccess.prepareStatement("CREATE TABLE PS2 (PS AUTOINCREMENT PRIMARY KEY)",
+                 ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
+             PreparedStatement ps3 = ucanaccess.prepareStatement("CREATE TABLE PS3 (PS AUTOINCREMENT PRIMARY KEY)",
+                 ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY, ResultSet.HOLD_CURSORS_OVER_COMMIT)) {
             for (PreparedStatement ps : List.of(ps0, ps1, ps2, ps3)) {
                 assertThat(ps.execute()).isFalse();
             }

@@ -34,7 +34,7 @@ class SelectWithoutFromTest extends UcanaccessBaseTest {
     @Test
     void executeQuery_now_returnsTimestamp() throws Exception {
         try (UcanaccessStatement st = ucanaccess.createStatement();
-            ResultSet rs = st.executeQuery("SELECT Now()")) {
+             ResultSet rs = st.executeQuery("SELECT Now()")) {
             assertThat(rs.next()).isTrue();
             assertThat(rs.getTimestamp(1)).isNotNull();
             assertThat(rs.next()).isFalse();

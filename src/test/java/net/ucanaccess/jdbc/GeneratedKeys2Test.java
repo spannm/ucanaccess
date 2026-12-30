@@ -28,7 +28,7 @@ class GeneratedKeys2Test extends UcanaccessBaseTest {
             ResultSet rs = ps.getGeneratedKeys();
             rs.next();
             try (PreparedStatement ps1 = ucanaccess.prepareStatement("SELECT @@identity ");
-                ResultSet rs2 = ps1.executeQuery()) {
+                 ResultSet rs2 = ps1.executeQuery()) {
                 rs2.next();
                 assertEquals(rs.getString(1), rs2.getString(1));
             }

@@ -57,7 +57,7 @@ public class TriggerUpdate extends TriggerBase {
             if (value instanceof BlobData) {
                 BlobData bd = (BlobData) value;
                 JDBCConnection hsqlConn = (JDBCConnection) UcanaccessConnection.requireBoundConnection()
-                        .getHSQLDBConnection();
+                    .getHSQLDBConnection();
                 SessionInterface si = hsqlConn.getSession();
                 long length = bd.length(si);
                 byte[] bt = ((BlobData) value).getBytes(si, 0, (int) length);

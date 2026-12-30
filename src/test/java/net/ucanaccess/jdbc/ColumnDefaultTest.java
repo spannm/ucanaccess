@@ -28,7 +28,7 @@ class ColumnDefaultTest extends UcanaccessBaseTest {
             new TestData("NUMERIC(8, 2)", 47.14, 46.01, false),
             new TestData("BOOLEAN", false, true, false),
             new TestData("VARCHAR", "def_varchar", "my_varchar", false));
-        }
+    }
 
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("getTestData")
@@ -108,7 +108,7 @@ class ColumnDefaultTest extends UcanaccessBaseTest {
         private final Object  insValue;
         private final boolean quoteVal;
 
-        TestData(String dataType, Object defValue,  Object insValue, boolean quoteVal) {
+        TestData(String dataType, Object defValue, Object insValue, boolean quoteVal) {
             this.dataType = dataType;
             this.defValue = defValue;
             this.insValue = insValue;

@@ -38,7 +38,7 @@ class BlobOleTest extends UcanaccessBaseTest {
 
         Blob blob = ucanaccess.createBlob();
         try (InputStream is = getClass().getClassLoader().getResourceAsStream(imgFileName.replace(File.separatorChar, '/'));
-            OutputStream out = blob.setBinaryStream(1)) {
+             OutputStream out = blob.setBinaryStream(1)) {
             is.transferTo(out);
         }
 

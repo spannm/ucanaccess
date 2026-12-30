@@ -23,8 +23,8 @@ public class DFunction {
     private static final Map<String, String> AGGREGATES      = Map.of("LOOKUP", " ", "STDEV", "STDDEV_SAMP",
         "STDEVP", "STDDEV_POP", "VAR", "VAR_SAMP", "VARP", "VAR_POP");
 
-    private Connection                       conn;
-    private final String                     sql;
+    private Connection   conn;
+    private final String sql;
 
     public DFunction(Connection conn, String sql) {
         this.conn = conn;

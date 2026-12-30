@@ -204,7 +204,7 @@ class AccessFormatTest {
         "2026-12-31 | ww | 2 | 3 | 52"
     })
     void format_weekArguments_likeAccess(String value, String format, int firstDayOfWeek, int firstWeekOfYear, String expected)
-        throws UcanaccessSQLException {
+            throws UcanaccessSQLException {
         assertThat(AccessFormat.format(Timestamp.valueOf(value + " 00:00:00"), format, firstDayOfWeek, firstWeekOfYear))
             .isEqualTo(expected);
     }

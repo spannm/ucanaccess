@@ -56,13 +56,13 @@ public final class ThisLib {
         sb.append(nl);
 
         List<Map.Entry<String, String>> metadata = Arrays.asList(
-            entry("Vendor",      getAttribute(manifest, "Implementation-Vendor").orElse(null)),
-            entry("Build JDK",   getAttribute(manifest, "Build-Jdk-Spec").orElse(null)),
-            entry("Build Time",  getAttribute(manifest, "Build-Time").orElse(null)),
-            entry("Git Commit",  gitCommit),
-            entry("Git Branch",  getAttribute(manifest, "Git-Branch").orElse(null)),
-            entry("Homepage",    getAttribute(manifest, "Project-Url").orElse(null)),
-            entry("Issues",      getAttribute(manifest, "Issue-Management-Url").orElse(null)),
+            entry("Vendor", getAttribute(manifest, "Implementation-Vendor").orElse(null)),
+            entry("Build JDK", getAttribute(manifest, "Build-Jdk-Spec").orElse(null)),
+            entry("Build Time", getAttribute(manifest, "Build-Time").orElse(null)),
+            entry("Git Commit", gitCommit),
+            entry("Git Branch", getAttribute(manifest, "Git-Branch").orElse(null)),
+            entry("Homepage", getAttribute(manifest, "Project-Url").orElse(null)),
+            entry("Issues", getAttribute(manifest, "Issue-Management-Url").orElse(null)),
             entry("Source Code", getAttribute(manifest, "Scm-Url").orElse(null)));
 
         for (Map.Entry<String, String> e : metadata) {
@@ -167,4 +167,3 @@ public final class ThisLib {
     }
 
 }
-

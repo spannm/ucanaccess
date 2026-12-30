@@ -20,13 +20,13 @@ class StatementConversionTest extends UcanaccessBaseTest {
     private static final String SQL = "UPDATE [t conv] SET [first name] = 'Cy' & 'd' WHERE id = 1";
 
     private static final Map<String, IThrowingConsumer<Statement, SQLException>> EXECUTORS = Map.of(
-        "execute",                st -> st.execute(SQL),
-        "executeKeys",            st -> st.execute(SQL, Statement.NO_GENERATED_KEYS),
-        "executeIndexes",         st -> st.execute(SQL, new int[] {1}),
-        "executeColumnNames",     st -> st.execute(SQL, new String[] {"id"}),
-        "executeUpdate",          st -> st.executeUpdate(SQL),
-        "executeUpdateKeys",      st -> st.executeUpdate(SQL, Statement.NO_GENERATED_KEYS),
-        "executeUpdateIndexes",   st -> st.executeUpdate(SQL, new int[] {1}),
+        "execute", st -> st.execute(SQL),
+        "executeKeys", st -> st.execute(SQL, Statement.NO_GENERATED_KEYS),
+        "executeIndexes", st -> st.execute(SQL, new int[] {1}),
+        "executeColumnNames", st -> st.execute(SQL, new String[] {"id"}),
+        "executeUpdate", st -> st.executeUpdate(SQL),
+        "executeUpdateKeys", st -> st.executeUpdate(SQL, Statement.NO_GENERATED_KEYS),
+        "executeUpdateIndexes", st -> st.executeUpdate(SQL, new int[] {1}),
         "executeUpdateColumnNames", st -> st.executeUpdate(SQL, new String[] {"id"}));
 
     @ParameterizedTest(name = "[{index}] {0}")

@@ -45,7 +45,7 @@ import java.util.stream.Stream;
  */
 public abstract class UcanaccessBaseTest extends AbstractBaseTest {
 
-    private static final File     TEST_TEMP_DIR = createTempDir("test-ucanaccess-" + getCurrentUser());
+    private static final File TEST_TEMP_DIR = createTempDir("test-ucanaccess-" + getCurrentUser());
 
     static {
         Main.setBatchMode(true);
@@ -56,7 +56,7 @@ public abstract class UcanaccessBaseTest extends AbstractBaseTest {
     @SuppressWarnings("checkstyle:VisibilityModifier")
     protected UcanaccessConnection ucanaccess;
     private UcanaccessConnection   verifyConnection;
-    private final List<File>       tempFiles     = new ArrayList<>();
+    private final List<File>       tempFiles = new ArrayList<>();
 
     protected UcanaccessBaseTest() {
     }
@@ -92,7 +92,7 @@ public abstract class UcanaccessBaseTest extends AbstractBaseTest {
 
     public void checkQuery(CharSequence query, List<List<Object>> expected) throws SQLException {
         try (UcanaccessStatement st = ucanaccess.createStatement();
-            ResultSet rs = st.executeQuery(query == null ? null : query.toString())) {
+             ResultSet rs = st.executeQuery(query == null ? null : query.toString())) {
             diff(rs, expected, query);
         }
     }
@@ -188,8 +188,8 @@ public abstract class UcanaccessBaseTest extends AbstractBaseTest {
                                     rowIdx + 1, displayCol, y, expressionContext, barrExpected[y], barrActual[y]));
                         }
                     } else if (actualObj instanceof Double || actualObj instanceof Float
-                               || actualObj instanceof BigDecimal || expectedObj instanceof Double
-                               || expectedObj instanceof Float || expectedObj instanceof BigDecimal) {
+                        || actualObj instanceof BigDecimal || expectedObj instanceof Double
+                        || expectedObj instanceof Float || expectedObj instanceof BigDecimal) {
 
                         BigDecimal bdActual;
                         BigDecimal bdExpected;

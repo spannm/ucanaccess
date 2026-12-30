@@ -177,9 +177,9 @@ final class DbFixture {
 
         SplittableRandom random = new SplittableRandom(42);
         try (PreparedStatement psCust = conn.prepareStatement(
-                "INSERT INTO customer (id, name, city, created, balance) VALUES (?, ?, ?, ?, ?)");
-            PreparedStatement psOrd = conn.prepareStatement(
-                "INSERT INTO orders (id, customer_id, amount, note) VALUES (?, ?, ?, ?)")) {
+            "INSERT INTO customer (id, name, city, created, balance) VALUES (?, ?, ?, ?, ?)");
+             PreparedStatement psOrd = conn.prepareStatement(
+                 "INSERT INTO orders (id, customer_id, amount, note) VALUES (?, ?, ?, ?)")) {
             for (int id = 1; id <= rows; id++) {
                 psCust.setInt(1, id);
                 psCust.setString(2, String.format(Locale.ROOT, "Customer %06d", id));
@@ -222,7 +222,7 @@ final class DbFixture {
         }
 
         try (PreparedStatement psTel = conn.prepareStatement(
-                "INSERT INTO tellers (tid, bid, tbalance) VALUES (?, ?, 0)")) {
+            "INSERT INTO tellers (tid, bid, tbalance) VALUES (?, ?, 0)")) {
             for (int tid = 1; tid <= scale * TPCB_TELLERS; tid++) {
                 psTel.setInt(1, tid);
                 psTel.setInt(2, (tid - 1) / TPCB_TELLERS + 1);
@@ -232,7 +232,7 @@ final class DbFixture {
         }
 
         try (PreparedStatement psAcc = conn.prepareStatement(
-                "INSERT INTO accounts (aid, bid, abalance) VALUES (?, ?, 0)")) {
+            "INSERT INTO accounts (aid, bid, abalance) VALUES (?, ?, 0)")) {
             for (int aid = 1; aid <= scale * TPCB_ACCOUNTS; aid++) {
                 psAcc.setInt(1, aid);
                 psAcc.setInt(2, (aid - 1) / TPCB_ACCOUNTS + 1);

@@ -14,10 +14,10 @@ import java.util.function.Supplier;
  */
 public class UcanaccessSQLException extends SQLException {
 
-    static final String         MSG_PREFIX                   = "UCAExc:";
+    static final String MSG_PREFIX = "UCAExc:";
 
-    private static final long   serialVersionUID             = -1432048647665807662L;
-    private static final String GENERAL_ERROR                = SqlState.GENERAL_ERROR.getCode();
+    private static final long   serialVersionUID = -1432048647665807662L;
+    private static final String GENERAL_ERROR    = SqlState.GENERAL_ERROR.getCode();
 
     public UcanaccessSQLException() {
         this(null, GENERAL_ERROR, IUcanaccessErrorCodes.UCANACCESS_GENERIC_ERROR, null);

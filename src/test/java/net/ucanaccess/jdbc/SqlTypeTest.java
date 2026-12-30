@@ -29,7 +29,7 @@ import java.util.List;
 @SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 class SqlTypeTest extends UcanaccessBaseTest {
 
-    private static final String SELECT = "SELECT id, amount, descr FROM t_sqltype ORDER BY id";
+    private static final String SELECT           = "SELECT id, amount, descr FROM t_sqltype ORDER BY id";
     /** Without {@code ORDER BY}, which makes a HSQLDB result set read-only. */
     private static final String SELECT_UPDATABLE = "SELECT id, amount, descr FROM t_sqltype";
 
@@ -86,7 +86,7 @@ class SqlTypeTest extends UcanaccessBaseTest {
         init(accessVersion);
         executeStatements("INSERT INTO t_sqltype (id, amount, descr) VALUES (1, 1, 'a')");
         try (Statement st = ucanaccess.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE);
-            ResultSet rs = st.executeQuery(SELECT_UPDATABLE)) {
+             ResultSet rs = st.executeQuery(SELECT_UPDATABLE)) {
             rs.next();
             rs.updateObject(2, "7.25", JDBCType.DECIMAL, 2);
             rs.updateObject("descr", "z", JDBCType.VARCHAR);
@@ -103,9 +103,9 @@ class SqlTypeTest extends UcanaccessBaseTest {
         init(accessVersion);
         executeStatements("INSERT INTO t_sqltype (id, amount, descr) VALUES (1, 1, 'a')");
         try (PreparedStatement ps = ucanaccess.prepareStatement("UPDATE t_sqltype SET descr = ? WHERE id = 1");
-            CallableStatement cs = ucanaccess.prepareCall("UPDATE t_sqltype SET descr = ? WHERE id = 1");
-            Statement st = ucanaccess.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE);
-            ResultSet rs = st.executeQuery(SELECT_UPDATABLE)) {
+             CallableStatement cs = ucanaccess.prepareCall("UPDATE t_sqltype SET descr = ? WHERE id = 1");
+             Statement st = ucanaccess.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE);
+             ResultSet rs = st.executeQuery(SELECT_UPDATABLE)) {
             rs.next();
             List<ThrowingCallable> calls = List.of(
                 () -> ps.setObject(1, "x", VENDOR_TYPE),

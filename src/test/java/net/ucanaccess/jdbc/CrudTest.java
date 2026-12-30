@@ -146,7 +146,7 @@ class CrudTest extends UcanaccessBaseTest {
             st.execute("INSERT INTO t_crud (id, descr) VALUES(" + id + ", 'tre canarini volano su e cadono')");
         }
         PreparedStatement ps = ucanaccess.prepareStatement("SELECT * FROM t_crud", ResultSet.TYPE_FORWARD_ONLY,
-                ResultSet.CONCUR_UPDATABLE, ResultSet.CLOSE_CURSORS_AT_COMMIT);
+            ResultSet.CONCUR_UPDATABLE, ResultSet.CLOSE_CURSORS_AT_COMMIT);
         ResultSet rs = ps.executeQuery();
         rs.next();
 

@@ -36,7 +36,7 @@ class ExternalResourcesTest extends UcanaccessBaseTest {
         getLogger().log(Level.DEBUG, "Database url: {0}", bldr.getUrl());
 
         try (UcanaccessConnection conn = bldr.build();
-            UcanaccessStatement st = conn.createStatement()) {
+             UcanaccessStatement st = conn.createStatement()) {
 
             try (ResultSet rs = st.executeQuery("SELECT ID, field1 FROM table1")) {
                 assertThat(rs.next()).isTrue();
@@ -61,7 +61,7 @@ class ExternalResourcesTest extends UcanaccessBaseTest {
     void preventReloading_filesChanged_queriesStillWork() throws SQLException {
         UcanaccessConnectionBuilder bldr = buildLinkedConnection().withProp(Property.preventReloading, true);
         try (UcanaccessConnection conn = bldr.build();
-            UcanaccessStatement st = conn.createStatement()) {
+             UcanaccessStatement st = conn.createStatement()) {
             assertThat(countRows(st, "table1")).isOne();
 
             long later = System.currentTimeMillis() + 10000;
@@ -80,7 +80,7 @@ class ExternalResourcesTest extends UcanaccessBaseTest {
     @Test
     void linkedTables_filesChanged_availableAfterReload() throws SQLException {
         try (UcanaccessConnection conn = buildLinkedConnection().build();
-            UcanaccessStatement st = conn.createStatement()) {
+             UcanaccessStatement st = conn.createStatement()) {
             assertThat(countRows(st, "table1")).isOne();
 
             assertThat(linkee1.setLastModified(System.currentTimeMillis() + 10000)).isTrue();
@@ -101,8 +101,8 @@ class ExternalResourcesTest extends UcanaccessBaseTest {
             db.createLinkedTable("renamed", "c:\\db\\linkee1.mdb", "Table1");
         }
         try (UcanaccessConnection conn = bldr.build();
-            UcanaccessStatement st = conn.createStatement();
-            ResultSet rs = st.executeQuery("SELECT field1 FROM renamed")) {
+             UcanaccessStatement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("SELECT field1 FROM renamed")) {
             assertThat(rs.next()).isTrue();
             assertThat(rs.getString(1)).isEqualTo("ciao bello");
         }
@@ -123,7 +123,7 @@ class ExternalResourcesTest extends UcanaccessBaseTest {
             .withoutUserPass()
             .withImmediatelyReleaseResources()
             .withProp(Property.reMap, origPath + "linkee1.mdb" + '|' + linkee1.getAbsolutePath()
-                              + '&' + origPath + "linkee2.mdb" + '|' + dbLinkee2);
+                + '&' + origPath + "linkee2.mdb" + '|' + dbLinkee2);
     }
 
     /** Returns the number of rows of a table. */

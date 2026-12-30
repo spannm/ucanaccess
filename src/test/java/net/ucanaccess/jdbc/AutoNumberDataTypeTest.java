@@ -39,10 +39,10 @@ class AutoNumberDataTypeTest extends UcanaccessBaseTest {
         String accdbPath = ucanaccess.getDbIO().getFile().getAbsolutePath();
 
         try (UcanaccessConnection conn = buildConnection()
-                .withDbPath(accdbPath)
-                .withImmediatelyReleaseResources()
-                .build();
-                UcanaccessStatement st = conn.createStatement()) {
+            .withDbPath(accdbPath)
+            .withImmediatelyReleaseResources()
+            .build();
+             UcanaccessStatement st = conn.createStatement()) {
 
             ResultSet rs = st.executeQuery("SELECT * FROM t_autonumber");
             rs.next();

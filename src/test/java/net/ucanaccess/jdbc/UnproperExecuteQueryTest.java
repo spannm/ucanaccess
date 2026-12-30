@@ -27,10 +27,10 @@ class UnproperExecuteQueryTest extends UcanaccessBaseTest {
                 "INSERT INTO " + tableName + " ([end], [q3¹²³¼½¾ß€Ð×ÝÞðýþäüöß]) VALUES('the end', 'yeeep')",
                 "UPDATE " + tableName + " SET [ENd] = 'BLeah'",
                 "DELETE FROM " + tableName)) {
-                    assertThatThrownBy(() -> st.executeQuery(sql))
-                        .isInstanceOf(UcanaccessSQLException.class)
-                        .hasMessageContaining("Please do not use executeQuery method");
-                    st.execute(sql);
+                assertThatThrownBy(() -> st.executeQuery(sql))
+                    .isInstanceOf(UcanaccessSQLException.class)
+                    .hasMessageContaining("Please do not use executeQuery method");
+                st.execute(sql);
             }
         }
     }

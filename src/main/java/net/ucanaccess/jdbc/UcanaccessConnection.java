@@ -27,28 +27,28 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 public class UcanaccessConnection implements Connection {
-    static final String                       BATCH_ID      = "BATCH_ID";
+    static final String BATCH_ID = "BATCH_ID";
 
     private static final ThreadLocal<Context> THREAD_BINDING = new ThreadLocal<>();
 
-    private final Logger                      logger        = System.getLogger(getClass().getName());
-    private boolean                           feedbackState;
-    private final Deque<ICommand>             commands      = new ArrayDeque<>();
-    private Connection                        hsqlDBConnection;
-    private final Map<Savepoint, Integer>     savepointsMap = new HashMap<>();
-    private DBReference                       ref;
-    private boolean                           checkModified = false;
-    private boolean                           autoCommit    = true;
+    private final Logger                  logger        = System.getLogger(getClass().getName());
+    private boolean                       feedbackState;
+    private final Deque<ICommand>         commands      = new ArrayDeque<>();
+    private Connection                    hsqlDBConnection;
+    private final Map<Savepoint, Integer> savepointsMap = new HashMap<>();
+    private DBReference                   ref;
+    private boolean                       checkModified = false;
+    private boolean                       autoCommit    = true;
     /** Set by {@link #setReadOnly(boolean)}, applied again when the HSQLDB connection is replaced. */
-    private boolean                           readOnly;
-    private Properties                        clientInfo;
-    private Session                           session;
-    private SQLWarning                        warnings;
-    private String                            url;
-    private UcanaccessStatement               currentStatement;
-    private Object                            lastGeneratedKey;
-    private String                            refId;
-    private final AtomicBoolean               closed        = new AtomicBoolean();
+    private boolean                       readOnly;
+    private Properties                    clientInfo;
+    private Session                       session;
+    private SQLWarning                    warnings;
+    private String                        url;
+    private UcanaccessStatement           currentStatement;
+    private Object                        lastGeneratedKey;
+    private String                        refId;
+    private final AtomicBoolean           closed        = new AtomicBoolean();
 
     /**
      * Returns the connection bound to the current thread, which triggers and commands use to reach the Access file.
@@ -163,7 +163,7 @@ public class UcanaccessConnection implements Connection {
             ICommand last = commands.isEmpty() ? null : commands.getLast();
             ICursorCommand c4ioc = (ICursorCommand) c4io;
             if (last != null && !BATCH_ID.equals(last.getExecId()) && last.getExecId().equals(c4io.getExecId())
-                    && last.getTableName().equals(c4io.getTableName())) {
+                && last.getTableName().equals(c4io.getTableName())) {
                 return ((CompositeCommand) last).add(c4ioc);
             } else {
                 CompositeCommand cc4io = new CompositeCommand();
@@ -362,7 +362,7 @@ public class UcanaccessConnection implements Connection {
             checkResultSetConcurrency(resultSetConcurrency);
             checkResultSetHoldability(resultSetHoldability);
             return new UcanaccessStatement(
-                    hsqlDBConnection.createStatement(type, resultSetConcurrency, resultSetHoldability), this);
+                hsqlDBConnection.createStatement(type, resultSetConcurrency, resultSetHoldability), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -654,7 +654,7 @@ public class UcanaccessConnection implements Connection {
             int type = checkResultSetType(resultSetType);
             checkResultSetConcurrency(resultSetConcurrency);
             return new UcanaccessCallableStatement(nsql,
-                    hsqlDBConnection.prepareCall(preprocess(nsql.getSql()), type, resultSetConcurrency), this);
+                hsqlDBConnection.prepareCall(preprocess(nsql.getSql()), type, resultSetConcurrency), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -669,7 +669,7 @@ public class UcanaccessConnection implements Connection {
             checkResultSetConcurrency(resultSetConcurrency);
             checkResultSetHoldability(resultSetHoldability);
             return new UcanaccessCallableStatement(nsql,
-                    hsqlDBConnection.prepareCall(preprocess(nsql.getSql()), type, resultSetConcurrency, resultSetHoldability), this);
+                hsqlDBConnection.prepareCall(preprocess(nsql.getSql()), type, resultSetConcurrency, resultSetHoldability), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -719,7 +719,7 @@ public class UcanaccessConnection implements Connection {
      */
     private static void checkResultSetHoldability(int resultSetHoldability) throws InvalidParameterException {
         if (resultSetHoldability != ResultSet.HOLD_CURSORS_OVER_COMMIT
-                && resultSetHoldability != ResultSet.CLOSE_CURSORS_AT_COMMIT) {
+            && resultSetHoldability != ResultSet.CLOSE_CURSORS_AT_COMMIT) {
             throw new InvalidParameterException("resultSetHoldability", resultSetHoldability);
         }
     }
@@ -734,7 +734,7 @@ public class UcanaccessConnection implements Connection {
 
             NormalizedSQL nsql = prepare(sql);
             return new UcanaccessPreparedStatement(nsql, hsqlDBConnection.prepareStatement(preprocess(nsql.getSql())),
-                    this);
+                this);
         } catch (SQLException ex) {
 
             throw new UcanaccessSQLException(ex);
@@ -758,7 +758,7 @@ public class UcanaccessConnection implements Connection {
             }
             NormalizedSQL nsql = prepare(sql);
             return new UcanaccessPreparedStatement(nsql,
-                    hsqlDBConnection.prepareStatement(preprocess(nsql.getSql()), autoGeneratedKeys), this);
+                hsqlDBConnection.prepareStatement(preprocess(nsql.getSql()), autoGeneratedKeys), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -776,11 +776,11 @@ public class UcanaccessConnection implements Connection {
             }
             NormalizedSQL nsql = prepare(sql);
             return new UcanaccessPreparedStatement(nsql,
-                    hsqlDBConnection.prepareStatement(preprocess(nsql.getSql()), type, resultSetConcurrency),
-                    this);
+                hsqlDBConnection.prepareStatement(preprocess(nsql.getSql()), type, resultSetConcurrency),
+                this);
         } catch (SQLException ex) {
             if (resultSetType == ResultSet.TYPE_SCROLL_SENSITIVE
-                    && resultSetConcurrency == ResultSet.CONCUR_UPDATABLE) {
+                && resultSetConcurrency == ResultSet.CONCUR_UPDATABLE) {
                 return prepareStatement(sql, ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
             }
             throw new UcanaccessSQLException(ex);
@@ -801,7 +801,7 @@ public class UcanaccessConnection implements Connection {
 
             NormalizedSQL nsql = prepare(sql);
             return new UcanaccessPreparedStatement(nsql, hsqlDBConnection.prepareStatement(preprocess(nsql.getSql()),
-                    type, resultSetConcurrency, resultSetHoldability), this);
+                type, resultSetConcurrency, resultSetHoldability), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -816,7 +816,7 @@ public class UcanaccessConnection implements Connection {
             }
             NormalizedSQL nsql = prepare(sql);
             return new UcanaccessPreparedStatement(nsql,
-                    hsqlDBConnection.prepareStatement(preprocess(nsql.getSql()), columnIndexes), this);
+                hsqlDBConnection.prepareStatement(preprocess(nsql.getSql()), columnIndexes), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }
@@ -831,7 +831,7 @@ public class UcanaccessConnection implements Connection {
             }
             NormalizedSQL nsql = prepare(sql);
             return new UcanaccessPreparedStatement(nsql,
-                    hsqlDBConnection.prepareStatement(preprocess(nsql.getSql()), columnNames), this);
+                hsqlDBConnection.prepareStatement(preprocess(nsql.getSql()), columnNames), this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
         }

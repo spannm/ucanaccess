@@ -37,9 +37,9 @@ class CsvDumpTest extends UcanaccessBaseTest {
         }
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            PrintStream ps = new PrintStream(baos);
-            UcanaccessStatement st = ucanaccess.createStatement();
-            ResultSet rs = st.executeQuery("SELECT * FROM t_csv")) {
+             PrintStream ps = new PrintStream(baos);
+             UcanaccessStatement st = ucanaccess.createStatement();
+             ResultSet rs = st.executeQuery("SELECT * FROM t_csv")) {
 
             new Exporter.Builder().withDelimiter(";").build().dumpCsv(rs, ps);
 
@@ -58,9 +58,9 @@ class CsvDumpTest extends UcanaccessBaseTest {
         init(accessVersion);
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            PrintStream ps = new PrintStream(baos);
-            UcanaccessStatement st = ucanaccess.createStatement();
-            ResultSet rs = st.executeQuery("SELECT * FROM t_csv")) {
+             PrintStream ps = new PrintStream(baos);
+             UcanaccessStatement st = ucanaccess.createStatement();
+             ResultSet rs = st.executeQuery("SELECT * FROM t_csv")) {
 
             Exporter exporter = new Exporter.Builder().withDelimiter(";").build();
             exporter.dumpSchema(rs, ps);

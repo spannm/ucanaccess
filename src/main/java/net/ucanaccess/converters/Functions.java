@@ -699,7 +699,7 @@ public final class Functions {
 
     @FunctionType(namingConflict = true, functionName = "DatePart", argumentTypes = {AccessType.MEMO, AccessType.MEMO, AccessType.LONG, AccessType.LONG}, returnType = AccessType.LONG)
     public static Integer datePart(String intv, String dt, Integer firstDayOfWeek, Integer firstWeekOfYear)
-        throws UcanaccessSQLException {
+            throws UcanaccessSQLException {
         return datePart(intv, dateValue(dt, false), firstDayOfWeek, firstWeekOfYear);
     }
 
@@ -1269,7 +1269,9 @@ public final class Functions {
 
     /** Kind of number formatting of FormatNumber, FormatCurrency and FormatPercent. */
     private enum NumberStyle {
-        NUMBER, CURRENCY, PERCENT
+        NUMBER,
+        CURRENCY,
+        PERCENT
     }
 
     /**
@@ -1286,7 +1288,7 @@ public final class Functions {
      */
     @SuppressWarnings("checkstyle:ParameterNumber")
     private static String formatNumberImpl(Double value, NumberStyle style, Integer digits, Integer leadingDigit, Integer parens,
-        Integer group) {
+            Integer group) {
         if (value == null) {
             return "";
         } else if (digits == null || digits < -1) {
@@ -2299,7 +2301,7 @@ public final class Functions {
     @FunctionType(namingConflict = true, functionName = "Replace",
         argumentTypes = {AccessType.MEMO, AccessType.MEMO, AccessType.MEMO, AccessType.LONG, AccessType.LONG, AccessType.LONG}, returnType = AccessType.MEMO)
     public static String replace(String expression, String find, String replacement, Integer start, Integer count, Integer compare)
-        throws UcanaccessSQLException {
+            throws UcanaccessSQLException {
         if (expression == null || find == null || replacement == null || start == null || count == null || compare == null) {
             return null;
         } else if (start < 1) {

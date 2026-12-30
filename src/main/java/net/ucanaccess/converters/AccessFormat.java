@@ -35,11 +35,11 @@ import java.util.stream.Collectors;
  */
 final class AccessFormat {
 
-    static final String                GENERAL_DATE = "general date";
+    static final String GENERAL_DATE = "general date";
 
-    private static final LocalDateTime BASE_DATE    = LocalDateTime.of(1899, 12, 30, 0, 0);
+    private static final LocalDateTime BASE_DATE = LocalDateTime.of(1899, 12, 30, 0, 0);
     /** Prefix of literal text in token lists, so a literal like \# differs from the placeholder #. */
-    private static final String        LITERAL      = "'";
+    private static final String        LITERAL   = "'";
 
     private AccessFormat() {
     }
@@ -504,7 +504,7 @@ final class AccessFormat {
      * @throws UcanaccessSQLException if a week argument is out of range
      */
     private static String formatDate(Timestamp t, String section, int firstDayOfWeek, int firstWeekOfYear)
-        throws UcanaccessSQLException {
+            throws UcanaccessSQLException {
         List<String> tokens = tokenizeDate(section);
         boolean twelveHours = tokens.stream().anyMatch(tk -> tk.matches("(?i)@(AM/PM|A/P|AMPM)"));
         LocalDateTime ldt = t.toLocalDateTime();
@@ -542,7 +542,7 @@ final class AccessFormat {
      * @throws UcanaccessSQLException if a week argument is out of range
      */
     private static String formatDateToken(LocalDateTime ldt, Timestamp t, String token, String lower, boolean twelveHours,
-        DateFormatSymbols symbols, int firstDayOfWeek, int firstWeekOfYear) throws UcanaccessSQLException {
+            DateFormatSymbols symbols, int firstDayOfWeek, int firstWeekOfYear) throws UcanaccessSQLException {
         int hour = twelveHours ? (ldt.getHour() + 11) % 12 + 1 : ldt.getHour();
         RegionalSettings reg = getRegionalSettings();
         switch (lower) {
@@ -740,13 +740,13 @@ final class AccessFormat {
         private final List<String> fractionTokens = new ArrayList<>();
         private final List<String> exponentTokens = new ArrayList<>();
 
-        private boolean            point;
-        private boolean            grouping;
-        private boolean            percent;
-        private int                scale;
-        private String             exponent;
-        private int                fractionDigits;
-        private int                integerDigits;
+        private boolean point;
+        private boolean grouping;
+        private boolean percent;
+        private int     scale;
+        private String  exponent;
+        private int     fractionDigits;
+        private int     integerDigits;
 
         /**
          * Parses a number section.

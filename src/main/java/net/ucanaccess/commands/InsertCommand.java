@@ -122,7 +122,7 @@ public class InsertCommand implements ICommand {
      * which applied the defaults of omitted columns, so a remaining {@code null} was set explicitly and is restored.
      */
     private void restoreExplicitNulls(Table tbl, RowId rowId, Object[] memento, List<? extends Column> colList)
-        throws IOException, SQLException {
+            throws IOException, SQLException {
         if (rowId == null) {
             return;
         }
@@ -181,7 +181,7 @@ public class InsertCommand implements ICommand {
             for (Column col : colList) {
                 ColumnImpl colImpl = (ColumnImpl) col;
                 if (colImpl.isAutoNumber() && !memento[j].equals(newRow[j])
-                        && !colImpl.getAutoNumberGenerator().getType().equals(DataType.COMPLEX_TYPE)) {
+                    && !colImpl.getAutoNumberGenerator().getType().equals(DataType.COMPLEX_TYPE)) {
 
                     if (colImpl.getAutoNumberGenerator().getType().equals(DataType.LONG)) {
                         AutoNumberManager.reset(colImpl, (Integer) newRow[j]);
@@ -195,7 +195,7 @@ public class InsertCommand implements ICommand {
                         Attachment[] atcs = (Attachment[]) memento[j];
                         for (Attachment atc : atcs) {
                             rowFk.addAttachment(atc.getUrl(), atc.getName(), atc.getType(), atc.getData(),
-                                    atc.getTimeStamp(), atc.getFlags());
+                                atc.getTimeStamp(), atc.getFlags());
 
                         }
                     } else if (memento[j] instanceof SingleValue[]) {
@@ -225,7 +225,7 @@ public class InsertCommand implements ICommand {
     public IFeedbackAction rollback() throws SQLException {
         if (table != null) {
             DeleteCommand dc = new DeleteCommand(table, new Persist2Jet().getRowPattern(newRow, table),
-                    execId);
+                execId);
             return dc.persist();
         } else {
             // a drop table cleans all

@@ -20,150 +20,151 @@ import java.util.stream.Collectors;
 public final class SQLConverter {
 
     public static final class Patterns {
-        private static final Pattern       SELECT_FROM_START          = Pattern.compile("\\s*SELECT\\s+", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       SELECT_FROM_END            = Pattern.compile("\\s*FROM[\\s\\[]+", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       UNESCAPED_ALIAS            = Pattern.compile("\\s*AS\\s*", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       QUOTE_S                    = Pattern.compile("(')+");
-        private static final Pattern       DOUBLE_QUOTE_S             = Pattern.compile("(\")+");
-        private static final Pattern       QUOTE_M                    = Pattern.compile("'(([^'])*)'");
-        private static final Pattern       DOUBLE_QUOTE_M             = Pattern.compile("\"(([^\"])*)\"");
-        private static final Pattern       QUOTED_SEGMENT             = Pattern.compile("\"[^\"]*+(?:\"\"[^\"]*+)*+\"|'[^']*+(?:''[^']*+)*+'");
-        private static final Pattern       MASKED_SEGMENT             = Pattern.compile("([\"'])(\\d+)\\1");
+        private static final Pattern SELECT_FROM_START = Pattern.compile("\\s*SELECT\\s+", Pattern.CASE_INSENSITIVE);
+        private static final Pattern SELECT_FROM_END   = Pattern.compile("\\s*FROM[\\s\\[]+", Pattern.CASE_INSENSITIVE);
+        private static final Pattern UNESCAPED_ALIAS   = Pattern.compile("\\s*AS\\s*", Pattern.CASE_INSENSITIVE);
+        private static final Pattern QUOTE_S           = Pattern.compile("(')+");
+        private static final Pattern DOUBLE_QUOTE_S    = Pattern.compile("(\")+");
+        private static final Pattern QUOTE_M           = Pattern.compile("'(([^'])*)'");
+        private static final Pattern DOUBLE_QUOTE_M    = Pattern.compile("\"(([^\"])*)\"");
+        private static final Pattern QUOTED_SEGMENT    = Pattern.compile("\"[^\"]*+(?:\"\"[^\"]*+)*+\"|'[^']*+(?:''[^']*+)*+'");
+        private static final Pattern MASKED_SEGMENT    = Pattern.compile("([\"'])(\\d+)\\1");
         // the leading lookarounds skip start positions inside a word or whitespace run, which can never begin the leftmost match
-        private static final Pattern       FIND_LIKE                  = Pattern.compile(
+        private static final Pattern FIND_LIKE                = Pattern.compile(
             "(?!(?<=[\\w.])[\\w.])(?!(?<=[\\s(])[\\s(])[\\s\\(]*+([\\w\\.]*)([\\s\\)]*+)((?:NOT\\s*)*)LIKE\\s*+'((?:[^']|'')*+)'", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       ACCESS_LIKE_CHARINTERVAL   = Pattern.compile("\\[(?:\\!*[a-zA-Z0-9]\\-[a-zA-Z0-9])+\\]");
-        private static final Pattern       ACCESS_LIKE_ESCAPE         = Pattern.compile("\\[[\\*?_#\\[]\\]");
-        private static final Pattern       CHECK_DDL                  = Pattern.compile("^(\\s*(CREATE|ALTER|DROP|ENABLE|DISABLE))\\s+.*", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       KIND_OF_SUBQUERY           = Pattern.compile("(\\[)([^\\]]*+)(\\]\\.\\s)", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       NO_DATA                    = Pattern.compile(" WITH\\s+NO\\s+DATA", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       NO_ALPHANUMERIC            = Pattern.compile("\\W");
-        private static final Pattern       IDENTITY                   = Pattern.compile("(\\W+)(@@identity)(\\W*)", Pattern.CASE_INSENSITIVE);
+        private static final Pattern ACCESS_LIKE_CHARINTERVAL = Pattern.compile("\\[(?:\\!*[a-zA-Z0-9]\\-[a-zA-Z0-9])+\\]");
+        private static final Pattern ACCESS_LIKE_ESCAPE       = Pattern.compile("\\[[\\*?_#\\[]\\]");
+        private static final Pattern CHECK_DDL                = Pattern.compile("^(\\s*(CREATE|ALTER|DROP|ENABLE|DISABLE))\\s+.*", Pattern.CASE_INSENSITIVE);
+        private static final Pattern KIND_OF_SUBQUERY         = Pattern.compile("(\\[)([^\\]]*+)(\\]\\.\\s)", Pattern.CASE_INSENSITIVE);
+        private static final Pattern NO_DATA                  = Pattern.compile(" WITH\\s+NO\\s+DATA", Pattern.CASE_INSENSITIVE);
+        private static final Pattern NO_ALPHANUMERIC          = Pattern.compile("\\W");
+        private static final Pattern IDENTITY                 = Pattern.compile("(\\W+)(@@identity)(\\W*)", Pattern.CASE_INSENSITIVE);
         // text literal in single quotes, with doubled quotes inside
-        private static final Pattern       TEXT_LITERAL               = Pattern.compile("'(?:[^']|'')*+'");
+        private static final Pattern TEXT_LITERAL = Pattern.compile("'(?:[^']|'')*+'");
         // time without seconds in a date literal
-        private static final Pattern       DATE_NO_SECONDS            = Pattern.compile(
+        private static final Pattern DATE_NO_SECONDS = Pattern.compile(
             "#([^#]*?)(?<![:\\d])(\\d{1,2}:\\d{1,2})(\\s*(?:AM|PM)?)#", Pattern.CASE_INSENSITIVE);
         // division operator, but not the start or end of a comment
-        private static final Pattern       DIVISION                   = Pattern.compile("(?<![/*])/(?![/*])");
+        private static final Pattern DIVISION = Pattern.compile("(?<![/*])/(?![/*])");
         // text variants of string functions, which behave like the base function except for Null
-        private static final Pattern       DOLLAR_FUNCTIONS           = Pattern.compile(
+        private static final Pattern DOLLAR_FUNCTIONS           = Pattern.compile(
             "(\\W)(ChrW|Chr|Format|Hex|LCase|LTrim|Mid|Oct|RTrim|Space|Str|String|Trim|UCase)\\$\\s*\\(", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       SELECT_IDENTITY            = Pattern.compile("SELECT\\s+@@identity.*", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       HAS_FROM                   = Pattern.compile("\\s+FROM\\s+", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       FORMULA_DEPS               = Pattern.compile("\\[([^\\]]*)\\]");
-        private static final Pattern       EXCLAM_POINT               = Pattern.compile("(\\!)(\\s*)([^\\=])");
-        private static final Pattern       YES                        = Pattern.compile("(\\W)YES(\\W)", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       NO                         = Pattern.compile("(\\W)NO(\\W)", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       WITH_OWNERACCESS_OPTION    = Pattern.compile("(\\W)WITH\\s+OWNERACCESS\\s+OPTION(\\W)", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       DIGIT_STARTING_IDENTIFIERS = Pattern.compile("(\\W)(\\d+[_A-Z][_A-Z0-9]*)(\\W)", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       UNDERSCORE_IDENTIFIERS     = Pattern.compile("(\\W)(_[_A-Z0-9]++)(\\W)", Pattern.CASE_INSENSITIVE);
+        private static final Pattern SELECT_IDENTITY            = Pattern.compile("SELECT\\s+@@identity.*", Pattern.CASE_INSENSITIVE);
+        private static final Pattern HAS_FROM                   = Pattern.compile("\\s+FROM\\s+", Pattern.CASE_INSENSITIVE);
+        private static final Pattern FORMULA_DEPS               = Pattern.compile("\\[([^\\]]*)\\]");
+        private static final Pattern EXCLAM_POINT               = Pattern.compile("(\\!)(\\s*)([^\\=])");
+        private static final Pattern YES                        = Pattern.compile("(\\W)YES(\\W)", Pattern.CASE_INSENSITIVE);
+        private static final Pattern NO                         = Pattern.compile("(\\W)NO(\\W)", Pattern.CASE_INSENSITIVE);
+        private static final Pattern WITH_OWNERACCESS_OPTION    = Pattern.compile("(\\W)WITH\\s+OWNERACCESS\\s+OPTION(\\W)", Pattern.CASE_INSENSITIVE);
+        private static final Pattern DIGIT_STARTING_IDENTIFIERS = Pattern.compile("(\\W)(\\d+[_A-Z][_A-Z0-9]*)(\\W)", Pattern.CASE_INSENSITIVE);
+        private static final Pattern UNDERSCORE_IDENTIFIERS     = Pattern.compile("(\\W)(_[_A-Z0-9]++)(\\W)", Pattern.CASE_INSENSITIVE);
         // the word DUAL, which names the table Dual of the database once it was renamed
-        private static final Pattern       DUAL                       = Pattern.compile("\\bDUAL\\b", Pattern.CASE_INSENSITIVE);
-        private static final List<Pattern> DEFAULT_CATCH              = List.of(
+        private static final Pattern       DUAL              = Pattern.compile("\\bDUAL\\b", Pattern.CASE_INSENSITIVE);
+        private static final List<Pattern> DEFAULT_CATCH     = List.of(
             Pattern.compile("(\\s*DEFAULT\\s+)('[^']*+(?:''[^']*+)*+')([\\s\\)\\,])", Pattern.CASE_INSENSITIVE),
             Pattern.compile("(\\s*DEFAULT\\s+)(\"[^\"]*+(?:\"\"[^\"]*+)*+\")([\\s\\)\\,])", Pattern.CASE_INSENSITIVE),
             Pattern.compile("(\\s*DEFAULT\\s+)([0-9\\.\\-\\+]+)([\\s\\)\\,])", Pattern.CASE_INSENSITIVE),
             Pattern.compile("(\\s*DEFAULT\\s+)([_0-9A-Z]*\\([^\\)]*\\))([\\s\\)\\,])", Pattern.CASE_INSENSITIVE));
-        private static final Pattern       DEFAULT_CATCH_0            = Pattern.compile("(\\s*DEFAULT\\s+)", Pattern.CASE_INSENSITIVE);
-        public static final Pattern        NOT_NULL                   = Pattern.compile("\\sNOT\\sNULL", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       QUOTED_ALIAS               = Pattern.compile(
+        private static final Pattern       DEFAULT_CATCH_0   = Pattern.compile("(\\s*DEFAULT\\s+)", Pattern.CASE_INSENSITIVE);
+        public static final Pattern        NOT_NULL          = Pattern.compile("\\sNOT\\sNULL", Pattern.CASE_INSENSITIVE);
+        private static final Pattern       QUOTED_ALIAS      = Pattern.compile(
             "(\\s+AS\\s*)(\\[[^\\]]*\\])(\\W)", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       DISTINCT_ROW               = Pattern.compile("\\s+DISTINCTROW\\s+", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       DEFAULT_VARCHAR            = Pattern.compile("(\\W)VARCHAR([\\s,\\)])", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       DEFAULT_VARCHAR_0          = Pattern.compile("(\\W)VARCHAR([^\\(])", Pattern.CASE_INSENSITIVE);
-        private static final Pattern       ESPRESSION_DIGIT           = Pattern.compile("([\\d]+)(?![\\.\\d])");
+        private static final Pattern       DISTINCT_ROW      = Pattern.compile("\\s+DISTINCTROW\\s+", Pattern.CASE_INSENSITIVE);
+        private static final Pattern       DEFAULT_VARCHAR   = Pattern.compile("(\\W)VARCHAR([\\s,\\)])", Pattern.CASE_INSENSITIVE);
+        private static final Pattern       DEFAULT_VARCHAR_0 = Pattern.compile("(\\W)VARCHAR([^\\(])", Pattern.CASE_INSENSITIVE);
+        private static final Pattern       ESPRESSION_DIGIT  = Pattern.compile("([\\d]+)(?![\\.\\d])");
 
         // operand of the operators ^, Mod and \: a function call, an identifier, a quoted identifier, an unsigned
         // number, an expression in parentheses or a parameter marker; calls and parentheses may nest one level deep.
         // A sign is left out, as it would swallow a minus operator before and binds weaker than ^ in Access, except
         // for the sign of a number literal, see SIGNED_NUMBER_REGEX
-        private static final String          OPERAND_REGEX              =
-                "(?!(?i:AND|OR|NOT|IN|IS|LIKE|BETWEEN|SELECT|FROM|WHERE|ON|WHEN|THEN|ELSE|HAVING|BY|AS|EXISTS|VALUES|SET"
-              + "|ALL|ANY|SOME|DISTINCT)\\b)(?:"
-              + "\\b[a-zA-Z_]\\w*\\s*\\((?:[^()]++|\\([^()]*+\\))*+\\)"
-              + "|\\b[a-zA-Z_][a-zA-Z0-9_.]*\\b"
-              + "|\"[^\"]+\""
-              + "|(?<![\\w.])(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?"
-              + "|\\((?:[^()]++|\\([^()]*+\\))*+\\)"
-              + "|\\?"
-              + ")";
+        private static final String OPERAND_REGEX =
+            "(?!(?i:AND|OR|NOT|IN|IS|LIKE|BETWEEN|SELECT|FROM|WHERE|ON|WHEN|THEN|ELSE|HAVING|BY|AS|EXISTS|VALUES|SET"
+                + "|ALL|ANY|SOME|DISTINCT)\\b)(?:"
+                + "\\b[a-zA-Z_]\\w*\\s*\\((?:[^()]++|\\([^()]*+\\))*+\\)"
+                + "|\\b[a-zA-Z_][a-zA-Z0-9_.]*\\b"
+                + "|\"[^\"]+\""
+                + "|(?<![\\w.])(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?"
+                + "|\\((?:[^()]++|\\([^()]*+\\))*+\\)"
+                + "|\\?"
+                + ")";
         // number literal with a sign that cannot be a binary operator, as nothing or an operator, a comma, an opening
         // parenthesis or a keyword comes before; Access reads it as one negative number, so -2^2 is 4, but -(2)^2 is -4
-        private static final String          SIGNED_NUMBER_REGEX        =
-                "(?<=(?:^|[(,=<>+\\-*/&^\\\\]|\\b(?i:SELECT|WHERE|AND|OR|NOT|WHEN|THEN|ELSE|ON|HAVING|SET|VALUES|BY|IN|LIKE"
-              + "|BETWEEN|IS|MOD|RETURN))\\s{0,20})[+-](?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
+        private static final String SIGNED_NUMBER_REGEX =
+            "(?<=(?:^|[(,=<>+\\-*/&^\\\\]|\\b(?i:SELECT|WHERE|AND|OR|NOT|WHEN|THEN|ELSE|ON|HAVING|SET|VALUES|BY|IN|LIKE"
+                + "|BETWEEN|IS|MOD|RETURN))\\s{0,20})[+-](?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
         // operands joined by * and /, which bind stronger than Mod and \; only a term on the right of an operator may
         // start with a sign
-        private static final String          TERM_REGEX                 =
+        private static final String TERM_REGEX =
             OPERAND_REGEX + "(?:\\s*[*/]\\s*[+-]?\\s*" + OPERAND_REGEX + ")*+";
 
-        private static final Pattern         POWER_OPERATION            = Pattern.compile(
+        private static final Pattern POWER_OPERATION  = Pattern.compile(
             "(" + SIGNED_NUMBER_REGEX + '|' + OPERAND_REGEX + ")\\s*\\^\\s*([+-]?\\s*" + OPERAND_REGEX + ")");
-        private static final Pattern         MOD_OPERATION              = Pattern.compile(
+        private static final Pattern MOD_OPERATION    = Pattern.compile(
             "(" + TERM_REGEX + ")\\s+MOD\\s+([+-]?\\s*" + TERM_REGEX + ")", Pattern.CASE_INSENSITIVE);
-        private static final Pattern         INTEGER_DIVISION           = Pattern.compile(
+        private static final Pattern INTEGER_DIVISION = Pattern.compile(
             "(" + TERM_REGEX + ")\\s*\\\\\\s*([+-]?\\s*" + TERM_REGEX + ")");
 
         private Patterns() {
         }
     }
 
-    private static final String              NAME_PAT                       = "(([_a-zA-Z0-9])+|\\[([^\\]])*\\]|`([^`])*`)";
-    private static final int                 NAME_PAT_STEP                  = 4;
-    private static final String              UNION                          = "(;)(\\s*)((?i)UNION)(\\s*)";
-    private static final String              BACKTICK                       = "(`)([^`]*)(`)";
-    private static final String              DELETE_ALL                     = "((?i)DELETE\\s+)(\\*)(\\s+(?i)FROM\\s+)";
-    private static final String              PARAMETERS                     = "(?i)PARAMETERS([^;]*);";
-    private static final String              BIG_BANG                       = "1899-12-30";
-    private static final List<String>        KEYWORDS_LIST                  = List.of(
+    private static final String       NAME_PAT          = "(([_a-zA-Z0-9])+|\\[([^\\]])*\\]|`([^`])*`)";
+    private static final int          NAME_PAT_STEP     = 4;
+    private static final String       UNION             = "(;)(\\s*)((?i)UNION)(\\s*)";
+    private static final String       BACKTICK          = "(`)([^`]*)(`)";
+    private static final String       DELETE_ALL        = "((?i)DELETE\\s+)(\\*)(\\s+(?i)FROM\\s+)";
+    private static final String       PARAMETERS        = "(?i)PARAMETERS([^;]*);";
+    private static final String       BIG_BANG          = "1899-12-30";
+    private static final List<String> KEYWORDS_LIST     = List.of(
         "ALL", "ALTER", "AND", "ANY", "AS", "AT", "AVG", "BETWEEN", "BOTH", "BY", "CALL", "CASE", "CAST", "CHECK", "COALESCE", "CONSTRAINT",
         "CONVERT", "CORRESPONDING", "COUNT", "CREATE", "CROSS", "DEFAULT", "DISTINCT", "DO", "DROP", "ELSE", "END", "EVERY", "EXCEPT", "EXISTS",
         "FOR", "FOREIGN", "FROM", "FULL", "GRANT", "GROUP", "HAVING", "IN", "INNER", "INTERSECT", "INTO", "IS", "JOIN", "LEADING", "LEAVE",
         "LEFT", "LIKE", "MAX", "MIN", "NATURAL", "NOT", "NULLIF", "ON", "OR", "ORDER", "OUTER", "PRIMARY", "REFERENCES", "RIGHT", "ROW",
         "SELECT", "SET", "SOME", "STDDEV_POP", "STDDEV_SAMP", "SUM", "TABLE", "THEN", "TO", "TRAILING", "TRIGGER", "UNION", "UNIQUE",
         "USER", "USING", "VALUES", "VAR_POP", "VAR_SAMP", "WHEN", "WHERE", "WITH");
-    private static final Pattern             PAT_KEYWORD_ALIAS              = Pattern.compile(
+    private static final Pattern      PAT_KEYWORD_ALIAS = Pattern.compile(
         "(\\s+AS\\s+)("
-        + KEYWORDS_LIST.stream()
-            .filter(s -> !"SELECT".equals(s))
-            .collect(Collectors.joining("|"))
-        + ")(\\W)", Pattern.CASE_INSENSITIVE);
+            + KEYWORDS_LIST.stream()
+                .filter(s -> !"SELECT".equals(s))
+                .collect(Collectors.joining("|"))
+            + ")(\\W)",
+        Pattern.CASE_INSENSITIVE);
 
-    private static final String              DOUBLE_DIVISION                = " * CAST(1 AS DOUBLE) / ";
-    public static final String               DATE_ACCESS_FORMAT             = "(0[1-9]|[1-9]|1[012])/(0[1-9]|[1-9]|[12]\\d|3[01])/(\\d\\d\\d\\d)";
-    public static final String               DATE_FORMAT                    = "(\\d\\d\\d\\d)-(0[1-9]|[1-9]|1[012])-(0[1-9]|[1-9]|[12]\\d|3[01])";
-    public static final String               HHMMSS_ACCESS_FORMAT           = "(\\d|0\\d|1\\d|2[0-4]):(\\d|[0-5]\\d):(\\d|[0-5]\\d)";
-    public static final String               HHMMSS_FORMAT                  = "(\\d|0\\d|1\\d|2[0-4]):(\\d|[0-5]\\d):([0-5]\\d|\\d)";
+    private static final String DOUBLE_DIVISION      = " * CAST(1 AS DOUBLE) / ";
+    public static final String  DATE_ACCESS_FORMAT   = "(0[1-9]|[1-9]|1[012])/(0[1-9]|[1-9]|[12]\\d|3[01])/(\\d\\d\\d\\d)";
+    public static final String  DATE_FORMAT          = "(\\d\\d\\d\\d)-(0[1-9]|[1-9]|1[012])-(0[1-9]|[1-9]|[12]\\d|3[01])";
+    public static final String  HHMMSS_ACCESS_FORMAT = "(\\d|0\\d|1\\d|2[0-4]):(\\d|[0-5]\\d):(\\d|[0-5]\\d)";
+    public static final String  HHMMSS_FORMAT        = "(\\d|0\\d|1\\d|2[0-4]):(\\d|[0-5]\\d):([0-5]\\d|\\d)";
 
-    private static final List<String>        PROCEDURE_KEYWORDS             = List.of("NEW", "ROW");
+    private static final List<String> PROCEDURE_KEYWORDS  = List.of("NEW", "ROW");
     /** Keywords that end an operand of the concatenation operator &amp;. */
-    private static final Set<String>         CONCAT_BOUNDARIES              = Set.of("SELECT", "FROM", "WHERE", "AND",
+    private static final Set<String>  CONCAT_BOUNDARIES   = Set.of("SELECT", "FROM", "WHERE", "AND",
         "OR", "NOT", "AS", "ON", "CASE", "WHEN", "THEN", "ELSE", "END", "HAVING", "GROUP", "ORDER", "BY", "LIKE", "BETWEEN",
         "IS", "IN", "VALUES", "SET", "UNION", "JOIN", "INNER", "LEFT", "RIGHT", "OUTER", "INTO", "ASC", "DESC", "LIMIT",
         "TOP", "DISTINCT", "ALL", "EXISTS", "ESCAPE");
     /** Keywords that follow the FROM clause, so a SELECT without FROM ends before them. */
-    private static final List<String>        SELECT_END_KEYWORDS            = List.of("WHERE", "GROUP", "HAVING", "ORDER",
+    private static final List<String> SELECT_END_KEYWORDS = List.of("WHERE", "GROUP", "HAVING", "ORDER",
         "UNION", "INTERSECT", "EXCEPT");
     /** Functions that return a time of day, which Access adds to a date like a number. */
-    private static final List<String>        TIME_FUNCTIONS                 = List.of("TimeSerial", "TimeValue", "Time");
+    private static final List<String> TIME_FUNCTIONS      = List.of("TimeSerial", "TimeValue", "Time");
     /** Operators that make an IIf condition logical, see {@link #wrapIifConditions(String)}. */
-    private static final List<String>        LOGICAL_OPERATORS              = List.of("AND", "OR", "NOT", "IS", "IN", "BETWEEN",
+    private static final List<String> LOGICAL_OPERATORS   = List.of("AND", "OR", "NOT", "IS", "IN", "BETWEEN",
         "LIKE");
     /** Access time literals become timestamps on this day, see {@link #convertDateLiterals(String)}. */
-    private static final String              TIME_LITERAL_START             = "Timestamp'" + BIG_BANG + " ";
+    private static final String       TIME_LITERAL_START  = "Timestamp'" + BIG_BANG + " ";
     // shared by all connections and filled while loading databases and converting statements, so they must be
     // thread-safe; the list is read on every conversion and rarely changed, hence copy-on-write
-    private static final List<String>        WHITE_SPACED_TABLE_NAMES       = new CopyOnWriteArrayList<>();
-    private static final Set<String>         ESCAPED_IDENTIFIERS            = ConcurrentHashMap.newKeySet();
-    private static final Set<String>         ALREADY_ESCAPED_IDENTIFIERS    = ConcurrentHashMap.newKeySet();
-    private static final Set<String>         APOSTROPHISED_NAMES            = ConcurrentHashMap.newKeySet();
-    private static final Set<String>         WORKAROUND_FUNCTIONS           = ConcurrentHashMap.newKeySet();
+    private static final List<String> WHITE_SPACED_TABLE_NAMES    = new CopyOnWriteArrayList<>();
+    private static final Set<String>  ESCAPED_IDENTIFIERS         = ConcurrentHashMap.newKeySet();
+    private static final Set<String>  ALREADY_ESCAPED_IDENTIFIERS = ConcurrentHashMap.newKeySet();
+    private static final Set<String>  APOSTROPHISED_NAMES         = ConcurrentHashMap.newKeySet();
+    private static final Set<String>  WORKAROUND_FUNCTIONS        = ConcurrentHashMap.newKeySet();
 
     /** Name of an Access table Dual in HSQLDB, whose own table DUAL always wins in Oracle syntax mode. */
-    private static final String              DUAL_TABLE_NAME                = "DUAL_13031971";
+    private static final String DUAL_TABLE_NAME = "DUAL_13031971";
 
-    private static boolean                   dualUsedAsTableName            = false;
+    private static boolean dualUsedAsTableName = false;
 
     private SQLConverter() {
     }
@@ -602,7 +603,7 @@ public final class SQLConverter {
         sql = sqlN + sqle;
         for (String escaped : hs) {
             sql = sql.replaceAll("\\[" + escaped.substring(1, escaped.length() - 1) + "\\]",
-                    escaped.replaceAll("['\"]", ""));
+                escaped.replaceAll("['\"]", ""));
         }
         return sql;
     }
@@ -659,24 +660,24 @@ public final class SQLConverter {
         // a time without seconds like in #2026-01-01 23:59# gets seconds, which the patterns below require
         sql = Patterns.DATE_NO_SECONDS.matcher(sql).replaceAll("#$1$2:00$3#");
         sql = sql.replaceAll("#" + DATE_ACCESS_FORMAT + "#", "Timestamp('$3-$1-$2 00:00:00')")
-                // FORMAT MM/dd/yyyy
-                .replaceAll("#" + DATE_ACCESS_FORMAT + "\\s*(" + HHMMSS_ACCESS_FORMAT + ")#", "Timestamp0('$3-$1-$2 $4')")
+            // FORMAT MM/dd/yyyy
+            .replaceAll("#" + DATE_ACCESS_FORMAT + "\\s*(" + HHMMSS_ACCESS_FORMAT + ")#", "Timestamp0('$3-$1-$2 $4')")
 
-                .replaceAll("#" + DATE_ACCESS_FORMAT + "\\s*(" + HHMMSS_ACCESS_FORMAT + ")\\s*(?i)AM#", "Timestamp0('$3-$1-$2 $4')")
+            .replaceAll("#" + DATE_ACCESS_FORMAT + "\\s*(" + HHMMSS_ACCESS_FORMAT + ")\\s*(?i)AM#", "Timestamp0('$3-$1-$2 $4')")
 
-                .replaceAll("#" + DATE_ACCESS_FORMAT + "\\s*(" + HHMMSS_ACCESS_FORMAT + ")\\s*(?i)PM#", "(Timestamp0('$3-$1-$2 $4')+ 12 Hour) ")
-                // FORMAT yyyy-MM-dd
-                .replaceAll("#" + DATE_FORMAT + "#", "Timestamp0('$1-$2-$3 00:00:00')")
+            .replaceAll("#" + DATE_ACCESS_FORMAT + "\\s*(" + HHMMSS_ACCESS_FORMAT + ")\\s*(?i)PM#", "(Timestamp0('$3-$1-$2 $4')+ 12 Hour) ")
+            // FORMAT yyyy-MM-dd
+            .replaceAll("#" + DATE_FORMAT + "#", "Timestamp0('$1-$2-$3 00:00:00')")
 
-                .replaceAll("#" + DATE_FORMAT + "\\s*(" + HHMMSS_ACCESS_FORMAT + ")#", "Timestamp0('$1-$2-$3 $4')")
+            .replaceAll("#" + DATE_FORMAT + "\\s*(" + HHMMSS_ACCESS_FORMAT + ")#", "Timestamp0('$1-$2-$3 $4')")
 
-                .replaceAll("#" + DATE_FORMAT + "\\s*(" + HHMMSS_ACCESS_FORMAT + ")\\s*(?i)AM#", "Timestamp0('$1-$2-$3 $4')")
+            .replaceAll("#" + DATE_FORMAT + "\\s*(" + HHMMSS_ACCESS_FORMAT + ")\\s*(?i)AM#", "Timestamp0('$1-$2-$3 $4')")
 
-                .replaceAll("#" + DATE_FORMAT + "\\s*(" + HHMMSS_ACCESS_FORMAT + ")\\s*(?i)PM#", "(Timestamp0('$1-$2-$3 $4')+ 12 Hour)")
+            .replaceAll("#" + DATE_FORMAT + "\\s*(" + HHMMSS_ACCESS_FORMAT + ")\\s*(?i)PM#", "(Timestamp0('$1-$2-$3 $4')+ 12 Hour)")
 
-                .replaceAll("#(" + HHMMSS_ACCESS_FORMAT + ")#", "Timestamp'" + BIG_BANG + " $1'")
-                .replaceAll("#(" + HHMMSS_ACCESS_FORMAT + ")\\s*(?i)AM#", "Timestamp'" + BIG_BANG + " $1'")
-                .replaceAll("#(" + HHMMSS_ACCESS_FORMAT + ")\\s*(?i)PM#", "(Timestamp'" + BIG_BANG + " $1'+ 12 Hour)");
+            .replaceAll("#(" + HHMMSS_ACCESS_FORMAT + ")#", "Timestamp'" + BIG_BANG + " $1'")
+            .replaceAll("#(" + HHMMSS_ACCESS_FORMAT + ")\\s*(?i)AM#", "Timestamp'" + BIG_BANG + " $1'")
+            .replaceAll("#(" + HHMMSS_ACCESS_FORMAT + ")\\s*(?i)PM#", "(Timestamp'" + BIG_BANG + " $1'+ 12 Hour)");
 
         return sql;
     }
@@ -1359,7 +1360,7 @@ public final class SQLConverter {
                 subs = "\"";
             }
             sql = convertResidualSql(sql.substring(0, init)) + subs + content + subs
-                    + convertIdentifiers(sql.substring(end + 1));
+                + convertIdentifiers(sql.substring(end + 1));
         } else {
             sql = convertResidualSql(sql);
         }
@@ -1375,12 +1376,12 @@ public final class SQLConverter {
             return ".";
         }
         return replaceExclamationPoints(
-                replaceDigitStartingIdentifiers(Patterns.UNDERSCORE_IDENTIFIERS.matcher(sql).replaceAll("$1Z$2$3")));
+            replaceDigitStartingIdentifiers(Patterns.UNDERSCORE_IDENTIFIERS.matcher(sql).replaceAll("$1Z$2$3")));
     }
 
     private static String convertSQLTokens(String sql) {
         return convertDeleteAll(replaceWorkAroundFunctions(
-                convertOwnerAccess(replaceDistinctRow(convertYesNo(convertDivision(sql))))));
+            convertOwnerAccess(replaceDistinctRow(convertYesNo(convertDivision(sql))))));
     }
 
     /**
@@ -1402,7 +1403,7 @@ public final class SQLConverter {
             String prefix = isExponentLiteral(m.group(2), m.group(3)) ? "" : "Z_";
             String build = m.group(1) + prefix + m.group(2);
             sql = sql.substring(0, m.start()) + build
-                    + replaceDigitStartingIdentifiers(m.group(3) + sql.substring(m.end()));
+                + replaceDigitStartingIdentifiers(m.group(3) + sql.substring(m.end()));
         }
 
         return sql;
@@ -1615,7 +1616,7 @@ public final class SQLConverter {
         typeDecl = " " + typeDecl + " "; // padding for a generic RE use
         for (Map.Entry<String, String> entry : TypesMap.getAccess2HsqlTypesMap().entrySet()) {
             typeDecl = typeDecl.replaceAll("(\\s+)((?i)" + entry.getKey() + ")([\\s\\(]+)",
-                    "$1" + entry.getValue() + "$3");
+                "$1" + entry.getValue() + "$3");
         }
         return Patterns.DEFAULT_VARCHAR_0.matcher(typeDecl).replaceAll("$1VARCHAR(255)$2");
     }
@@ -1640,8 +1641,8 @@ public final class SQLConverter {
         String exprTypesTranslate = "(?i)_(\\W)";
         for (Map.Entry<String, String> entry : types2Convert.entrySet()) {
             sql = sql.replaceAll("([,\\(]\\s*)" + exprTypesTranslate.replace("_", entry.getKey()), "$1___" + entry.getKey() + "___$2")
-                     .replaceAll("(\\W)" + exprTypesTranslate.replace("_", entry.getKey()), "$1" + entry.getValue() + "$2")
-                     .replaceAll("(\\W)" + exprTypesTranslate.replace("_", "___" + entry.getKey() + "___"), "$1" + entry.getKey() + "$2");
+                .replaceAll("(\\W)" + exprTypesTranslate.replace("_", entry.getKey()), "$1" + entry.getValue() + "$2")
+                .replaceAll("(\\W)" + exprTypesTranslate.replace("_", "___" + entry.getKey() + "___"), "$1" + entry.getKey() + "$2");
         }
         sql = Patterns.DEFAULT_VARCHAR.matcher(sql).replaceAll("$1VARCHAR(255)$2");
         sql = unmaskQuoted(sql, quoted);
@@ -1720,8 +1721,8 @@ public final class SQLConverter {
         Matcher matcher = Patterns.FIND_LIKE.matcher(sql);
         if (matcher.find()) {
             return sql.substring(0, matcher.start(1))
-                    + convertLike(matcher.group(1), matcher.group(2), matcher.group(3), matcher.group(4))
-                    + convertLike(sql.substring(matcher.end(0)));
+                + convertLike(matcher.group(1), matcher.group(2), matcher.group(3), matcher.group(4))
+                + convertLike(sql.substring(matcher.end(0)));
         } else {
             return sql;
         }
@@ -1744,17 +1745,17 @@ public final class SQLConverter {
 
         return likeContent
 
-        // 1. Handle Access-specific escapes with tilde (~)
+            // 1. Handle Access-specific escapes with tilde (~)
             .replace("~*", "*").replace("~#", "#").replace("~_", "_")
             .replace("~[", "\\[")
 
-        // 2. Handle standard wildcards, but only if not escaped
+            // 2. Handle standard wildcards, but only if not escaped
             .replace("#", "\\d")
             .replace("*", ".*")
             .replace('?', '.')
             .replace('_', '.')
 
-        // 3. Handle character classes and negation
+            // 3. Handle character classes and negation
             .replaceAll("\\[\\!([^\\]]+)\\]", "[^$1]"); // handles [!abc], [!1-9] etc.
     }
 
@@ -1773,7 +1774,7 @@ public final class SQLConverter {
         not = not.isEmpty() ? "" : " NOT ";
         if (i >= 0 || Patterns.ACCESS_LIKE_CHARINTERVAL.matcher(likeContent).find()) {
             return not + "REGEXP_MATCHES(" + conditionField + ",'" + convertToRegexMatches(likeContent) + "')" + closePar
-                    + " ";
+                + " ";
         }
         return " " + conditionField + closePar + not + " like '" + convertToLikeCondition(likeContent) + "'";
     }
@@ -1844,7 +1845,7 @@ public final class SQLConverter {
             int foi = firstOperandIndex(sql, i);
             int loi = i + secondOperandIndex(sql, i) + 1;
             sql = sql.substring(0, foi) + " (power(" + sql.substring(foi, i) + "," + sql.substring(i + 1, loi + 1)
-                    + "))" + sql.substring(loi + 1);
+                + "))" + sql.substring(loi + 1);
         }
 
         return sql;

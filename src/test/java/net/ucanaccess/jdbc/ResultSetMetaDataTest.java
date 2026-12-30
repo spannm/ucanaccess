@@ -57,7 +57,7 @@ class ResultSetMetaDataTest extends UcanaccessBaseTest {
         // showSchema applies to the database as opened by its first connection
         ucanaccess.close();
         try (Connection conn = buildConnection().withDbPath(getFileAccDb()).withProp(Property.showSchema, showSchema)
-                .build();
+            .build();
              Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
             ResultSetMetaData rsmd = rs.getMetaData();

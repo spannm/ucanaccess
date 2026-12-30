@@ -48,7 +48,7 @@ public abstract class TriggerBase implements org.hsqldb.Trigger {
             Database db = conn.getDbIO();
             for (String cand : db.getTableNames()) {
                 if (SQLConverter.preEscapingIdentifier(cand).equals(tableName)
-                        || SQLConverter.escapeIdentifier(cand).equals(tableName)) {
+                    || SQLConverter.escapeIdentifier(cand).equals(tableName)) {
                     t = new UcanaccessTable(db.getTable(cand), cand);
                     break;
                 }

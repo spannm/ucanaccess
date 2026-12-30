@@ -52,10 +52,10 @@ public class DDLCommandEnlist {
                 for (int i = 1; i <= rsmd.getColumnCount(); i++) {
                     if (rsmd.getColumnName(i).equals(rsmd.getColumnLabel(i))) {
                         columnMap.put(mt.getEscapedColumnName(rsmd.getTableName(i), rsmd.getColumnName(i)),
-                                rsmd.getColumnLabel(i));
+                            rsmd.getColumnLabel(i));
                     } else {
                         columnMap.put(SQLConverter.preEscapingIdentifier(rsmd.getColumnLabel(i)),
-                                rsmd.getColumnLabel(i));
+                            rsmd.getColumnLabel(i));
                     }
                 }
                 c4io = new CreateTableCommand(tn, execId, columnMap);
@@ -73,33 +73,33 @@ public class DDLCommandEnlist {
 
     public void enlistDDLCommand(String sql, DDLType ddlType) throws SQLException {
         switch (ddlType) {
-        case CREATE_TABLE:
-        case CREATE_TABLE_AS_SELECT:
-            enlistCreateTable(sql, ddlType);
-            break;
-        case DROP_TABLE:
-            enlistDropTable(sql, ddlType);
-            break;
-        case ALTER_RENAME:
-            enlistAlterRename(sql, ddlType);
-            break;
-        case ADD_COLUMN:
-            enlistAddColumn(sql, ddlType);
-            break;
-        case CREATE_INDEX:
-            enlistCreateIndex(sql, ddlType);
-            break;
-        case CREATE_PRIMARY_KEY:
-            enlistCreatePrimaryKey(sql, ddlType);
-            break;
-        case CREATE_FOREIGN_KEY:
-            enlistCreateForeignKey(sql, ddlType);
-            break;
-        case DROP_FOREIGN_KEY:
-            enlistDropForeignKey(sql, ddlType);
-            break;
-        default:
-            break;
+            case CREATE_TABLE:
+            case CREATE_TABLE_AS_SELECT:
+                enlistCreateTable(sql, ddlType);
+                break;
+            case DROP_TABLE:
+                enlistDropTable(sql, ddlType);
+                break;
+            case ALTER_RENAME:
+                enlistAlterRename(sql, ddlType);
+                break;
+            case ADD_COLUMN:
+                enlistAddColumn(sql, ddlType);
+                break;
+            case CREATE_INDEX:
+                enlistCreateIndex(sql, ddlType);
+                break;
+            case CREATE_PRIMARY_KEY:
+                enlistCreatePrimaryKey(sql, ddlType);
+                break;
+            case CREATE_FOREIGN_KEY:
+                enlistCreateForeignKey(sql, ddlType);
+                break;
+            case DROP_FOREIGN_KEY:
+                enlistDropForeignKey(sql, ddlType);
+                break;
+            default:
+                break;
         }
     }
 
@@ -109,7 +109,7 @@ public class DDLCommandEnlist {
         String referencedTable = ddlType.getThirdDBObjectName(sql);
         String execId = UcanaccessConnection.getBoundExecId();
         CreateForeignKeyCommand c4io =
-                new CreateForeignKeyCommand(tableName, referencedTable, execId, relationshipName);
+            new CreateForeignKeyCommand(tableName, referencedTable, execId, relationshipName);
         UcanaccessConnection ac = UcanaccessConnection.requireBoundConnection();
         ac.add(c4io);
         if (!ac.getAutoCommit()) {
@@ -165,7 +165,7 @@ public class DDLCommandEnlist {
         checkForOutOfPlaceNotNull(sql);
         UcanaccessConnection ac = UcanaccessConnection.requireBoundConnection();
         AddColumnCommand c4io = new AddColumnCommand(tableName, columnName, execId, columnMap, types,
-                defaults, notNulls);
+            defaults, notNulls);
         ac.add(c4io);
         if (!ac.getAutoCommit()) {
             ac.commit();
@@ -223,7 +223,7 @@ public class DDLCommandEnlist {
         colDecls = checkEscaped("[", "]", colDecls, tknt);
         colDecls = checkEscaped("`", "`", colDecls, tknt);
         String escaped = SQLConverter.isListedAsKeyword(colDecls[0]) ? colDecls[0].toUpperCase(Locale.ROOT)
-                : SQLConverter.basicEscapingIdentifier(colDecls[0]);
+            : SQLConverter.basicEscapingIdentifier(colDecls[0]);
         columnMap.put(escaped, colDecls[0]);
 
         boolean reset = false;
@@ -247,8 +247,8 @@ public class DDLCommandEnlist {
         }
 
         if ((colDecls.length > 2 || (reset && colDecls.length == 2))
-                && "not".equalsIgnoreCase(colDecls[colDecls.length - 2])
-                && "null".equalsIgnoreCase(colDecls[colDecls.length - 1])) {
+            && "not".equalsIgnoreCase(colDecls[colDecls.length - 2])
+            && "null".equalsIgnoreCase(colDecls[colDecls.length - 1])) {
             notNullList.add(true);
         } else if (!decDef) {
             notNullList.add(false);

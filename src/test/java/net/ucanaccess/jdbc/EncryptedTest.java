@@ -27,7 +27,7 @@ class EncryptedTest extends UcanaccessBaseFileTest {
     @Test
     void connect_correctPassword_readsTables() throws Exception {
         try (UcanaccessConnection conn = buildConnection().withDbPath(getAccessTempPath()).withPassword("Test123").build();
-            ResultSet rs = conn.getMetaData().getTables(null, null, "%", new String[] {"TABLE"})) {
+             ResultSet rs = conn.getMetaData().getTables(null, null, "%", new String[] {"TABLE"})) {
             List<String> tables = new ArrayList<>();
             while (rs.next()) {
                 tables.add(rs.getString("TABLE_NAME"));
@@ -107,8 +107,8 @@ class EncryptedTest extends UcanaccessBaseFileTest {
     void connect_unencryptedWithPasswordWhileLoaded_acceptsAnyPassword() throws Exception {
         String dbPath = createTempFileName(getClass().getSimpleName(), ".accdb").getAbsolutePath();
         try (UcanaccessConnection conn = buildConnection().withDbPath(dbPath).withNewDatabaseVersion(AccessVersion.V2016)
-                .withPassword("any").build();
-            UcanaccessConnection second = buildConnection().withDbPath(dbPath).withPassword("other").build()) {
+            .withPassword("any").build();
+             UcanaccessConnection second = buildConnection().withDbPath(dbPath).withPassword("other").build()) {
             assertThat(second.getDbIO()).isSameAs(conn.getDbIO());
         }
     }

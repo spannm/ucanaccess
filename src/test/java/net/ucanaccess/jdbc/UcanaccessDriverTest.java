@@ -67,7 +67,7 @@ class UcanaccessDriverTest extends UcanaccessBaseTest {
         File dbFile = new File(getAccessTempPath());
         String alias = String.join(File.separator, dbFile.getParent(), ".", dbFile.getName());
         try (UcanaccessConnection conn = buildConnection().withDbPath(dbFile.getPath()).build();
-            UcanaccessConnection aliasConn = buildConnection().withDbPath(alias).build()) {
+             UcanaccessConnection aliasConn = buildConnection().withDbPath(alias).build()) {
             assertThat(aliasConn.getDbIO()).isSameAs(conn.getDbIO());
         }
     }

@@ -25,7 +25,7 @@ class MetaDataParameterizedTest extends UcanaccessBaseFileTest {
         dumpQueryResult("SELECT * FROM [健康]");
         st.execute("CREATE TABLE [123456 nn%&/健康] ([q3¹²³¼½¾ß€ Ð×ÝÞðýþäüöß] AUTOINCREMENT PRIMARY KEY, [Sometime I wonder who I am ] text, "
             + "[Πλήθος Αντιγράφων] CURRENCY, [ជំរាបសួរ] CURRENCY, [ЗДОРОВЫЙ] CURRENCY, [健康] CURRENCY, [健康な] CURRENCY, "
-                        + "[किआओ ] CURRENCY DEFAULT 12.88, [11q3 ¹²³¼½¾ß€] TEXT(2), UNIQUE ([किआओ ] ,[健康な]) )");
+            + "[किआओ ] CURRENCY DEFAULT 12.88, [11q3 ¹²³¼½¾ß€] TEXT(2), UNIQUE ([किआओ ] ,[健康な]) )");
         st.execute("INSERT INTO [123456 nn%&/健康] ([Sometime I wonder who I am ], [Πλήθος Αντιγράφων], [健康], [健康な], [किआओ ] ) "
             + "VALUES('I''m a wonderful forty', 10.56, 10.33, 13, 14)");
         PreparedStatement ps = ucanaccess.prepareStatement("SELECT * FROM [123456 nn%&/健康]",
@@ -42,15 +42,15 @@ class MetaDataParameterizedTest extends UcanaccessBaseFileTest {
         assertThatThrownBy(() -> st.execute(
             "INSERT INTO [123456 nn%&/健康] ([Sometime I wonder who I am ], [Πλήθος Αντιγράφων], [健康], [किआओ ], 健康な) "
                 + "VALUES('I''m a wonderful forty', 11, 11, 14, 13)"))
-                    .isInstanceOf(UcanaccessSQLException.class)
-                    .hasMessageContaining("integrity constraint violation: unique constraint or index violation");
+            .isInstanceOf(UcanaccessSQLException.class)
+            .hasMessageContaining("integrity constraint violation: unique constraint or index violation");
         st.execute("INSERT INTO [123456 nn%&/健康] ([Sometime I wonder who I am ], [Πλήθος Αντιγράφων], [健康], [किआओ ], [健康な]) "
             + "VALUES('I''m a wonderful forty',11,11,14.01,13)");
 
         assertThatThrownBy(() -> st.execute(
             "UPDATE [123456 nn%&/健康] SET [健康な]=13, [किआओ ]=14"))
-                .isInstanceOf(UcanaccessSQLException.class)
-                .hasMessageContaining("integrity constraint violation: unique constraint or index violation");
+            .isInstanceOf(UcanaccessSQLException.class)
+            .hasMessageContaining("integrity constraint violation: unique constraint or index violation");
 
         dumpQueryResult("SELECT * FROM [123456 nn%&/健康]");
 

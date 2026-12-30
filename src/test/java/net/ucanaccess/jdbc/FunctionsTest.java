@@ -618,7 +618,7 @@ class FunctionsTest extends UcanaccessBaseTest {
     void testSecondReturnsInteger(AccessVersion accessVersion) throws Exception {
         init(accessVersion);
         try (UcanaccessStatement st = ucanaccess.createStatement();
-            ResultSet rs = st.executeQuery("SELECT Second(#10:42:58 PM#) FROM t_funcs")) {
+             ResultSet rs = st.executeQuery("SELECT Second(#10:42:58 PM#) FROM t_funcs")) {
             assertThat(rs.next()).isTrue();
             assertThat(rs.getObject(1)).isEqualTo(58);
         }
@@ -835,7 +835,7 @@ class FunctionsTest extends UcanaccessBaseTest {
     void testRnd(AccessVersion accessVersion) throws Exception {
         init(accessVersion);
         try (UcanaccessStatement st = ucanaccess.createStatement();
-            ResultSet rs = st.executeQuery("SELECT rnd() FROM t_funcs")) {
+             ResultSet rs = st.executeQuery("SELECT rnd() FROM t_funcs")) {
             assertThat(rs.next()).isTrue();
             assertThat(rs.getDouble(1)).isBetween(0d, 1d);
         }

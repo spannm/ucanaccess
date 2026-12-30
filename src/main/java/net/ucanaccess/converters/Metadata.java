@@ -20,9 +20,9 @@ import java.util.stream.Stream;
 
 public class Metadata {
 
-    private static final Logger LOGGER  = System.getLogger(Metadata.class.getName());
+    private static final Logger LOGGER = System.getLogger(Metadata.class.getName());
 
-    private static final String SCHEMA  = "CREATE SCHEMA UCA_METADATA AUTHORIZATION DBA";
+    private static final String SCHEMA = "CREATE SCHEMA UCA_METADATA AUTHORIZATION DBA";
 
     private static final String TABLES  =
         "CREATE TABLE UCA_METADATA.TABLES(TABLE_ID INTEGER IDENTITY, TABLE_NAME LONGVARCHAR, "
@@ -31,7 +31,7 @@ public class Metadata {
         "CREATE MEMORY TABLE UCA_METADATA.COLUMNS(COLUMN_ID INTEGER IDENTITY, COLUMN_NAME LONGVARCHAR, ESCAPED_COLUMN_NAME LONGVARCHAR, "
             + "ORIGINAL_TYPE VARCHAR(20), COLUMN_DEF LONGVARCHAR, IS_GENERATEDCOLUMN VARCHAR(3), TABLE_ID INTEGER, UNIQUE(TABLE_ID, COLUMN_NAME) )";
 
-    private static final String PROP    =
+    private static final String PROP =
         "CREATE MEMORY TABLE UCA_METADATA.PROP(NAME LONGVARCHAR PRIMARY KEY, MAX_LEN INTEGER, DEFAULT_VALUE VARCHAR(500), DESCRIPTION LONGVARCHAR)";
 
     /**
@@ -202,36 +202,36 @@ public class Metadata {
 
     }
 
-    private static final String COLUMNS_VIEW              =
+    private static final String COLUMNS_VIEW =
         "CREATE VIEW UCA_METADATA.COLUMNS_VIEW AS "
             + "SELECT t.TABLE_NAME, c.COLUMN_NAME,t.ESCAPED_TABLE_NAME, c.ESCAPED_COLUMN_NAME, c.COLUMN_DEF, c.IS_GENERATEDCOLUMN, "
             + "CASE WHEN c.ORIGINAL_TYPE IN ('COUNTER', 'GUID') THEN CAST('YES' AS VARCHAR(3)) ELSE CAST('NO' AS VARCHAR(3)) END AS IS_AUTOINCREMENT, c.ORIGINAL_TYPE "
             + "FROM UCA_METADATA.COLUMNS c INNER JOIN UCA_METADATA.TABLES t ON (t.TABLE_ID = c.TABLE_ID)";
 
-    private static final String FK                        =
+    private static final String FK =
         "ALTER TABLE UCA_METADATA.COLUMNS "
             + "ADD CONSTRAINT UCA_METADATA_FK FOREIGN KEY (TABLE_ID) REFERENCES UCA_METADATA.TABLES (TABLE_ID) ON DELETE CASCADE";
 
-    private static final String TABLE_RECORD              =
+    private static final String TABLE_RECORD  =
         "INSERT INTO UCA_METADATA.TABLES( TABLE_NAME,ESCAPED_TABLE_NAME, TYPE) VALUES(?,?,?)";
-    private static final String COLUMN_RECORD             =
+    private static final String COLUMN_RECORD =
         "INSERT INTO UCA_METADATA.COLUMNS(COLUMN_NAME,ESCAPED_COLUMN_NAME,ORIGINAL_TYPE, IS_GENERATEDCOLUMN,TABLE_ID) "
             + "VALUES(?,?,?,'NO',?)";
 
-    private static final String SELECT_COLUMN             =
+    private static final String SELECT_COLUMN =
         "SELECT DISTINCT c.COLUMN_NAME,c.ORIGINAL_TYPE IN('COUNTER', 'GUID') as IS_AUTOINCREMENT, c.ORIGINAL_TYPE='MONEY' as IS_CURRENCY "
             + "FROM UCA_METADATA.COLUMNS  c INNER JOIN UCA_METADATA.TABLES t "
             + "ON (t.TABLE_ID = c.TABLE_ID ) WHERE t.ESCAPED_TABLE_NAME=nvl(?,t.ESCAPED_TABLE_NAME) AND c.ESCAPED_COLUMN_NAME=? ";
 
-    private static final String SELECT_COLUMN_ESCAPED     =
+    private static final String SELECT_COLUMN_ESCAPED =
         "SELECT c.ESCAPED_COLUMN_NAME "
             + "FROM UCA_METADATA.COLUMNS c INNER JOIN UCA_METADATA.TABLES t "
             + "ON (t.TABLE_ID = c.TABLE_ID) WHERE t.TABLE_NAME=nvl(?,t.TABLE_NAME) AND c.COLUMN_NAME=?";
 
-    private static final String SELECT_TABLE_ESCAPED      =
+    private static final String SELECT_TABLE_ESCAPED =
         "SELECT ESCAPED_TABLE_NAME FROM UCA_METADATA.TABLES WHERE TABLE_NAME = ?";
 
-    private static final String SELECT_NATIVE_COLUMN_DEF  =
+    private static final String SELECT_NATIVE_COLUMN_DEF =
         "SELECT l.COLUMN_DEF FROM INFORMATION_SCHEMA.SYSTEM_COLUMNS l "
             + "INNER JOIN UCA_METADATA.COLUMNS c ON (UPPER(l.COLUMN_NAME) = UPPER(TRIM(BOTH '\"' FROM c.ESCAPED_COLUMN_NAME))) "
             + "INNER JOIN UCA_METADATA.TABLES t ON (t.TABLE_ID = c.TABLE_ID "
@@ -248,14 +248,14 @@ public class Metadata {
         "UPDATE UCA_METADATA.COLUMNS c SET c.IS_GENERATEDCOLUMN='YES' WHERE COLUMN_NAME=? "
             + " AND EXISTS(SELECT * FROM UCA_METADATA.TABLES t WHERE t.TABLE_NAME=? AND t.TABLE_ID=c.TABLE_ID)";
 
-    private static final String SELECT_COLUMNS            =
+    private static final String SELECT_COLUMNS =
         "SELECT DISTINCT c.COLUMN_NAME,c.ORIGINAL_TYPE IN('COUNTER', 'GUID') as IS_AUTOINCREMENT, c.ORIGINAL_TYPE='MONEY' as IS_CURRENCY "
             + "FROM UCA_METADATA.COLUMNS  c INNER JOIN UCA_METADATA.TABLES t "
             + "ON (t.TABLE_ID = c.TABLE_ID ) WHERE t.ESCAPED_TABLE_NAME = nvl(?, t.ESCAPED_TABLE_NAME)";
-    private static final String RENAME                    =
+    private static final String RENAME         =
         "UPDATE UCA_METADATA.TABLES SET TABLE_NAME=?, ESCAPED_TABLE_NAME=? WHERE TABLE_NAME=?";
 
-    private final Connection    conn;
+    private final Connection conn;
 
     public Metadata(Connection conn) {
         this.conn = conn;

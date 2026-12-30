@@ -100,7 +100,7 @@ public class ParametricQuery {
             }
             String procedureName = SQLConverter.escapeIdentifier(qi.getName(), hsqldb);
             String procedure = "CREATE PROCEDURE " + procedureName + "(" + parameters + ") MODIFIES SQL DATA \n"
-                    + " BEGIN ATOMIC " + inside + "\n END";
+                + " BEGIN ATOMIC " + inside + "\n END";
 
             if (exec(procedure)) {
                 signature = qi.getName() + "(" + originalParameters + ")";
@@ -142,12 +142,12 @@ public class ParametricQuery {
             }
             String funName = qnn;
             String function = "CREATE FUNCTION " + funName + "(" + parameters + ") RETURNS " + "TABLE ("
-                    + getTableDefinition() + ") READS SQL DATA \n" + " RETURN (TABLE(" + inside + "));";
+                + getTableDefinition() + ") READS SQL DATA \n" + " RETURN (TABLE(" + inside + "));";
             if (!exec(function)) {
                 return;
             }
             String createView = "CREATE VIEW " + qnn + " AS SELECT * FROM TABLE(" + funName + "("
-                    + defaultParameterValues + "))";
+                + defaultParameterValues + "))";
 
             if (!exec(createView)) {
                 return;
@@ -176,7 +176,7 @@ public class ParametricQuery {
         for (int i = 1; i <= rsmd.getColumnCount(); i++) {
             String type = completeTypeName(rsmd.getColumnTypeName(i), rsmd.getPrecision(i), rsmd.getScale(i), false);
             sb.append(comma).append(SQLConverter.escapeIdentifier(rsmd.getColumnLabel(i), hsqldb)).append(" ")
-                    .append(type);
+                .append(type);
             comma = ",";
         }
         return sb.toString();
@@ -385,7 +385,7 @@ public class ParametricQuery {
                 if (index == pI.get(i - 1)) {
                     defPar.append(comma).append("NULL");
                     String type =
-                            completeTypeName(pmd.getParameterTypeName(i), pmd.getPrecision(i), pmd.getScale(i), true);
+                        completeTypeName(pmd.getParameterTypeName(i), pmd.getPrecision(i), pmd.getScale(i), true);
                     parS.append(comma).append(SQLConverter.escapeIdentifier(key, hsqldb)).append(" ").append(type);
                     comma = ",";
                     j++;
@@ -402,7 +402,7 @@ public class ParametricQuery {
                 String par1 = SQLConverter.preEscapingIdentifier(par.substring(1, par.length() - 1));
                 int index = sql.toUpperCase(Locale.ROOT).indexOf(par.toUpperCase(Locale.ROOT));
                 if (index >= 0 && ex.getMessage() != null && (ex.getMessage().toUpperCase(Locale.ROOT).endsWith(": " + par1)
-                        || ex.getMessage().toUpperCase(Locale.ROOT).contains(": " + par1 + " IN STATEMENT "))) {
+                    || ex.getMessage().toUpperCase(Locale.ROOT).contains(": " + par1 + " IN STATEMENT "))) {
                     sql = sql.replaceAll("(?i)" + Pattern.quote(par), "?");
                     psmp.put(par1, index);
                     parem.put(par1, par);

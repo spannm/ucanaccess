@@ -34,7 +34,7 @@ import java.util.concurrent.Future;
 @SuppressWarnings("checkstyle:MethodName")
 class FunctionsUnitTest extends AbstractBaseTest {
 
-    private static final String    DT1 = "2026-01-15 10:30:45";
+    private static final String DT1 = "2026-01-15 10:30:45";
     // both dates in winter time, so differences do not depend on daylight saving time
     private static final String    DT2 = "2027-02-20 12:45:45";
     private static final Timestamp TS1 = Timestamp.valueOf(DT1);
@@ -963,7 +963,7 @@ class FunctionsUnitTest extends AbstractBaseTest {
         ",     b,  x,   1, -1, -1, "
     })
     void replace_startCountAndCompare_replacesLikeAccess(String expression, String find, String replacement, int start, int count,
-        int compare, String expected) throws UcanaccessSQLException {
+            int compare, String expected) throws UcanaccessSQLException {
         assertThat(Functions.replace(expression, find, replacement, start, count, compare)).isEqualTo(expected);
     }
 

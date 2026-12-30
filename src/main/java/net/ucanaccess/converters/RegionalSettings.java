@@ -12,7 +12,7 @@ public final class RegionalSettings {
     private final ResourceBundle                 dateBundle;
     private final Locale                         locale;
     private boolean                              pointDateSeparator;
-    private final Map<SimpleDateFormat, Boolean> dateFormats = new LinkedHashMap<>();
+    private final Map<SimpleDateFormat, Boolean> dateFormats        = new LinkedHashMap<>();
     private final List<String>                   dateFormatPatterns = new ArrayList<>();
 
     RegionalSettings() {

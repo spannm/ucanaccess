@@ -17,7 +17,7 @@ import java.util.stream.IntStream;
 class MultiThreadAccessTest extends UcanaccessBaseTest {
     private static AtomicInteger intVal = new AtomicInteger(0);
 
-    private String               dbPath;
+    private String dbPath;
 
     @Override
     protected void init(AccessVersion accessVersion) throws SQLException {
@@ -56,7 +56,7 @@ class MultiThreadAccessTest extends UcanaccessBaseTest {
             UcanaccessStatement st = conn.createStatement();
             st.execute("INSERT INTO t_mta (id, descr) VALUES(" + intVal.incrementAndGet() + " ,'" + Thread.currentThread() + "')");
             PreparedStatement ps = conn.prepareStatement("SELECT * FROM t_mta", ResultSet.TYPE_FORWARD_ONLY,
-                    ResultSet.CONCUR_UPDATABLE, ResultSet.CLOSE_CURSORS_AT_COMMIT);
+                ResultSet.CONCUR_UPDATABLE, ResultSet.CLOSE_CURSORS_AT_COMMIT);
             ResultSet rs = ps.executeQuery();
             rs.next();
             rs.updateString(2, "" + Thread.currentThread());

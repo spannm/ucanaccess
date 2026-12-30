@@ -18,9 +18,9 @@ public abstract class ComplexBase implements Serializable {
     private static final long           serialVersionUID = 1L;
     public static final ComplexValue.Id CREATE_ID        = ComplexColumnInfoImpl.INVALID_ID;
 
-    private final int                   id;
-    private String                      tableName;
-    private String                      columnName;
+    private final int id;
+    private String    tableName;
+    private String    columnName;
 
     protected ComplexBase(ComplexValue.Id id, String tableName, String columnName) {
         this.id = id.get();

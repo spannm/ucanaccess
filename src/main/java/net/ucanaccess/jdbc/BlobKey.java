@@ -12,8 +12,8 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 public class BlobKey implements Serializable {
-    private static final long   serialVersionUID = -8580858159403159903L;
-    public static final int     MAX_SIZE         = 4096;
+    private static final long serialVersionUID = -8580858159403159903L;
+    public static final int   MAX_SIZE         = 4096;
 
     /** Classes a serialized key may contain: the key itself, its map and the Java types of primary key values. */
     private static final Set<Class<?>> ALLOWED_CLASSES = Set.of(BlobKey.class, HashMap.class, Map.Entry.class, String.class,

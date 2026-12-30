@@ -18,7 +18,7 @@ import java.util.UUID;
 
 public class TriggerAutoNumber extends TriggerBase {
     private static final String GUID_PATTERN =
-            "\\s*\\{?(\\p{XDigit}{8})-(\\p{XDigit}{4})-(\\p{XDigit}{4})-(\\p{XDigit}{4})-(\\p{XDigit}{12})\\}?\\s*";
+        "\\s*\\{?(\\p{XDigit}{8})-(\\p{XDigit}{4})-(\\p{XDigit}{4})-(\\p{XDigit}{4})-(\\p{XDigit}{12})\\}?\\s*";
 
     @Override
     public void fire(int type, String name, String tableName, Object[] oldR, Object[] newR) {
@@ -64,7 +64,7 @@ public class TriggerAutoNumber extends TriggerBase {
                             }
                         }
                     } else if (UPDATE_BEFORE_ROW == type
-                            && cl.getAutoNumberGenerator().getType().equals(DataType.LONG)) {
+                        && cl.getAutoNumberGenerator().getType().equals(DataType.LONG)) {
                         if (!oldR[i].equals(newR[i])) {
                             throw new UcanaccessRuntimeException("Cannot update autoincrement column");
                         }

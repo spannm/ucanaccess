@@ -96,7 +96,7 @@ public final class IndexSelector {
             }
 
             if ((dbVal instanceof Float && currVal instanceof Double)
-                    || (dbVal instanceof Double && currVal instanceof Float)) {
+                || (dbVal instanceof Double && currVal instanceof Float)) {
                 if (new BigDecimal(dbVal.toString()).compareTo(new BigDecimal(currVal.toString())) == 0) {
                     return true;
                 }

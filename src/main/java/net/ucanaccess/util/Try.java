@@ -140,7 +140,7 @@ public final class Try<V, EC extends Throwable> {
      */
     @SuppressWarnings("try")
     public static <R extends AutoCloseable, ES extends Throwable, V, EC extends Throwable> Try<V, EC> withResources(
-        IThrowingSupplier<R, ES> resourceSupplier, IThrowingFunction<R, V, EC> catchable) {
+            IThrowingSupplier<R, ES> resourceSupplier, IThrowingFunction<R, V, EC> catchable) {
 
         Objects.requireNonNull(resourceSupplier, "Resource supplier required");
         Objects.requireNonNull(catchable, "Resource consumer required");
@@ -181,7 +181,7 @@ public final class Try<V, EC extends Throwable> {
      * Try-with-resources support for a single resource with a {@link Void} (no) result.
      */
     public static <R extends AutoCloseable, ES extends Throwable, EC extends Throwable> Try<Void, EC> withResources(
-        IThrowingSupplier<R, ES> resourceSupplier, IThrowingConsumer<R, EC> catchable) {
+            IThrowingSupplier<R, ES> resourceSupplier, IThrowingConsumer<R, EC> catchable) {
 
         Objects.requireNonNull(resourceSupplier, "Resource supplier required");
         Objects.requireNonNull(catchable, "Resource consumer required");

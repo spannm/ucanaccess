@@ -31,11 +31,11 @@ class CurrencyTest extends UcanaccessBaseTest {
         ucanaccess.close();
 
         try (UcanaccessConnection conn = buildConnection()
-                .withDbPath(accdbPath)
-                .withImmediatelyReleaseResources()
-                .build();
-                UcanaccessStatement st = conn.createStatement();
-                ResultSet rs = st.executeQuery("SELECT amount FROM t_currency ORDER BY id")) {
+            .withDbPath(accdbPath)
+            .withImmediatelyReleaseResources()
+            .build();
+             UcanaccessStatement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("SELECT amount FROM t_currency ORDER BY id")) {
             assertThat(rs.next()).isTrue();
             assertThat(rs.getBigDecimal(1)).isEqualByComparingTo(expected);
             assertThat(rs.next()).isTrue();

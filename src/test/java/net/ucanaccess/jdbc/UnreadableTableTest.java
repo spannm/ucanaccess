@@ -31,10 +31,10 @@ class UnreadableTableTest {
         corruptFirstRow(dbFile, "Broken");
 
         try (UcanaccessConnection conn = new UcanaccessConnectionBuilder()
-                .withDbPath(dbFile)
-                .withoutUserPass()
-                .withImmediatelyReleaseResources()
-                .build()) {
+            .withDbPath(dbFile)
+            .withoutUserPass()
+            .withImmediatelyReleaseResources()
+            .build()) {
 
             assertThat(warningMessages(conn.getWarnings())).contains("Cannot resolve table Broken");
 

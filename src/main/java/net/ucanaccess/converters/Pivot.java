@@ -18,26 +18,26 @@ import java.util.regex.Pattern;
 
 public class Pivot {
     @SuppressWarnings("java:S8786") // parses a crosstab query definition from the database file, greedy groups pick the last keyword by design
-    private static final Pattern                   PAT_PIVOT          = Pattern.compile("TRANSFORM(.*\\W)SELECT(.*\\W)FROM(.*\\W)PIVOT(.*)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern PAT_PIVOT          = Pattern.compile("TRANSFORM(.*\\W)SELECT(.*\\W)FROM(.*\\W)PIVOT(.*)", Pattern.CASE_INSENSITIVE);
     @SuppressWarnings("java:S8786") // parses a crosstab query definition from the database file, greedy groups pick the last keyword by design
-    private static final Pattern                   PAT_PIVOT_EXPR     = Pattern.compile("(.*)IN\\s*\\((.*)\\)", Pattern.CASE_INSENSITIVE);
-    private static final Pattern                   PAT_PIVOT_AGGR     = Pattern.compile("(SUM|MAX|MIN|FIRST|LAST|AVG|COUNT|STDEV|VAR)\\s*\\((.*)\\)", Pattern.CASE_INSENSITIVE);
-    private static final Pattern                   PAT_PIVOT_CN       = Pattern.compile("[\"'#](.*)[\"'#]");
+    private static final Pattern PAT_PIVOT_EXPR     = Pattern.compile("(.*)IN\\s*\\((.*)\\)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern PAT_PIVOT_AGGR     = Pattern.compile("(SUM|MAX|MIN|FIRST|LAST|AVG|COUNT|STDEV|VAR)\\s*\\((.*)\\)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern PAT_PIVOT_CN       = Pattern.compile("[\"'#](.*)[\"'#]");
     @SuppressWarnings("java:S8786") // parses a crosstab query definition from the database file, greedy groups pick the last keyword by design
-    private static final Pattern                   PAT_PIVOT_GROUP_BY = Pattern.compile("(.+)GROUP\\s+BY(.+)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern PAT_PIVOT_GROUP_BY = Pattern.compile("(.+)GROUP\\s+BY(.+)", Pattern.CASE_INSENSITIVE);
 
-    private static final Map<String, String>       PIVOT_MAP          = new HashMap<>();
-    private static final Map<String, List<String>> PREPARE_MAP        = new HashMap<>();
+    private static final Map<String, String>       PIVOT_MAP   = new HashMap<>();
+    private static final Map<String, List<String>> PREPARE_MAP = new HashMap<>();
 
-    private String                                 select;
-    private String                                 from;
-    private String                                 expression;
-    private String                                 pivotStr;
-    private List<String>                           pivotIn;
-    private String                                 aggregateFun;
-    private final Connection                       conn;
-    private boolean                                pivotInCondition   = true;
-    private String                                 originalQuery;
+    private String           select;
+    private String           from;
+    private String           expression;
+    private String           pivotStr;
+    private List<String>     pivotIn;
+    private String           aggregateFun;
+    private final Connection conn;
+    private boolean          pivotInCondition = true;
+    private String           originalQuery;
 
     public Pivot(Connection conn) {
         this.conn = conn;
@@ -115,7 +115,7 @@ public class Pivot {
     public boolean parsePivot(String query) {
         originalQuery = query;
         query = query.replace('\n', ' ').replace('\r', ' ')
-                .replaceAll("(?i)(\\[PIVOT\\])", "XPIVOT").trim();
+            .replaceAll("(?i)(\\[PIVOT\\])", "XPIVOT").trim();
         if (query.endsWith(";")) {
             query = query.substring(0, query.length() - 1);
         }
@@ -156,15 +156,15 @@ public class Pivot {
 
     private void appendCaseWhen(StringBuilder sb, String condition, String cn) {
         sb.append(aggregateFun).append("(CASE WHEN ").append(condition)
-           .append(" THEN ").append(expression)
-           .append(" END) AS ").append(cn);
+            .append(" THEN ").append(expression)
+            .append(" END) AS ").append(cn);
     }
 
     public String verifySQL() {
         Matcher m = PAT_PIVOT_GROUP_BY.matcher(from);
         if (m.matches()) {
             String sql = "SELECT DISTINCT " + pivotStr + " AS PIVOT"
-                       + " FROM " + m.group(1) + " GROUP BY " + pivotStr + "," + m.group(2);
+                + " FROM " + m.group(1) + " GROUP BY " + pivotStr + "," + m.group(2);
             return SQLConverter.convertSQL(sql).getSql();
         }
         return null;
@@ -232,8 +232,8 @@ public class Pivot {
             pivotInCondition = false;
         }
         StringBuilder sb = new StringBuilder()
-          .append("SELECT ")
-          .append(select);
+            .append("SELECT ")
+            .append(select);
         for (String s : pivotIn) {
             sb.append(",");
             appendCaseWhen(sb, pivotStr + "=" + s, replaceQuotation(s));

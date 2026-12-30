@@ -63,23 +63,23 @@ public class LoadJet {
             .thenComparing(e -> argumentTypeRanks(e.getValue()))
             .thenComparing(e -> e.getKey().toGenericString());
 
-    private final Logger               logger;
-    private final WarningLog           warnings;
-    private final Connection           conn;
-    private final Database             dbIO;
-    private boolean                    err;
-    private final FunctionsLoader      functionsLoader   = new FunctionsLoader();
-    private final List<String>         loadedIndexes     = new ArrayList<>();
-    private final List<String>         loadedQueries     = new ArrayList<>();
-    private final List<String>         loadedProcedures  = new ArrayList<>();
-    private final List<String>         loadedTables      = new ArrayList<>();
-    private final TablesLoader         tablesLoader      = new TablesLoader();
-    private final TriggersLoader       triggersGenerator = new TriggersLoader();
-    private final ViewsLoader          viewsLoader       = new ViewsLoader();
-    private boolean                    sysSchema;
-    private boolean                    ff1997;
-    private boolean                    skipIndexes;
-    private final Metadata             metadata;
+    private final Logger          logger;
+    private final WarningLog      warnings;
+    private final Connection      conn;
+    private final Database        dbIO;
+    private boolean               err;
+    private final FunctionsLoader functionsLoader   = new FunctionsLoader();
+    private final List<String>    loadedIndexes     = new ArrayList<>();
+    private final List<String>    loadedQueries     = new ArrayList<>();
+    private final List<String>    loadedProcedures  = new ArrayList<>();
+    private final List<String>    loadedTables      = new ArrayList<>();
+    private final TablesLoader    tablesLoader      = new TablesLoader();
+    private final TriggersLoader  triggersGenerator = new TriggersLoader();
+    private final ViewsLoader     viewsLoader       = new ViewsLoader();
+    private boolean               sysSchema;
+    private boolean               ff1997;
+    private boolean               skipIndexes;
+    private final Metadata        metadata;
 
     public LoadJet(Connection conn, Database dbIO) {
         logger = System.getLogger(getClass().getName());
@@ -285,9 +285,9 @@ public class LoadJet {
          */
         private String getLastSql(String type) {
             return "CREATE AGGREGATE FUNCTION last(IN val " + type + ", IN flag boolean, INOUT ts " + type + ", INOUT counter INT) "
-                 + "RETURNS " + type + " CONTAINS SQL BEGIN ATOMIC IF flag THEN RETURN ts; "
-                 + "ELSE IF counter IS NULL THEN SET counter = 0; END IF; SET counter = counter + 1; "
-                 + "SET ts = val; RETURN NULL; END IF; END";
+                + "RETURNS " + type + " CONTAINS SQL BEGIN ATOMIC IF flag THEN RETURN ts; "
+                + "ELSE IF counter IS NULL THEN SET counter = 0; END IF; SET counter = counter + 1; "
+                + "SET ts = val; RETURN NULL; END IF; END";
         }
 
         /**
@@ -298,9 +298,9 @@ public class LoadJet {
          */
         private String getFirstSql(String type) {
             return "CREATE AGGREGATE FUNCTION First(IN val " + type + ", IN flag boolean, INOUT ts " + type + " , INOUT counter INT) "
-                 + "RETURNS " + type + " CONTAINS SQL BEGIN ATOMIC IF flag THEN RETURN ts; "
-                 + "ELSE IF counter IS NULL THEN SET counter = 0; END IF; SET counter = counter + 1; "
-                 + "IF counter = 1 THEN SET ts = val; END IF; RETURN NULL; END IF; END";
+                + "RETURNS " + type + " CONTAINS SQL BEGIN ATOMIC IF flag THEN RETURN ts; "
+                + "ELSE IF counter IS NULL THEN SET counter = 0; END IF; SET counter = counter + 1; "
+                + "IF counter = 1 THEN SET ts = val; END IF; RETURN NULL; END IF; END";
         }
 
         private void addFunction(String functionName, String javaMethodName, String returnType, String... paramTypes) {
@@ -413,7 +413,7 @@ public class LoadJet {
                         header.append(comma);
                         comma = ", ";
                         header.append('B').append(j).append(" BOOLEAN").append(comma)
-                              .append('V').append(j).append(' ').append(type);
+                            .append('V').append(j).append(' ').append(type);
                     }
                     body.append(" END)");
                     header.append(") RETURNS ").append(type).append(" RETURN").append(body);
@@ -467,13 +467,13 @@ public class LoadJet {
     }
 
     private final class TablesLoader {
-        private static final int    HSQL_FK_ALREADY_EXISTS   = -ErrorCode.X_42528;      // -5528;
-        private static final int    HSQL_UK_ALREADY_EXISTS   = -ErrorCode.X_42522;      // -5522
-        private static final int    HSQL_NOT_NULL            = -ErrorCode.X_23502;
-        private static final int    HSQL_FK_VIOLATION        = -ErrorCode.X_23503;
-        private static final int    HSQL_UK_VIOLATION        = -ErrorCode.X_23505;
-        private static final String SYSTEM_SCHEMA            = "SYS";
-        private static final int    DEFAULT_STEP             = 2000;
+        private static final int    HSQL_FK_ALREADY_EXISTS = -ErrorCode.X_42528;      // -5528;
+        private static final int    HSQL_UK_ALREADY_EXISTS = -ErrorCode.X_42522;      // -5522
+        private static final int    HSQL_NOT_NULL          = -ErrorCode.X_23502;
+        private static final int    HSQL_FK_VIOLATION      = -ErrorCode.X_23503;
+        private static final int    HSQL_UK_VIOLATION      = -ErrorCode.X_23505;
+        private static final String SYSTEM_SCHEMA          = "SYS";
+        private static final int    DEFAULT_STEP           = 2000;
 
         private final List<String>              unresolvedTables         = new ArrayList<>();
         private final Map<String, List<String>> calculatedFieldsTriggers = new LinkedHashMap<>();
@@ -661,7 +661,7 @@ public class LoadJet {
                 sbC.append(comma).append(cn).append(' ').append(getHsqldbColumnType(col));
                 if (DataType.FLOAT.equals(col.getType())) {
                     check.append(", check (3.4028235E+38>=").append(cn).append(" AND -3.4028235E+38<=").append(cn)
-                            .append(")");
+                        .append(")");
                 }
 
                 PropertyMap pm = col.getProperties();
@@ -728,15 +728,15 @@ public class LoadJet {
                 default4SQL = default4SQL.trim().substring(1);
             }
             if (dt.equals(DataType.BOOLEAN)
-                    && ("=yes".equalsIgnoreCase(default4SQL) || "yes".equalsIgnoreCase(default4SQL))) {
+                && ("=yes".equalsIgnoreCase(default4SQL) || "yes".equalsIgnoreCase(default4SQL))) {
                 default4SQL = "true";
             }
             if (dt.equals(DataType.BOOLEAN)
-                    && ("=no".equalsIgnoreCase(default4SQL) || "no".equalsIgnoreCase(default4SQL))) {
+                && ("=no".equalsIgnoreCase(default4SQL) || "no".equalsIgnoreCase(default4SQL))) {
                 default4SQL = "false";
             }
             if ((dt.equals(DataType.MEMO) || dt.equals(DataType.TEXT))
-                    && (!defaulT.toString().startsWith("\"") || !defaulT.toString().endsWith("\""))
+                && (!defaulT.toString().startsWith("\"") || !defaulT.toString().endsWith("\""))
 
             ) {
                 default4SQL = "'" + default4SQL.replace("'", "''") + "'";
@@ -923,7 +923,7 @@ public class LoadJet {
             String colsIdxRef = commaSeparated(idx.getReferencedIndex().getColumns(), true);
 
             StringBuilder ci = new StringBuilder("ALTER TABLE ").append(ntn)
-              .append(" ADD CONSTRAINT ").append(nin);
+                .append(" ADD CONSTRAINT ").append(nin);
             String nrt = escapeIdentifier(rtn);
 
             if (nrt == null) {
@@ -947,7 +947,7 @@ public class LoadJet {
                 }
             }
             loadedIndexes.add("FK on " + ntn + " Columns:" + commaSeparated(cls, false) + " References " + nrt
-                    + " Columns:" + commaSeparated(idx.getReferencedIndex().getColumns(), false));
+                + " Columns:" + commaSeparated(idx.getReferencedIndex().getColumns(), false));
         }
 
         private void loadIndex(Index idx, String tn) throws SQLException {
@@ -979,7 +979,7 @@ public class LoadJet {
                 ci.append(" ADD PRIMARY KEY ").append(colsIdx);
             } else if (uk) {
                 ci.append(" ADD CONSTRAINT ").append(nin)
-                  .append(" UNIQUE ").append(colsIdx);
+                    .append(" UNIQUE ").append(colsIdx);
 
             } else {
                 ci = new StringBuilder("CREATE INDEX ").append(nin).append(" ON ").append(ntn).append(colsIdx);
@@ -1339,9 +1339,9 @@ public class LoadJet {
                         createTable(t, true);
                         loadTableData(t, true);
                         exec("SET TABLE " + schema(SQLConverter.escapeIdentifier(t.getName()), true)
-                                + " READONLY TRUE", false);
+                            + " READONLY TRUE", false);
                         exec("GRANT SELECT ON " + schema(SQLConverter.escapeIdentifier(t.getName()), true)
-                                + " TO PUBLIC", false);
+                            + " TO PUBLIC", false);
                     } catch (Exception ignored) {
                         // system tables that cannot be loaded are skipped
                     }
@@ -1463,12 +1463,12 @@ public class LoadJet {
     }
 
     private final class ViewsLoader {
-        private static final int          OBJECT_ALREADY_EXISTS = -ErrorCode.X_42504;
-        private static final int          OBJECT_NOT_FOUND      = -ErrorCode.X_42501;
-        private static final int          UNEXPECTED_TOKEN      = -ErrorCode.X_42581;
+        private static final int OBJECT_ALREADY_EXISTS = -ErrorCode.X_42504;
+        private static final int OBJECT_NOT_FOUND      = -ErrorCode.X_42501;
+        private static final int UNEXPECTED_TOKEN      = -ErrorCode.X_42581;
 
-        private final Map<String, String> notLoaded             = new LinkedHashMap<>();
-        private final Map<String, String> notLoadedProcedure    = new LinkedHashMap<>();
+        private final Map<String, String> notLoaded          = new LinkedHashMap<>();
+        private final Map<String, String> notLoadedProcedure = new LinkedHashMap<>();
 
         private boolean loadView(Query q) throws SQLException {
             return loadView(q, null);
@@ -1485,7 +1485,7 @@ public class LoadJet {
                         int beginIndex = Math.max(row.expression.lastIndexOf('['), row.expression.lastIndexOf('.'));
 
                         if (beginIndex < 0 || beginIndex == row.expression.length() - 1
-                                || row.expression.endsWith(")")) {
+                            || row.expression.endsWith(")")) {
                             continue;
                         }
                         name = row.expression.substring(beginIndex + 1);
@@ -1644,7 +1644,7 @@ public class LoadJet {
                 while (it.hasNext()) {
                     Query q = it.next();
                     if (!q.getType().equals(Query.Type.SELECT) && !q.getType().equals(Query.Type.UNION)
-                            && !q.getType().equals(Query.Type.CROSS_TAB)) {
+                        && !q.getType().equals(Query.Type.CROSS_TAB)) {
                         procedures.add(q);
                         it.remove();
                     }

@@ -36,7 +36,7 @@ class SqlTest extends AbstractBaseTest {
     void testMultipleTokens() {
         assertThat(Sql.of("SELECT COUNT(*) FROM table",
             "WHERE cond1 = :cond1; "))
-                .hasToString("SELECT COUNT(*) FROM table WHERE cond1 = :cond1");
+            .hasToString("SELECT COUNT(*) FROM table WHERE cond1 = :cond1");
     }
 
     @ParameterizedTest

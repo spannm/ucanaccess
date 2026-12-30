@@ -88,7 +88,7 @@ class ResultSetTypeTest extends UcanaccessBaseTest {
     void executeQuery_scrollSensitive_returnsScrollInsensitiveResultSet(AccessVersion accessVersion) throws SQLException {
         init(accessVersion);
         try (Statement st = ucanaccess.createStatement(ResultSet.TYPE_SCROLL_SENSITIVE, ResultSet.CONCUR_READ_ONLY);
-            ResultSet rs = st.executeQuery(SELECT)) {
+             ResultSet rs = st.executeQuery(SELECT)) {
             assertThat(rs.getType()).isEqualTo(ResultSet.TYPE_SCROLL_INSENSITIVE);
             assertThat(rs.last()).isTrue();
         }

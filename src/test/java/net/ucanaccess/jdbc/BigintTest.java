@@ -26,11 +26,11 @@ class BigintTest extends UcanaccessBaseTest {
         ucanaccess.close();
 
         try (UcanaccessConnection conn = buildConnection()
-                .withDbPath(accdbPath)
-                .withImmediatelyReleaseResources()
-                .build();
-                UcanaccessStatement st = conn.createStatement();
-                ResultSet rs = st.executeQuery("SELECT x FROM t_bigint WHERE entry='3 billion'")) {
+            .withDbPath(accdbPath)
+            .withImmediatelyReleaseResources()
+            .build();
+             UcanaccessStatement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("SELECT x FROM t_bigint WHERE entry='3 billion'")) {
             rs.next();
             Long actual = rs.getLong("x");
             assertEquals(expected, actual);

@@ -27,11 +27,11 @@ class ReloadPersistentMirrorTest extends UcanaccessBaseTest {
 
         // create the database
         try (UcanaccessConnection conn = buildConnection()
-                .withDbPath(dbFile.getAbsolutePath())
-                .withoutUserPass()
-                .withMemory()
-                .withNewDatabaseVersion(getAccessVersion())
-                .build();
+            .withDbPath(dbFile.getAbsolutePath())
+            .withoutUserPass()
+            .withMemory()
+            .withNewDatabaseVersion(getAccessVersion())
+            .build();
              UcanaccessStatement stCreate = conn.createStatement()) {
             stCreate.execute("CREATE TABLE Table1 (ID COUNTER PRIMARY KEY, TextField TEXT(50))");
         }
@@ -47,16 +47,16 @@ class ReloadPersistentMirrorTest extends UcanaccessBaseTest {
 
         // do an update without the mirror involved
         try (UcanaccessConnection conn = buildConnection()
-                .withDbPath(dbFile.getAbsolutePath())
-                .withMemory()
-                .withoutUserPass().build();
+            .withDbPath(dbFile.getAbsolutePath())
+            .withMemory()
+            .withoutUserPass().build();
              UcanaccessStatement stUpdate = conn.createStatement()) {
             stUpdate.executeUpdate("INSERT INTO Table1 (TextField) VALUES ('NewStuff')");
         }
 
         // now try and open the database with the (outdated) mirror
         try (UcanaccessConnection conn = mirrorBuilder.build()) {
-             UcanaccessStatement stSelect = conn.createStatement();
+            UcanaccessStatement stSelect = conn.createStatement();
             ResultSet rs = stSelect.executeQuery("SELECT COUNT(*) AS n FROM Table1");
             rs.next();
             assertEquals(1, rs.getInt(1), "Unexpected record count");

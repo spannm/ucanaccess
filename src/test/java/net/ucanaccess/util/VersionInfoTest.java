@@ -16,7 +16,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class VersionInfoTest extends AbstractBaseTest {
 
-    private Package     mockPackage;
+    private Package mockPackage;
 
     private VersionInfo versionInfoSpy;
 

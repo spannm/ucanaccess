@@ -60,9 +60,9 @@ class DateTimeUpdatePersistTest extends UcanaccessBaseTest {
 
         // open a new connection to verify persistence in the physical file
         try (UcanaccessConnection conn = buildConnection()
-                .withDbPath(accdbPath)
-                .withImmediatelyReleaseResources()
-                .build();
+            .withDbPath(accdbPath)
+            .withImmediatelyReleaseResources()
+            .build();
              PreparedStatement ps = conn.prepareStatement("SELECT phone, update_time FROM t_datetime_update WHERE id = ?")) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
@@ -83,4 +83,3 @@ class DateTimeUpdatePersistTest extends UcanaccessBaseTest {
     }
 
 }
-

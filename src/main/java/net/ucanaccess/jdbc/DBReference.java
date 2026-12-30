@@ -54,32 +54,32 @@ public final class DBReference {
     private static List<IOnReloadReferenceListener> onReloadListeners = new ArrayList<>();
     private static String                           version;
 
-    private final Logger                            logger            = System.getLogger(getClass().getName());
-    private final File                              dbFile;
-    private Database                                dbIO;
-    private FileLock                                fileLock          = null;
-    private String                                  id                = createId();
-    private boolean                                 inMemory          = true;
-    private long                                    lastModified;
-    private boolean                                 openExclusive     = false;
-    private final MemoryTimer                       memoryTimer;
-    private boolean                                 readOnly;
-    private boolean                                 readOnlyFileFormat;
-    private boolean                                 showSchema;
-    private File                                    tempHsql;
-    private File                                    toKeepHsql;
-    private boolean                                 immediatelyReleaseResources;
-    private boolean                                 encryptHSQLDB;
-    private String                                  encryptionKey;
-    private final String                            pwd;
-    private final IJackcessOpenerInterface          jko;
-    private Map<String, String>                     externalResourcesMapping;
-    private boolean                                 firstConnection   = true;
-    private FileFormat                              dbFormat;
-    private boolean                                 columnOrderDisplay;
-    private boolean                                 hsqldbShutdown;
-    private File                                    mirrorFolder;
-    private final Set<File>                         links             = new HashSet<>();
+    private final Logger                   logger                 = System.getLogger(getClass().getName());
+    private final File                     dbFile;
+    private Database                       dbIO;
+    private FileLock                       fileLock               = null;
+    private String                         id                     = createId();
+    private boolean                        inMemory               = true;
+    private long                           lastModified;
+    private boolean                        openExclusive          = false;
+    private final MemoryTimer              memoryTimer;
+    private boolean                        readOnly;
+    private boolean                        readOnlyFileFormat;
+    private boolean                        showSchema;
+    private File                           tempHsql;
+    private File                           toKeepHsql;
+    private boolean                        immediatelyReleaseResources;
+    private boolean                        encryptHSQLDB;
+    private String                         encryptionKey;
+    private final String                   pwd;
+    private final IJackcessOpenerInterface jko;
+    private Map<String, String>            externalResourcesMapping;
+    private boolean                        firstConnection        = true;
+    private FileFormat                     dbFormat;
+    private boolean                        columnOrderDisplay;
+    private boolean                        hsqldbShutdown;
+    private File                           mirrorFolder;
+    private final Set<File>                links                  = new HashSet<>();
     /**
      * Holds strong references to {@link Table} instances on which a caller has explicitly toggled
      * {@code allowAutoNumberInsert} (via {@code DISABLE}/{@code ENABLE AUTOINCREMENT ON}). Jackcess's internal
@@ -87,25 +87,25 @@ public final class DBReference {
      * collect such a table between statements; the table would then be transparently reloaded on next access,
      * silently resetting {@code allowAutoNumberInsert} to its default and losing the toggle.
      */
-    private final Map<String, Table>                pinnedAutoNumberTables = new HashMap<>();
-    private boolean                                 ignoreCase        = true;
-    private boolean                                 mirrorReadOnly;
-    private Integer                                 lobScale;
-    private boolean                                 skipIndexes;
-    private boolean                                 sysSchema;
-    private boolean                                 preventReloading;
-    private boolean                                 concatNulls;
-    private boolean                                 mirrorRecreated;
-    private final Charset                           charset;
+    private final Map<String, Table>       pinnedAutoNumberTables = new HashMap<>();
+    private boolean                        ignoreCase             = true;
+    private boolean                        mirrorReadOnly;
+    private Integer                        lobScale;
+    private boolean                        skipIndexes;
+    private boolean                        sysSchema;
+    private boolean                        preventReloading;
+    private boolean                        concatNulls;
+    private boolean                        mirrorRecreated;
+    private final Charset                  charset;
     /**
      * Whether the {@link io.github.spannm.jackcess.util.LinkResolver} registered below may automatically resolve
      * linked tables that point to a network/UNC path. {@code false} by default; see
      * {@link net.ucanaccess.converters.Metadata.Property#allowRemoteLinks}.
      */
-    private boolean                                 allowRemoteLinks;
+    private boolean                        allowRemoteLinks;
 
     public DBReference(File fl, FileFormat ff, IJackcessOpenerInterface jko, final String pwd, Charset charset)
-        throws IOException {
+            throws IOException {
         dbFile = fl;
         this.pwd = pwd;
         this.jko = jko;
@@ -480,8 +480,8 @@ public final class DBReference {
         if (encryptionKey == null) {
             String url = "jdbc:hsqldb:mem:" + id + "_tmp";
             try (Connection conn = DriverManager.getConnection(url);
-                Statement stmt = conn.createStatement();
-                ResultSet rs = stmt.executeQuery("CALL CRYPT_KEY('" + CIPHER_SPEC + "', null) ")) {
+                 Statement stmt = conn.createStatement();
+                 ResultSet rs = stmt.executeQuery("CALL CRYPT_KEY('" + CIPHER_SPEC + "', null) ")) {
                 if (!rs.next()) {
                     throw new UcanaccessSQLException("HSQLDB returned no encryption key");
                 }
@@ -789,11 +789,11 @@ public final class DBReference {
     private static class MemoryTimer {
         private static final long INACTIVITY_TIMEOUT_DEFAULT = 120000;
 
-        private final Logger      logger                     = System.getLogger(getClass().getName());
+        private final Logger      logger            = System.getLogger(getClass().getName());
         private final DBReference dbReference;
         private final Timer       timer;
         private int               activeConnection;
-        private long              inactivityTimeout          = INACTIVITY_TIMEOUT_DEFAULT;
+        private long              inactivityTimeout = INACTIVITY_TIMEOUT_DEFAULT;
         private long              lastConnectionTime;
 
         MemoryTimer(DBReference dbReference) {

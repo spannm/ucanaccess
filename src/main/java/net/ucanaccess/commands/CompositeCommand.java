@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.util.*;
 
 public class CompositeCommand implements ICommand {
-    private final Logger               logger        = System.getLogger(getClass().getName());
+    private final Logger logger = System.getLogger(getClass().getName());
 
     private final List<ICursorCommand> composite     = new ArrayList<>();
     private Map<String, Object>        currentRow;

@@ -25,12 +25,12 @@ import java.util.stream.IntStream;
 
 @SuppressWarnings("java:S106") // interactive console that prints its results to standard output
 public class Main {
-    private static final String  EXPORT_USAGE  = "export [--help] [--bom] [-d <delimiter>] [-t <table>] "
+    private static final String EXPORT_USAGE = "export [--help] [--bom] [-d <delimiter>] [-t <table>] "
         + "[--big_query_schema <pathToSchemaFile>] " + "[--newlines] <pathToCsv>";
 
-    private static final String  EXPORT_PROMPT = "Usage: " + EXPORT_USAGE;
+    private static final String EXPORT_PROMPT = "Usage: " + EXPORT_USAGE;
 
-    private static final String  USAGE         = String.join(System.lineSeparator(),
+    private static final String USAGE = String.join(System.lineSeparator(),
         "Usage: console [<database> [<password> | <statement>]]",
         "       console <connection>.properties",
         "Opens an interactive SQL console on an Access database (.mdb, .accdb).",
@@ -40,11 +40,11 @@ public class Main {
         "  --help        print this help",
         "  --version     print the version, Java runtime and system details");
 
-    private static final long    MEMORY_LIMIT  = 30_000_000;
+    private static final long MEMORY_LIMIT = 30_000_000;
 
-    private static boolean       batchMode     = false;
+    private static boolean       batchMode = false;
     private final Connection     conn;
-    private boolean              connected     = true;
+    private boolean              connected = true;
     private final BufferedReader input;
     private String               lastSqlQuery;
 
@@ -103,10 +103,10 @@ public class Main {
                 size = fl.length();
                 if (args.length > 1) {
                     if (fl.isFile() && hasPassword(fl)) {
-                       passwordEntry = ";password=" + args[1];
+                        passwordEntry = ";password=" + args[1];
                     } else {
-                       commands = Arrays.copyOfRange(args, 1, args.length);
-                       setBatchMode(true);
+                        commands = Arrays.copyOfRange(args, 1, args.length);
+                        setBatchMode(true);
                     }
                 }
             }
@@ -500,7 +500,7 @@ public class Main {
         System.out.println("Single (') or double (\") quoted strings are supported.");
         System.out.println("Backslash (\\) escaping (e.g. \\n, \\t) is enabled within quotes.");
         System.out.println("Use two backslashes (\\\\) to insert one backslash within quotes "
-                + "(e.g. \"c:\\\\temp\\\\newfile.csv\").");
+            + "(e.g. \"c:\\\\temp\\\\newfile.csv\").");
     }
 
     private void start(String[] commands) {
@@ -511,7 +511,7 @@ public class Main {
             if (commands != null) {
                 userInput = String.join(" ", commands);
                 if (!userInput.endsWith(";")) {
-                   userInput += ";";
+                    userInput += ";";
                 }
                 commands = null;
                 exit = true;
@@ -539,8 +539,8 @@ public class Main {
                     error(ex.getMessage());
                 }
                 if (exit) {
-                   connected = false;
-                   break;
+                    connected = false;
+                    break;
                 }
                 sb.setLength(0);
                 prompt();
@@ -709,16 +709,16 @@ public class Main {
      * @author Markus Spann
      */
     static class TableFormat {
-        static final List<Integer>       NUMERIC_JDBC_TYPES =
+        static final List<Integer> NUMERIC_JDBC_TYPES =
             List.of(Types.BIT, Types.TINYINT, Types.SMALLINT, Types.INTEGER, Types.BIGINT, Types.FLOAT,
                 Types.REAL, Types.DOUBLE, Types.NUMERIC, Types.DECIMAL, Types.ROWID);
-        private static final int         MAX_COL_WIDTH      = 50;
+        private static final int   MAX_COL_WIDTH      = 50;
         // the table is indented to set it off from the text before
-        private static final String      INDENT             = "  ";
+        private static final String INDENT = "  ";
         // wider tables are printed with one block of column names and values per row
-        private static final int         MAX_TABLE_WIDTH    = 200;
+        private static final int MAX_TABLE_WIDTH = 200;
         // code points displayed in two console columns, after the ranges of Markus Kuhn's wcwidth
-        private static final int[][]     WIDE_RANGES        = {
+        private static final int[][] WIDE_RANGES = {
             {0x1100, 0x115F}, // Hangul Jamo
             {0x2E80, 0xA4CF}, // CJK radicals ... Yi
             {0xAC00, 0xD7A3}, // Hangul syllables
@@ -735,9 +735,9 @@ public class Main {
         private final List<String>       colNames;
         private final List<Integer>      colWidths;
         private final List<Integer>      colTypes;
-        private final List<List<String>> records            = new ArrayList<>();
+        private final List<List<String>> records       = new ArrayList<>();
         private boolean                  hideEmptyColumns;
-        private int                      maxTableWidth      = MAX_TABLE_WIDTH;
+        private int                      maxTableWidth = MAX_TABLE_WIDTH;
 
         /**
          * Characters to draw the table border with.
@@ -746,7 +746,7 @@ public class Main {
             ASCII('|', "+-++", "+=++", "+-++", "+-++"),
             UNICODE('│', "┌─┬┐", "╞═╪╡", "├─┼┤", "└─┴┘");
 
-            private final char   vertical;
+            private final char vertical;
             // each line given by its left junction, horizontal character, inner and right junction
             private final String top;
             private final String header;

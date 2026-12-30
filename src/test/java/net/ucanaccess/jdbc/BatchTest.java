@@ -25,7 +25,7 @@ class BatchTest extends UcanaccessBaseTest {
         super.init(accessVersion);
         executeStatements(
             Sql.of(CREATE, TABLE, "t_batch (id LONG, name TEXT, age LONG)"),
-            Sql.of(INSERT,  INTO, "t_batch VALUES(1, 'Sophia', 33)"));
+            Sql.of(INSERT, INTO, "t_batch VALUES(1, 'Sophia', 33)"));
     }
 
     @ParameterizedTest(name = "[{index}] {0}")

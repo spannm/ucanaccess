@@ -12,8 +12,8 @@ import java.util.Map;
 
 public class UcanaccessResultSetMetaData implements ResultSetMetaData {
 
-    private final ResultSetMetaData   wrapped;
-    private final Metadata            metadata;
+    private final ResultSetMetaData wrapped;
+    private final Metadata          metadata;
 
     private final Map<String, String> aliases;
     /** Whether the connection reports schema and catalog, see {@link UcanaccessConnection#isShowSchema()}. */

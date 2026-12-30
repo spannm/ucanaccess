@@ -17,7 +17,7 @@ public enum AccessVersion {
 
     private static final AccessVersion DEFAULT_ACCESS_VERSION = V2003;
 
-    private final FileFormat           fileFormat;
+    private final FileFormat fileFormat;
 
     AccessVersion(FileFormat fileFormat) {
         this.fileFormat = fileFormat;

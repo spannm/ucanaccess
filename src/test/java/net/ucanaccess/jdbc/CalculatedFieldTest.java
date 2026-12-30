@@ -31,10 +31,10 @@ class CalculatedFieldTest extends UcanaccessBaseFileTest {
 
             checkQuery("SELECT input, clcd1, clcd2, clcd3, clcd4 FROM clcdFlds ORDER BY id",
                 recs(rec("my", "my", "my", "my", "my"),
-                     rec("myc", "myc", "myc", "myc", "myc"),
-                     rec("mycat", "myc", "myc", "cat", "cat"),
-                     rec("mycattom", "myc", "myc", "tom", "tom"),
-                     rec("", "", "", "", "")));
+                    rec("myc", "myc", "myc", "myc", "myc"),
+                    rec("mycat", "myc", "myc", "cat", "cat"),
+                    rec("mycattom", "myc", "myc", "tom", "tom"),
+                    rec("", "", "", "", "")));
 
             // inserting NULL into a calculated column containing a STRING formula is not permitted
             assertThatThrownBy(() -> st.execute("INSERT INTO clcdFlds (input) VALUES (null)"))

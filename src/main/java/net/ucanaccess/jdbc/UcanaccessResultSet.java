@@ -559,7 +559,7 @@ public class UcanaccessResultSet implements ResultSet {
     public ResultSetMetaData getMetaData() throws SQLException {
         try {
             Map<String, String> hm =
-                    wrappedStatement == null ? new HashMap<>() : wrappedStatement.getAliases();
+                wrappedStatement == null ? new HashMap<>() : wrappedStatement.getAliases();
             return new UcanaccessResultSetMetaData(wrapped.getMetaData(), hm, this);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);
@@ -981,7 +981,7 @@ public class UcanaccessResultSet implements ResultSet {
                     url.append(parts[1]);
                     if (parts.length > 2 && !parts[2].isEmpty()) {
                         url.append("#")
-                           .append(parts[2]);
+                            .append(parts[2]);
                     }
                     return new URL(url.toString());
                 }

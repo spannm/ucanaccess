@@ -131,18 +131,18 @@ public class Persist2Jet {
                     // in UpdateCommand/CompositeCommand does not fail due to nano-precision
 
                     LocalDateTime val = LocalDateTime.of(1970, 1, 1, 0, 0)
-                            .plusSeconds(ts.getSeconds())
-                            .plusNanos(ts.getNanos())
-                            .truncatedTo(ChronoUnit.MILLIS);
+                        .plusSeconds(ts.getSeconds())
+                        .plusNanos(ts.getNanos())
+                        .truncatedTo(ChronoUnit.MILLIS);
                     values[i] = val;
                 } else if (value instanceof BlobData) {
                     BlobData bd = (BlobData) value;
                     JDBCConnection hsqlConn =
-                            (JDBCConnection) UcanaccessConnection.requireBoundConnection().getHSQLDBConnection();
+                        (JDBCConnection) UcanaccessConnection.requireBoundConnection().getHSQLDBConnection();
                     SessionInterface si = hsqlConn.getSession();
                     long length = bd.length(si);
                     values[i] = ((BlobData) value).getBytes(si, 0, (int) length);
-                }  else if (value instanceof JavaObjectData) {
+                } else if (value instanceof JavaObjectData) {
                     JavaObjectData jod = (JavaObjectData) value;
                     Object obj = jod.getObject();
                     if (obj instanceof ComplexBase[] && !(obj instanceof UnsupportedValue[])) {
@@ -195,7 +195,7 @@ public class Persist2Jet {
         DataType dt = null;
         if (length == 0 && types != null) {
             if (types[seq].equalsIgnoreCase(AccessType.MEMO.name())
-                    || types[seq].equalsIgnoreCase(AccessType.HYPERLINK.name())) {
+                || types[seq].equalsIgnoreCase(AccessType.HYPERLINK.name())) {
                 dt = DataType.MEMO;
                 cb.withType(dt);
                 if (types[seq].equalsIgnoreCase(AccessType.HYPERLINK.name())) {
@@ -209,30 +209,30 @@ public class Persist2Jet {
         }
 
         if (types != null && seq < types.length && types[seq] != null
-                && (types[seq].equalsIgnoreCase(AccessType.LONG.name())
-                        || types[seq].equalsIgnoreCase(AccessType.BYTE.name())
-                        || types[seq].equalsIgnoreCase(AccessType.CURRENCY.name())
-                        || types[seq].equalsIgnoreCase(AccessType.INTEGER.name())
-                        || types[seq].equalsIgnoreCase(AccessType.SINGLE.name())
-                        || types[seq].equalsIgnoreCase(AccessType.DOUBLE.name())
-                        || types[seq].equalsIgnoreCase(AccessType.YESNO.name())
-                        || types[seq].equalsIgnoreCase(AccessType.DATETIME.name())
-                        || types[seq].equalsIgnoreCase(AccessType.COUNTER.name())
-                        || types[seq].equalsIgnoreCase(AccessType.AUTOINCREMENT.name()))) {
+            && (types[seq].equalsIgnoreCase(AccessType.LONG.name())
+                || types[seq].equalsIgnoreCase(AccessType.BYTE.name())
+                || types[seq].equalsIgnoreCase(AccessType.CURRENCY.name())
+                || types[seq].equalsIgnoreCase(AccessType.INTEGER.name())
+                || types[seq].equalsIgnoreCase(AccessType.SINGLE.name())
+                || types[seq].equalsIgnoreCase(AccessType.DOUBLE.name())
+                || types[seq].equalsIgnoreCase(AccessType.YESNO.name())
+                || types[seq].equalsIgnoreCase(AccessType.DATETIME.name())
+                || types[seq].equalsIgnoreCase(AccessType.COUNTER.name())
+                || types[seq].equalsIgnoreCase(AccessType.AUTOINCREMENT.name()))) {
             dt = TypesMap.map2Jackcess(AccessType.valueOf(types[seq].toUpperCase(Locale.US)));
             cb.withType(dt)
-              .withLengthInUnits((short) dt.getFixedSize());
+                .withLengthInUnits((short) dt.getFixedSize());
         }
 
         if (dt == null) {
             if (types != null && seq < types.length && types[seq] != null
-                    && types[seq].equalsIgnoreCase(AccessType.NUMERIC.name())) {
+                && types[seq].equalsIgnoreCase(AccessType.NUMERIC.name())) {
                 dt = DataType.NUMERIC;
             } else {
                 dt = DataType.fromSQLType(
-                        rs.getInt(DATA_TYPE),
-                        length,
-                        UcanaccessConnection.requireBoundConnection().getDbIO().getFileFormat());
+                    rs.getInt(DATA_TYPE),
+                    length,
+                    UcanaccessConnection.requireBoundConnection().getDbIO().getFileFormat());
             }
             cb.withType(dt);
             if (length > 0 && dt.equals(DataType.TEXT)) {
@@ -248,13 +248,13 @@ public class Persist2Jet {
 
         if (types != null && seq < types.length) {
             if (types[seq].equalsIgnoreCase(AccessType.COUNTER.name())
-                    || types[seq].equalsIgnoreCase(AccessType.AUTOINCREMENT.name())) {
+                || types[seq].equalsIgnoreCase(AccessType.AUTOINCREMENT.name())) {
                 cb.withAutoNumber(true)
-                  .withProperty(PropertyMap.REQUIRED_PROP, false); // re: Ticket #2
+                    .withProperty(PropertyMap.REQUIRED_PROP, false); // re: Ticket #2
             }
             if (types[seq].equalsIgnoreCase(AccessType.GUID.name())) {
                 cb.withType(DataType.GUID)
-                  .withAutoNumber(true);
+                    .withAutoNumber(true);
             }
         }
         return cb;
@@ -265,7 +265,7 @@ public class Persist2Jet {
         UcanaccessConnection conn = UcanaccessConnection.requireBoundConnection();
         String columnName = columnMap.keySet().iterator().next();
         ResultSet rs = conn.getHSQLDBConnection().getMetaData().getColumns(null, PUBLIC, tableName.toUpperCase(Locale.ROOT),
-                SQLConverter.preEscapingIdentifier(columnName));
+            SQLConverter.preEscapingIdentifier(columnName));
 
         if (rs.next()) {
             return getColumn(rs, 0, columnMap, types);
@@ -436,7 +436,7 @@ public class Persist2Jet {
         int colIdx = 0;
         for (ColumnBuilder cb : lcb) {
             mtd.newColumn(cb.getName(), SQLConverter.preEscapingIdentifier(cb.getName()),
-                    getUcaMetadataTypeName(colIdx, cb, types), idTable);
+                getUcaMetadataTypeName(colIdx, cb, types), idTable);
             colIdx++;
         }
 
@@ -509,7 +509,7 @@ public class Persist2Jet {
                     String szObject = (String) row.get(COL_SZ_OBJECT);
                     String szReferencedObject = (String) row.get(COL_SZ_REFERENCED_OBJECT);
                     if ((szObject != null && szObject.equalsIgnoreCase(tableName))
-                            || (szReferencedObject != null && szReferencedObject.equalsIgnoreCase(tableName))) {
+                        || (szReferencedObject != null && szReferencedObject.equalsIgnoreCase(tableName))) {
                         srsc.deleteCurrentRow();
                     }
                 }
@@ -571,7 +571,7 @@ public class Persist2Jet {
     }
 
     public void addColumn(String tableName, String columnName, Map<String, String> columnMap, String[] types,
-        String[] defaults, Boolean[] notNulls) throws IOException, SQLException {
+            String[] defaults, Boolean[] notNulls) throws IOException, SQLException {
         UcanaccessConnection conn = UcanaccessConnection.requireBoundConnection();
         Database db = conn.getDbIO();
         String tn = escape4Access(tableName);
@@ -605,7 +605,7 @@ public class Persist2Jet {
     }
 
     private void updateNewColumnToDefault(String tableName, String columnName, Table t, Column col)
-        throws SQLException, IOException {
+            throws SQLException, IOException {
         UcanaccessConnection conn = UcanaccessConnection.requireBoundConnection();
         LoadJet lj = new LoadJet(conn.getHSQLDBConnection(), conn.getDbIO());
         lj.loadDefaultValues(col);
@@ -731,7 +731,7 @@ public class Persist2Jet {
             .withName(relationshipName)
             .withReferentialIntegrity();
         ResultSet fkrs = conn.getHSQLDBConnection().getMetaData().getCrossReference(null, null,
-                refTn4Hsqldb.toUpperCase(Locale.ROOT), null, null, tn4Hsqldb.toUpperCase(Locale.ROOT));
+            refTn4Hsqldb.toUpperCase(Locale.ROOT), null, null, tn4Hsqldb.toUpperCase(Locale.ROOT));
         Metadata mt = new Metadata(conn);
         while (fkrs.next()) {
             /*
@@ -749,14 +749,14 @@ public class Persist2Jet {
                 short dr = fkrs.getShort("DELETE_RULE");
                 short ur = fkrs.getShort("UPDATE_RULE");
                 switch (dr) {
-                case DatabaseMetaData.importedKeyCascade:
-                    rb.withCascadeDeletes();
-                    break;
-                case DatabaseMetaData.importedKeySetNull:
-                    rb.withCascadeNullOnDelete();
-                    break;
-                default:
-                    break;
+                    case DatabaseMetaData.importedKeyCascade:
+                        rb.withCascadeDeletes();
+                        break;
+                    case DatabaseMetaData.importedKeySetNull:
+                        rb.withCascadeNullOnDelete();
+                        break;
+                    default:
+                        break;
                 }
                 if (ur == DatabaseMetaData.importedKeyCascade) {
                     rb.withCascadeUpdates();

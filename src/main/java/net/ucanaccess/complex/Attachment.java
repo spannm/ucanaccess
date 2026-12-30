@@ -150,7 +150,7 @@ public class Attachment extends ComplexBase {
     @Override
     public String toString() {
         return String.format("%s[url=%s, name=%s, type=%s, data=%s, timeStamp=%s, flags=%s]",
-            getClass().getSimpleName(),  url, name, type, Arrays.toString(data), timeStamp, flags);
+            getClass().getSimpleName(), url, name, type, Arrays.toString(data), timeStamp, flags);
     }
 
 }

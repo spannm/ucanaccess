@@ -30,10 +30,10 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
-    private static final String        SELECT_BASE  = "SELECT * FROM INFORMATION_SCHEMA.";
-    private static final String        NATIVE_ALIAS = " l.";
-    private static final String        CUSTOM_ALIAS = " r.";
-    private static final String        CAST_EXPR    = "CAST(null AS VARCHAR(50)) AS ";
+    private static final String SELECT_BASE  = "SELECT * FROM INFORMATION_SCHEMA.";
+    private static final String NATIVE_ALIAS = " l.";
+    private static final String CUSTOM_ALIAS = " r.";
+    private static final String CAST_EXPR    = "CAST(null AS VARCHAR(50)) AS ";
 
     /** Empty results with the JDBC columns, for metadata UCanAccess reports none of. */
     private static final String NO_CATALOGS      = "SELECT CATALOG_NAME AS TABLE_CAT"
@@ -169,7 +169,7 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
                 sb.append(" = ").append(exp);
             } else {
                 sb.append(" LIKE ").append(exp)
-                  .append(" ESCAPE '\\'");
+                    .append(" ESCAPE '\\'");
             }
         } else {
             sb.append(op).append(' ').append(exp);
@@ -329,15 +329,15 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
             String nullableS = nullable ? null : String.valueOf(columnNoNulls);
             // a column valid for a longer scope is valid for the requested one, too
             String sql = select("SYSTEM_BESTROWIDENTIFIER",
-                    List.of(TABLE_CAT, TABLE_SCHEM, TABLE_NAME, COLUMN_NAME),
-                    Arrays.asList(cat, schem, TABLE_NAME, COLUMN_NAME))
-                    + from("SYSTEM_BESTROWIDENTIFIER", COLUMNS_VIEW)
-                    + on(List.of(TABLE_NAME, COLUMN_NAME), List.of(ESCAPED_TABLE_NAME, ESCAPED_COLUMN_NAME))
-                    + and(TABLE_CAT, "=", PUBLIC, " WHERE ")
-                    + and(TABLE_SCHEM, "=", PUBLIC) + and(TABLE_NAME, "=", tn)
-                    + and("NULLABLE", "=", nullableS, false)
-                    + and(NATIVE_ALIAS + "SCOPE", ">=", String.valueOf(scope), false)
-                    + " " + ORDER_BY + " " + NATIVE_ALIAS + "SCOPE";
+                List.of(TABLE_CAT, TABLE_SCHEM, TABLE_NAME, COLUMN_NAME),
+                Arrays.asList(cat, schem, TABLE_NAME, COLUMN_NAME))
+                + from("SYSTEM_BESTROWIDENTIFIER", COLUMNS_VIEW)
+                + on(List.of(TABLE_NAME, COLUMN_NAME), List.of(ESCAPED_TABLE_NAME, ESCAPED_COLUMN_NAME))
+                + and(TABLE_CAT, "=", PUBLIC, " WHERE ")
+                + and(TABLE_SCHEM, "=", PUBLIC) + and(TABLE_NAME, "=", tn)
+                + and("NULLABLE", "=", nullableS, false)
+                + and(NATIVE_ALIAS + "SCOPE", ">=", String.valueOf(scope), false)
+                + " " + ORDER_BY + " " + NATIVE_ALIAS + "SCOPE";
 
             return executeQuery(sql);
         } catch (SQLException ex) {
@@ -455,7 +455,7 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
 
     @Override
     public ResultSet getCrossReference(String parentCatalog, String parentSchema, String parentTable,
-        String foreignCatalog, String foreignSchema, String foreignTable) throws SQLException {
+            String foreignCatalog, String foreignSchema, String foreignTable) throws SQLException {
         try {
             if (parentTable == null) {
                 throw new InvalidParameterException("parentTable", parentTable);
@@ -682,7 +682,7 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
 
     @Override
     public ResultSet getFunctionColumns(String catalog, String schemaPattern,
-        String functionNamePattern, String columnNamePattern) throws SQLException {
+            String functionNamePattern, String columnNamePattern) throws SQLException {
         try {
             columnNamePattern = normalizeName(columnNamePattern);
             if (invokeWrapper(catalog, schemaPattern)) {
@@ -1023,13 +1023,13 @@ public class UcanaccessDatabaseMetadata implements DatabaseMetaData {
             String cat = connection.isShowSchema() ? PUBLIC : null;
             String schem = connection.isShowSchema() ? PUBLIC : null;
             String select = select("SYSTEM_PRIMARYKEYS", List.of(TABLE_CAT, TABLE_SCHEM, TABLE_NAME, COLUMN_NAME),
-                    Arrays.asList(cat, schem, TABLE_NAME, COLUMN_NAME))
-                    + from("SYSTEM_PRIMARYKEYS", COLUMNS_VIEW)
-                    + on(List.of(TABLE_NAME, COLUMN_NAME),
-                            List.of(ESCAPED_TABLE_NAME, ESCAPED_COLUMN_NAME))
-                    + and(TABLE_CAT, "=", PUBLIC, " WHERE ")
-                    + and(TABLE_SCHEM, "=", PUBLIC) + and(TABLE_NAME, "=", tn)
-                    + " " + ORDER_BY + " " + COLUMN_NAME;
+                Arrays.asList(cat, schem, TABLE_NAME, COLUMN_NAME))
+                + from("SYSTEM_PRIMARYKEYS", COLUMNS_VIEW)
+                + on(List.of(TABLE_NAME, COLUMN_NAME),
+                    List.of(ESCAPED_TABLE_NAME, ESCAPED_COLUMN_NAME))
+                + and(TABLE_CAT, "=", PUBLIC, " WHERE ")
+                + and(TABLE_SCHEM, "=", PUBLIC) + and(TABLE_NAME, "=", tn)
+                + " " + ORDER_BY + " " + COLUMN_NAME;
             return executeQuery(select);
         } catch (SQLException ex) {
             throw new UcanaccessSQLException(ex);

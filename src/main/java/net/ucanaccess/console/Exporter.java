@@ -34,14 +34,14 @@ public final class Exporter {
     /** The default delimiter is semi-colon for historical reasons. */
     private static final String DEFAULT_CSV_DELIMITER = ";";
 
-    private static final String QUOTE                 = "\"";
+    private static final String QUOTE = "\"";
 
     // See http://unicode.org/faq/utf_bom.html#bom2
-    private static final byte[] UTF8_BYTE_ORDER_MARK  = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
+    private static final byte[] UTF8_BYTE_ORDER_MARK = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
 
-    private final String        delimiter;
-    private final boolean       includeBom;
-    private final boolean       preserveNewlines;
+    private final String  delimiter;
+    private final boolean includeBom;
+    private final boolean preserveNewlines;
 
     /** Builder for {@link Exporter}. */
     public static class Builder {
@@ -249,27 +249,27 @@ public final class Exporter {
      */
     static String toBigQueryType(int sqlType) {
         switch (sqlType) {
-        case Types.TINYINT:
-        case Types.SMALLINT:
-        case Types.INTEGER:
-        case Types.BIGINT:
-            return "int64";
-        case Types.FLOAT:
-        case Types.DOUBLE:
-        case Types.NUMERIC:
-        case Types.DECIMAL:
-            return "float64";
-        case Types.TIMESTAMP:
-            return "timestamp";
-        case Types.BOOLEAN:
-            return "bool";
-        case Types.BINARY:
-        case Types.VARBINARY:
-        case Types.LONGVARBINARY:
-        case Types.BLOB:
-            return "bytes";
-        default:
-            return "string";
+            case Types.TINYINT:
+            case Types.SMALLINT:
+            case Types.INTEGER:
+            case Types.BIGINT:
+                return "int64";
+            case Types.FLOAT:
+            case Types.DOUBLE:
+            case Types.NUMERIC:
+            case Types.DECIMAL:
+                return "float64";
+            case Types.TIMESTAMP:
+                return "timestamp";
+            case Types.BOOLEAN:
+                return "bool";
+            case Types.BINARY:
+            case Types.VARBINARY:
+            case Types.LONGVARBINARY:
+            case Types.BLOB:
+                return "bytes";
+            default:
+                return "string";
         }
     }
 
@@ -282,13 +282,13 @@ public final class Exporter {
      */
     static String toBigQueryNullable(int nullable) {
         switch (nullable) {
-        case ResultSetMetaData.columnNoNulls:
-            return "required";
-        case ResultSetMetaData.columnNullable:
-        case ResultSetMetaData.columnNullableUnknown:
-            return "nullable";
-        default:
-            return "nullable";
+            case ResultSetMetaData.columnNoNulls:
+                return "required";
+            case ResultSetMetaData.columnNullable:
+            case ResultSetMetaData.columnNullableUnknown:
+                return "nullable";
+            default:
+                return "nullable";
         }
     }
 }
